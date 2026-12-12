@@ -1,9 +1,9 @@
-import PEqualNP.Defs.MetaComplexityLgpMono
 import PEqualNP.Defs.NestedCoverCircuit
 import PEqualNP.Defs.Represents
 import PEqualNP.Defs.NotBracket
 /-
 SPDX-License-Identifier: Apache-2.0
+Witness-pair reduction and cover DAGs inspired by odinfree, PR #219029, Apache-2.0.
 Cover and proof contributions: gbw and bose317.
 Adapted from PEqualNP/Outside/V_meta_125166__k14.lean (PR #141645),Apache-2.0,
 PEqualNP/Outside/V_meta_125361__k14.lean (PR #142044,Junko Tambo),Apache-2.0,
@@ -336,7 +336,7 @@ lemma cL {o m:aa} {s0 s1 f4:ab ℕ} {c j:ℕ} (h1:m5 bop uop o s0 c s1) (h2:m5 b
    refine ⟨d1,insert j (A1 ∪ Q),
     ⟨A2,A1 ∪ Q,a2,q,?_,rfl⟩,
     ⟨A1,insert j Q,b0,?_,?_,?_⟩⟩
-   . rw[l,d];ext x;simp only[AX];tauto
+   . rw[l,d];ext x;simp only[AX];exact or_left_comm
    . intro t;rcases aN.mp t with he | c3
      . exact c2 he
      . exact i (l ▸ (AN (d ▸ cj)) c3)
@@ -487,14 +487,6 @@ lemma Oy {k nu:ℕ} {g:ab ℕ} (h:h8 bop uop goal k nu g):∃ d:W ℕ,d.length<=
  refine ⟨d,c ▸ p,s,y,?_⟩;have r:=bQ y e f d [] 0 nu s (by omega) rfl c ⟨rfl,rfl⟩ o;simpa using r
 end Por
 section Lists
-lemma eW {β:Type} (L:W β) (f:β->aa) (c:ℕ) (e:(L.take c).all f=true) (d:(L.drop c).all f=true):L.all f=true:=by rw[<- List.take_append_drop c L,all_append,e,d];rfl
-lemma fG {β:Type} (L:W β) (f:β->aa) (s c:ℕ) (d:((L.drop s).take c).all f=true) (h2:(L.drop (s+c)).all f=true):(L.drop s).all f=true:=by
- have h2':((L.drop s).drop c).all f=true:=by rwa [List.drop_drop]
- rw[<- List.take_append_drop c (L.drop s),all_append,d,h2'];rfl
-lemma Ej {β:Type} {L:W β} {f:β->aa} {c:ℕ} (e:(L.take c).all f=true) (d:(L.drop c).all f=true):L.all f=true :=
- eW L f c e d
-lemma v4 {β:Type} {L:W β} {f:β->aa} {s c:ℕ} (e:((L.drop s).take c).all f=true) (d:(L.drop (s+c)).all f=true):(L.drop s).all f=true :=
- fG L f s c e d
 lemma g6 {α:Type} {P:α->Prop}:∀ x ∈ ([]:W α),P x:=fun _ h=>nomatch h
 lemma eX {α:Type} {P:α->Prop} {a:α} {l:W α} (d:P a) (c:∀ x ∈ l,P x):∀ x ∈ a::l,P x:=fun _ h=>(aw.mp h).elim (fun e=>e ▸ d) (c _)
 lemma Y8 {α:Type} {f:α->ℕ} {goal:ℕ} {c:W α} (g:(c.map f).Nodup) (e:(c.map f).toFinset={goal}):∃ a,c=[a]/\f a=goal:=by
@@ -581,9 +573,6 @@ lemma k7:∀ (L x y:ℕ),x < 64^L->y < 64^L->(∀ l < L,c7 y l<=c7 x l)->x - y <
 def g8:ℕ->ℕ
  | 0=>0
  | L+1=>32+64*g8 L
-def i1 (K:ℕ):W (ℕ×ℕ)->ℕ
- | []=>0
- | (_,lb)::rest=>(32+K - lb)+64*i1 K rest
 lemma y6:∀ (L x:ℕ),x < 64^L->(x&&&g8 L=g8 L<->∀ l < L,32<=c7 x l):=by
  intro L;induction L with
  | zero =>
@@ -615,18 +604,6 @@ lemma y6:∀ (L x:ℕ),x < 64^L->(x&&&g8 L=g8 L<->∀ l < L,32<=c7 x l):=by
     | succ l=>rw[m7];exact m l (ct p)
   . intro h;exact ⟨by simpa[m8] using h 0 (AH L),
      fun l p=>by simpa[m7] using h (l+1) (AY p)⟩
-lemma L1 (K:ℕ) (c:W (ℕ×ℕ)) (hK:K<=30) (g:∀ p ∈ c,1<=p.2/\p.2<=19+K):i1 K c < 64^c.length/\∀ l < c.length,c7 (i1 K c) l=32+K - (c.getD l (0,0)).2:=by
- induction c with
- | nil=>exact ⟨by simp[i1],fun l h=>by simp at h⟩
- | cons p d j =>
-  have hp:=g p (by simp);obtain ⟨hlt,e⟩:=j (fun q m=>g q (ca _ m));have i:32+K - p.2 < 64:=by omega
-  unfold i1;refine ⟨?_,fun l h=>?_⟩
-  . simp only[aF,cf,cg];omega
-  . cases l with
-    | zero=>rw[m8];simp only[BA];omega
-    | succ l =>
-     rw[m7];have f:((32+K - p.2)+64*i1 K d)/64=i1 K d:=by omega
-     rw[f];simpa[BB] using e l (ct h)
 lemma q6 {x y L:ℕ} (c:x < 64^L):x&&&y < 64^L :=
  lt_of_le_of_lt Nat.and_le_left c
 lemma Gf {u v:ℕ} (hu:u<=1) (hv:v<=1):(u|||v)<=1/\((u|||v)=1->u=1\/v=1):=by rcases (by omega:u=0\/u=1) with rfl | rfl<;>rcases (by omega:v=0\/v=1) with rfl | rfl<;>decide
@@ -878,22 +855,6 @@ lemma fM {M:ℕ} {c:W (ℕ×ℕ)} (f:∀ e ∈ c,M.testBit e.2=true) (a:ℕ):n9 
  apply ao;intro r;rw[aq,ap,p5,p5];by_cases d:r < c.length
  . simp[d,f _ (bu d)]
  . simp[d]
-def M5 (M d:ℕ) (cells:W ℕ):W (ℕ×ℕ):=(cells.filter fun b=>M.testBit b&&d.testBit b).flatMap fun p=>(cells.filter fun b=>M.testBit b&&!d.testBit b).map fun q=>(p,q)
-def Fy (pq:ℕ×ℕ):aa:=beq (pq.1/6) (pq.2/6)||beq (pq.1 % 6) (pq.2 % 6)
-def n3 (M d:ℕ) (cells:W ℕ):W (ℕ×ℕ) :=
- let pos:=cells.filter fun b=>M.testBit b&&d.testBit b
- let neg:=cells.filter fun b=>M.testBit b&&!d.testBit b
- (pos.flatMap fun p=>(neg.filter fun q=>Fy (p,q)).map fun q=>(p,q)) ++
- (pos.flatMap fun p=>(neg.filter fun q=>!Fy (p,q)).map fun q=>(p,q))
-lemma Z4 (M c:ℕ) (d:W ℕ) (g:ℕ×ℕ):g ∈ n3 M c d<->g ∈ M5 M c d:=by
- simp only[n3,M5,bg,AZ,ar,bs];constructor
- . rintro (⟨p,f,q,⟨e,_⟩,rfl⟩ | ⟨p,f,q,⟨e,_⟩,rfl⟩)
-   . exact ⟨p,f,q,e,rfl⟩
-   . exact ⟨p,f,q,e,rfl⟩
- . rintro ⟨p,f,q,e,rfl⟩;cases h:Fy (p,q)
-   . right;exact ⟨p,f,q,⟨e,by simp[h]⟩,rfl⟩
-   . left;exact ⟨p,f,q,⟨e,h⟩,rfl⟩
-lemma R8 (M c:ℕ) (e:W ℕ):∀ f ∈ n3 M c e,M.testBit f.1=true/\c.testBit f.1=true/\M.testBit f.2=true/\c.testBit f.2=false:=by intro f d;rw[Z4] at d;simp only[M5,AZ,ar,bs,af,cc] at d;rcases d with ⟨p,⟨_,j,h⟩,q,⟨_,i,g⟩,rfl⟩;exact ⟨j,h,i,g⟩
 end Encoding
 structure H where
  tt:ℕ
@@ -938,8 +899,6 @@ lemma R7 (d:aa)(l:W H):a8 d l.reverse=a8 d l:=by induction l with | nil=>rfl | c
 lemma j3 (d:aa)(c:W H)(r:ℕ):(a8 d c).testBit r=c.any (fun w=>(d8 d w).testBit r):=by induction c with | nil=>simp[z6] | cons w c e=>simp[o5,e]
 def a6 (b:W H):ℕ:=AG 0 (fun c _ a=>lor c.s0 a) b
 def c6 (b:W H):ℕ:=AG 0 (fun c _ a=>lor c.s1 a) b
-def N2 (a:aa):W H->W ℕ | []=>[] | _::tl=>let d:=N2 a tl;match tl,d with | [],_=>[0] | w2::_,f4::_=>lor (d8 a w2) f4::d | _,[]=>[0]
-lemma eF (d:aa):∀ c:W H,N2 d c=match c with | []=>[] | _::e=>a8 d e::N2 d e:=by intro c;induction c with | nil=>rfl | cons _ e f =>{cases e with | nil=>rfl | cons w2 tl2 =>{conv_lhs =>{unfold N2};simp only[f];rfl}}
 lemma i7 (c:W H):a6 c=a8 false c:=by induction c with | nil=>rfl | cons w c d=>change lor w.s0 (a6 c)=lor w.s0 (a8 false c);rw[d]
 lemma M6 (c:W H):c6 c=a8 true c:=by induction c with | nil=>rfl | cons w c d=>change lor w.s1 (c6 c)=lor w.s1 (a8 true c);rw[d]
 def g4:W H->ℕ | []=>0 | w::tl=>lor w.tt (g4 tl)
@@ -1208,7 +1167,7 @@ lemma D3 (g c e i f m r q:ℕ)(d:W H)(h:d.length<=m+2):(e7 g c e i f m).fMono r 
 lemma S3 (f c d i e m q p:ℕ)(g:W H)(h:g.length=m+2):(e7 f c d i e m).fD0 q p (a6 g) (U g)=d4 f c d i e (m+2) true q p g:=by cases m with | zero=>exact S4 true f c d g | succ m =>{have s:j5 c g=false:=by{rw[H7];cases g with | nil=>simp at h | cons _ r=>cases r with | nil=>simp at h | cons _ _=>simp};have l:ble g.length (succ (succ (succ (succ m))))=true:=ble_eq.mpr (by omega);have j:beq g.length (succ (succ (succ (succ m))))=false:=j8 (by omega);have o:beq g.length (succ (succ (succ m)))=true:=beq_eq.mpr (by omega);unfold d4;dsimp only;rw[H8,w8,s,l,j,o]}
 lemma Fo (g c d i f m r q:ℕ)(e:W H)(h:e.length=m+1):(e7 g c d i f m).fD1 r q (a6 e) (b9 e) (U e)=d4 g c d i f (m+2) true r q e:=by cases m with | zero=>exact S4 true g c d e | succ m =>{have t:j5 c e=false:=by{rw[H7];cases e with | nil=>simp at h | cons _ s=>cases s with | nil=>simp at h | cons _ _=>simp};have o:ble e.length (succ (succ (succ (succ m))))=true:=ble_eq.mpr (by omega);have l:beq e.length (succ (succ (succ (succ m))))=false:=j8 (by omega);have j:beq e.length (succ (succ (succ m)))=false:=j8 (by omega);have p:beq (succ e.length) (succ (succ (succ m)))=true:=beq_eq.mpr (by omega);unfold d4;dsimp only;rw[H8,w8,t,o,l,j,p]}
 lemma Pt (g c e i f m t s:ℕ)(d:W H)(h:d.length<=m):(e7 g c e i f m).fD2 t s d.length (a6 d) (U d)=d4 g c e i f (m+2) true t s d:=by cases m with | zero=>exact S4 true g c e d | succ m =>{have r:ble d.length (succ (succ (succ (succ m))))=true:=ble_eq.mpr (by omega);have o:beq d.length (succ (succ (succ (succ m))))=false:=j8 (by omega);have l:beq d.length (succ (succ (succ m)))=false:=j8 (by omega);have j:beq (succ d.length) (succ (succ (succ m)))=false:=j8 (by omega);unfold d4;dsimp only;rw[H8,w8,r,o,l,j];dsimp only;by_cases q:d.length=1;{have p:beq d.length 1=true:=beq_eq.mpr q;change AA (motive:=fun _=>aa) _ true (AA (motive:=fun _=>aa) false (H6 c (U d)) (beq d.length 1))=AA (motive:=fun _=>aa) (AA (motive:=fun _=>aa) _ true (AA (motive:=fun _=>aa) false (H6 c (U d)) (beq d.length 1))) true (j5 c d);rw[p];dsimp only;rw[L6 c q];cases j5 c d<;>rfl};{have p:beq d.length 1=false:=j8 q;have y:j5 c d=false:=by{rw[H7];cases d with | nil=>rfl | cons _ v =>{cases v with | nil=>exact absurd rfl q | cons _ _=>simp}};rw[y]}}
-lemma v5 (o:ℕ)(k2:W H)(y v:m6):let S1 p m:=lor (c6 p) (c6 m);let S0 p m:=lor (a6 p) (a6 m);let Hit a b e c d:=(i6 o a.tt b.tt (land a.tt b.tt)=true/\y a b (S1 e c) (c6 d) (S0 e c) (a6 d) e c (U d) (land a.tt b.tt)=true)\/(i6 o a.tt b.tt (lor a.tt b.tt)=true/\v a b (S1 e c) (c6 d) (S0 e c) (a6 d) e c (U d) (lor a.tt b.tt)=true);let Ex:=∃ e a c b d,k2=e.reverse++a::(c.reverse++b::d)/\Hit a b e c d;(p9 o y v (U k2)=true->Ex)/\((k2.map H.tt).Nodup->Ex->p9 o y v (U k2)=true):=by intro S1 S0 Hit Ex;let InEx a e f c:=∃ m1 b d,f=m1.reverse++b::d/\Hit a b e (m1++c) d;let OutEx f r:=∃ p1 a c b d,f=p1.reverse++a::(c.reverse++b::d)/\Hit a b (p1++r) c d;have d2:∀ a e c,¬ InEx a e [] c:=fun _ _ _ h=>by{rcases h with ⟨m1,_,_,hr,_⟩;cases m1<;>simp at hr};have d1:∀ r,¬ OutEx [] r:=fun _ h=>by{rcases h with ⟨p1,_,_,_,_,hr,_⟩;cases p1<;>simp at hr};have s:∀ a e b d c,InEx a e (b::d) c<->Hit a b e c d\/InEx a e d (b::c):=by{intro a e b d c;constructor;{rintro⟨m1,c2,j,hr,hh⟩;rcases D4 hr with ⟨rfl,h0⟩ | ⟨l3,rfl,c1⟩;{simp only[ck] at h0;rcases h0 with ⟨rfl,rfl⟩;exact inl hh};{exact inr ⟨l3,c2,j,c1,by simpa[ax] using hh⟩}};{rintro (hh | ⟨l3,c2,j,c1,hh⟩);{exact⟨[],b,d,rfl,hh⟩};{exact⟨l3++[b],c2,j,by simpa[ay,ax] using c1,by simpa[ax] using hh⟩}}};have b0:∀ a a1 r,OutEx (a::a1) r<->InEx a r a1 []\/OutEx a1 (a::r):=by{intro a a1 r;constructor;{rintro⟨p1,r1,c,b,d,hr,hh⟩;rcases D4 hr with ⟨rfl,h0⟩ | ⟨u1,rfl,c1⟩;{simp only[ck] at h0;rcases h0 with ⟨rfl,rfl⟩;exact inl ⟨c,b,d,rfl,by simpa using hh⟩};{exact inr ⟨u1,r1,c,b,d,c1,by simpa[ax] using hh⟩}};{rintro (⟨c,b,d,c1,hh⟩ | ⟨u1,r1,c,b,d,c1,hh⟩);{exact⟨[],a,c,b,d,by simpa using congrArg (a::·) c1,by simpa using hh⟩};{exact⟨u1++[a],r1,c,b,d,by simpa[ay,ax] using c1,by simpa[ax] using hh⟩}}};have hF:∀ a e f c,(o=0\/a.tt=o)->(y5 y v a e (U f) c (S1 e c) (S0 e c)=true<->InEx a e f c):=by{intro a e f;induction f with | nil=>intro c _;simp[y5,U,d2] | cons b d ih =>{intro c o0;unfold y5 at ih ⊢;dsimp only[U];rw[f2,f2,ad,ad,s];dsimp only[S1,S0];rw[x5,w9,ih (b::c) o0];have hp:∀ t,i6 o a.tt b.tt t=true:=fun t=>(Af ..).mpr (by tauto);simp only[Hit,S1,S0,hp,true_and,or_assoc]}};have hL:∀ a e f c,o≠0->a.tt≠o->a.tt<=o->(Q1 o y v a e (U f) c (S1 e c) (S0 e c)=true<->InEx a e f c):=by{intro a e f;induction f with | nil=>intro c _ _ _;simp[Q1,U,d2] | cons b d ih =>{intro c g l e1;unfold Q1 at ih ⊢;dsimp only[U];rw[f2,ad,s];dsimp only[S1,S0];rw[x5,w9,ih (b::c) g l e1];apply or_congr_left;simp only[k5,fW,Hit,S1,S0];by_cases e4:beq b.tt o=true;{simp only[e4,f8,ad,Qh (beq_eq.mp e4),true_and]};{simp only[e4,h6];have e2:b.tt≠o:=fun he=>e4 (beq_eq.mpr he);cases q:ble (lor a.tt b.tt) o;{simp only[h6,M9 (I2 q),true_and];constructor;{exact inr};{rintro (⟨i,_⟩ | h2);exact absurd (p3 i g l e2) (Nat.not_lt.mpr (le_trans (L2 a.tt b.tt) e1));exact h2}};{simp only[f8,ac,false_iff];rintro (⟨i,_⟩ | ⟨i,_⟩);{exact absurd (p3 i g l e2) (Nat.not_lt.mpr (le_trans (L2 a.tt b.tt) e1))};{exact absurd (p3 i g l e2) (Nat.not_lt.mpr (ble_eq.mp q))}}}}};have hG:∀ a e f c,o≠0->a.tt≠o->o < a.tt->(Q0 o y v a e (U f) c (S1 e c) (S0 e c)=true<->InEx a e f c):=by{intro a e f;induction f with | nil=>intro c _ _ _;simp[Q0,U,d2] | cons b d ih =>{intro c g l e3;unfold Q0 at ih ⊢;dsimp only[U];rw[f2,f2,ad,ad,s];dsimp only[S1,S0];rw[x5,w9,ih (b::c) g l e3];rw[<- or_assoc];apply or_congr_left;have d3:i6 o a.tt b.tt (lor a.tt b.tt)=true:=M9 (lt_of_lt_of_le e3 (Z6 a.tt b.tt));simp only[Hit,S1,S0,d3,true_and];apply or_congr_left;simp only[k5];by_cases e4:beq b.tt o=true;{simp only[e4,f8,Qh (beq_eq.mp e4),true_and]};{simp only[e4,h6];have e2:b.tt≠o:=fun he=>e4 (beq_eq.mpr he);cases p2:ble b.tt o;{simp only[h6];cases l1:ble (land a.tt b.tt) o;{simp only[h6,M9 (I2 l1),true_and]};{simp only[f8,ac,false_iff];rintro⟨i,_⟩;exact absurd (p3 i g l e2) (Nat.not_lt.mpr (ble_eq.mp l1))}};{simp only[f8,ac,false_iff];rintro⟨i,_⟩;exact absurd (p3 i g l e2) (Nat.not_lt.mpr (le_trans (Es a.tt b.tt) (ble_eq.mp p2)))}}}};have t2:∀ a e f c,(F2 o v a e (U f) c (S1 e c) (S0 e c)=true->InEx a e f c)/\(o≠0->a.tt≠o->a.tt<=o->(∀ x ∈ f,x.tt≠o)->InEx a e f c->F2 o v a e (U f) c (S1 e c) (S0 e c)=true):=by{intro a e f;induction f with | nil=>intro c;exact⟨fun h=>(by cases h),fun _ _ _ _ h=>(d2 a e c h).elim⟩ | cons b d ih =>{intro c;have ⟨ih1,ih2⟩:=ih (b::c);unfold F2;simp only[U];constructor;{intro h;cases c3:ble (lor a.tt (lor b.tt (g4 d))) o;{simp only[c3,f2,ad,s] at h ⊢;rcases h with h1 | h2;{left;simp only[k5] at h1;cases q:ble (lor a.tt b.tt) o;{simp only[q,h6] at h1;exact inr ⟨M9 (I2 q),h1⟩};{simp only[q,f8,ac] at h1}};{dsimp only[S1,S0] at h2 ⊢;rw[x5,w9] at h2;exact inr (ih1 h2)}};{simp only[c3,k5,ac] at h}};{intro g l e1 b1 l0;obtain⟨m1,c2,j,hr,hh⟩:=l0;have b2:c2 ∈ b::d:=by{rw[hr];simp};have m0:o < lor a.tt c2.tt:=by{rcases hh with ⟨i,_⟩ | ⟨i,_⟩;{exact absurd (p3 i g l (b1 c2 b2)) (Nat.not_lt.mpr (le_trans (L2 a.tt c2.tt) e1))};{exact p3 i g l (b1 c2 b2)}};have c3:ble (lor a.tt (lor b.tt (g4 d))) o=false:=z9 (lt_of_lt_of_le m0 (cP b2));simp only[c3,f2,ad];rcases (s a e b d c).mp ⟨m1,c2,j,hr,hh⟩ with u3 | l2;{left;simp only[k5];rcases u3 with ⟨i,_⟩ | ⟨i,h2⟩;{exact absurd (p3 i g l (b1 b (by simp))) (Nat.not_lt.mpr (le_trans (L2 a.tt b.tt) e1))};{simp only[z9 (p3 i g l (b1 b (by simp))),h6];exact h2}};{right;dsimp only[S1,S0];rw[x5,w9];exact ih2 g l e1 (fun z hz=>b1 z (by simp[hz])) l2}}}};have r2:∀ a e f c,o < a.tt->(E3 v a e (U f) c (S1 e c) (S0 e c)=true<->∃ m1 b d,f=m1.reverse++b::d/\v a b (S1 e (m1++c)) (c6 d) (S0 e (m1++c)) (a6 d) e (m1++c) (U d) (lor a.tt b.tt)=true):=by{intro a e f;induction f with | nil=>intro c _;simp only[E3,U,ac,false_iff];rintro⟨m1,_,_,h,_⟩;cases m1.reverse<;>simp at h | cons b d ih =>{intro c e3;unfold E3 at ih ⊢;dsimp only[U];rw[f2,ad];dsimp only[S1,S0];rw[x5,w9,ih (b::c) e3];constructor;{rintro (h1 | ⟨l3,c2,j,c1,h2⟩);{exact⟨[],b,d,rfl,h1⟩};{exact⟨l3++[b],c2,j,by simpa[ay,ax] using c1,by simpa[S1,S0,ax] using h2⟩}};{rintro⟨m1,c2,j,hr,h2⟩;rcases D4 hr with ⟨rfl,h0⟩ | ⟨l3,rfl,c1⟩;{simp only[ck] at h0;rcases h0 with ⟨rfl,rfl⟩;exact inl h2};{exact inr ⟨l3,c2,j,c1,by simpa[S1,S0,ax] using h2⟩}}}};have t3:∀ a e f c,o≠0->a.tt≠o->o < a.tt->(F1 o y v a e (U f) c (S1 e c) (S0 e c)=true->InEx a e f c)/\((∀ x ∈ f,x.tt≠o)->InEx a e f c->F1 o y v a e (U f) c (S1 e c) (S0 e c)=true):=by{intro a e f;induction f with | nil=>intro c _ _ _;exact⟨fun h=>(by cases h),fun _ h=>(d2 a e c h).elim⟩ | cons b d ih =>{intro c g l e3;have ⟨ih1,ih2⟩:=ih (b::c) g l e3;have d3:∀ x:H,i6 o a.tt x.tt (lor a.tt x.tt)=true:=fun x=>M9 (lt_of_lt_of_le e3 (Z6 a.tt x.tt));unfold F1;simp only[U];constructor;{intro h;cases c3:ble (lor b.tt (g4 d)) o;{simp only[c3,f2,ad,s] at h ⊢;rcases h with h1 | h2 | h3;{left;simp only[k5] at h1;cases p2:ble b.tt o;{simp only[p2,h6] at h1;cases l1:ble (land a.tt b.tt) o;{simp only[l1,h6] at h1;exact inl ⟨M9 (I2 l1),h1⟩};{simp only[l1,f8,ac] at h1}};{simp only[p2,f8,ac] at h1}};{exact inl (inr ⟨d3 b,h2⟩)};{dsimp only[S1,S0] at h3 ⊢;rw[x5,w9] at h3;exact inr (ih1 h3)}};{simp only[c3,f2,ad,s] at h ⊢;rcases h with h1 | h2;{exact inl (inr ⟨d3 b,h1⟩)};{dsimp only[S1,S0] at h2 ⊢;rw[x5,w9] at h2;obtain⟨m1,c2,j,hr,o1⟩:=(r2 a e d (b::c) e3).mp h2;exact inr ⟨m1,c2,j,hr,inr ⟨d3 c2,o1⟩⟩}}};{intro b1 l0;cases c3:ble (lor b.tt (g4 d)) o;{simp only[f2,ad];rcases (s a e b d c).mp l0 with hh | l2;{rcases hh with ⟨i,h1⟩ | ⟨_,h2⟩;{left;simp only[k5];have s1:=p3 i g l (b1 b (by simp));simp only[z9 (lt_of_lt_of_le s1 (Es a.tt b.tt)),z9 s1,h6];exact h1};{exact inr (inl h2)}};{right;right;dsimp only[S1,S0];rw[x5,w9];exact ih2 (fun z hz=>b1 z (by simp[hz])) l2}};{obtain⟨m1,c2,j,hr,hh⟩:=l0;have b2:c2 ∈ b::d:=by{rw[hr];simp};have hble_b':c2.tt<=o:=le_trans (Pf b2) (ble_eq.mp c3);have o1:v a c2 (S1 e (m1++c)) (c6 j) (S0 e (m1++c)) (a6 j) e (m1++c) (U j) (lor a.tt c2.tt)=true:=by{rcases hh with ⟨i,_⟩ | ⟨_,h2⟩;{exact absurd (p3 i g l (b1 c2 b2)) (Nat.not_lt.mpr (le_trans (Es a.tt c2.tt) hble_b'))};{exact h2}};simp only[f2,ad];rcases D4 hr with ⟨rfl,h0⟩ | ⟨l3,rfl,c1⟩;{simp only[ck] at h0;rcases h0 with ⟨rfl,rfl⟩;exact inl o1};{right;dsimp only[S1,S0];rw[x5,w9];exact (r2 a e d (b::c) e3).mpr ⟨l3,c2,j,c1,by simpa[ax] using o1⟩}}}}};have w0:∀ f r,o=0->(F3 y v (U f) r (c6 r) (a6 r)=true<->OutEx f r):=by{intro f;induction f with | nil=>intro r _;simp[F3,U,d1] | cons a a1 ih=>intro r o0;unfold F3 at ih ⊢;dsimp only[U];rw[f2,ad,b0,Ay,N4,ih (a::r) o0,Ax r,Aw r,hF a r a1 [] (inl o0)]};have v2:∀ f r,o≠0->(O1 o y v (U f) r (c6 r) (a6 r)=true<->OutEx f r):=by{intro f;induction f with | nil=>intro r _;simp[O1,U,d1] | cons a a1 ih =>{intro r g;unfold O1 at ih ⊢;dsimp only[U];rw[f2,ad,b0,Ay,N4,ih (a::r) g,Ax r,Aw r,k5];apply or_congr_left;by_cases h4:beq a.tt o=true;{simp only[h4,f8];exact hF a r a1 [] (inr (beq_eq.mp h4))};{simp only[h4,h6];have l:a.tt≠o:=fun he=>h4 (beq_eq.mpr he);cases q:ble a.tt o;{exact hG a r a1 [] g l (I2 q)};{exact hL a r a1 [] g l (ble_eq.mp q)}}}};have v1:∀ f r,o≠0->(F4 o y v (U f) r (c6 r) (a6 r)=true->OutEx f r)/\((∀ z ∈ f,z.tt≠o)->OutEx f r->F4 o y v (U f) r (c6 r) (a6 r)=true):=by{intro f;induction f with | nil=>intro r _;exact⟨fun h=>(by cases h),fun _ h=>(d1 r h).elim⟩ | cons a2 a0 ih =>{intro r g;have ⟨ih1,ih2⟩:=ih (a2::r) g;unfold F4;simp only[U];constructor;{intro h;cases c3:ble (lor a2.tt (g4 a0)) o;{simp only[c3,f2,ad,b0] at h ⊢;rcases h with h1 | h2;{left;rw[Ax r,Aw r] at h1;cases q:ble a2.tt o;{rw[q] at h1;exact (t3 a2 r a0 [] g (fun he=>by rw[he,ble_eq.mpr (le_refl _)] at q;cases q) (I2 q)).1 h1};{rw[q] at h1;exact (t2 a2 r a0 []).1 h1}};{rw[Ay,N4] at h2;exact inr (ih1 h2)}};{simp only[c3,k5,ac] at h}};{intro b1 l0;obtain⟨p1,r1,c,c2,j,hr,hh⟩:=l0;have k0:r1 ∈ a2::a0:=by{rw[hr];simp};have k3:c2 ∈ a2::a0:=by{rw[hr];simp};have c3:ble (lor a2.tt (g4 a0)) o=false:=by{apply z9;rcases hh with ⟨i,_⟩ | ⟨i,_⟩;{exact lt_of_lt_of_le (p3 i g (b1 r1 k0) (b1 c2 k3)) (le_trans (L2 r1.tt c2.tt) (Pf k0))};{exact lt_of_lt_of_le (p3 i g (b1 r1 k0) (b1 c2 k3)) (cQ k0 k3)}};simp only[c3,f2,ad];rcases (b0 a2 a0 r).mp ⟨p1,r1,c,c2,j,hr,hh⟩ with f4 | s0;{left;rw[Ax r,Aw r];cases q:ble a2.tt o;{exact (t3 a2 r a0 [] g (b1 a2 (by simp)) (I2 q)).2 (fun z hz=>b1 z (by simp[hz])) f4};{exact (t2 a2 r a0 []).2 g (b1 a2 (by simp)) (ble_eq.mp q) (fun z hz=>b1 z (by simp[hz])) f4}};{right;rw[Ay,N4];exact ih2 (fun z hz=>b1 z (by simp[hz])) s0}}}};have r0:OutEx k2 []<->Ex:=by{simp only[OutEx,Ex,AE]};unfold p9;rw[k5];by_cases h0:beq o 0=true;{simp only[h0,f8];have k1:=(w0 k2 [] (beq_eq.mp h0)).trans r0;exact⟨k1.mp,fun _=>k1.mpr⟩};{simp only[h0,h6];have g:o≠0:=fun he=>h0 (beq_eq.mpr he);cases k2 with | nil=>exact⟨fun h=>(by cases h),fun _ h=>(d1 [] (r0.mpr h)).elim⟩ | cons a a1 =>{dsimp only[U];rw[k5];by_cases h4:beq a.tt o=true;{simp only[h4,f8];rw[f2,ad,<- r0,b0,iS,iR];have hF':=hF a [] a1 [] (inr (beq_eq.mp h4));have ⟨n,k⟩:=v1 a1 [a] g;refine⟨fun h=>h.elim (inl ∘ hF'.mp) (inr ∘ n),fun u2 h=>h.elim (inl ∘ hF'.mpr) (fun h2=>inr (k (fun z hz a3=>(az.mp u2).1 (ar.mpr ⟨z,hz,a3.trans (beq_eq.mp h4).symm⟩)) h2))⟩};{simp only[h4,h6];have k1:=(v2 (a::a1) [] g).trans r0;exact⟨k1.mp,fun _=>k1.mpr⟩}}}
+lemma v5 (o:ℕ)(k2:W H)(y v:m6):let S1 p m:=lor (c6 p) (c6 m);let S0 p m:=lor (a6 p) (a6 m);let Hit a b e c d:=(i6 o a.tt b.tt (land a.tt b.tt)=true/\y a b (S1 e c) (c6 d) (S0 e c) (a6 d) e c (U d) (land a.tt b.tt)=true)\/(i6 o a.tt b.tt (lor a.tt b.tt)=true/\v a b (S1 e c) (c6 d) (S0 e c) (a6 d) e c (U d) (lor a.tt b.tt)=true);let Ex:=∃ e a c b d,k2=e.reverse++a::(c.reverse++b::d)/\Hit a b e c d;(p9 o y v (U k2)=true->Ex)/\((k2.map H.tt).Nodup->Ex->p9 o y v (U k2)=true):=by intro S1 S0 Hit Ex;let InEx a e f c:=∃ m1 b d,f=m1.reverse++b::d/\Hit a b e (m1++c) d;let OutEx f r:=∃ p1 a c b d,f=p1.reverse++a::(c.reverse++b::d)/\Hit a b (p1++r) c d;have d2:∀ a e c,¬ InEx a e [] c:=fun _ _ _ h=>by{rcases h with ⟨m1,_,_,hr,_⟩;cases m1<;>simp at hr};have d1:∀ r,¬ OutEx [] r:=fun _ h=>by{rcases h with ⟨p1,_,_,_,_,hr,_⟩;cases p1<;>simp at hr};have s:∀ a e b d c,InEx a e (b::d) c<->Hit a b e c d\/InEx a e d (b::c):=by{intro a e b d c;constructor;{rintro⟨m1,c2,j,hr,hh⟩;rcases D4 hr with ⟨rfl,h0⟩ | ⟨l3,rfl,c1⟩;{simp only[ck] at h0;rcases h0 with ⟨rfl,rfl⟩;exact inl hh};{exact inr ⟨l3,c2,j,c1,by simpa[ax] using hh⟩}};{rintro (hh | ⟨l3,c2,j,c1,hh⟩);{exact⟨[],b,d,rfl,hh⟩};{exact⟨l3++[b],c2,j,by simpa[ay,ax] using c1,by simpa[ax] using hh⟩}}};have b0:∀ a a1 r,OutEx (a::a1) r<->InEx a r a1 []\/OutEx a1 (a::r):=by{intro a a1 r;constructor;{rintro⟨p1,r1,c,b,d,hr,hh⟩;rcases D4 hr with ⟨rfl,h0⟩ | ⟨u1,rfl,c1⟩;{simp only[ck] at h0;rcases h0 with ⟨rfl,rfl⟩;exact inl ⟨c,b,d,rfl,by simpa using hh⟩};{exact inr ⟨u1,r1,c,b,d,c1,by simpa[ax] using hh⟩}};{rintro (⟨c,b,d,c1,hh⟩ | ⟨u1,r1,c,b,d,c1,hh⟩);{exact⟨[],a,c,b,d,by simpa using congrArg (a::·) c1,by simpa using hh⟩};{exact⟨u1++[a],r1,c,b,d,by simpa[ay,ax] using c1,by simpa[ax] using hh⟩}}};have hF:∀ a e f c,(o=0\/a.tt=o)->(y5 y v a e (U f) c (S1 e c) (S0 e c)=true<->InEx a e f c):=by{intro a e f;induction f with | nil=>intro c _;simp[y5,U,d2] | cons b d ih =>{intro c o0;unfold y5 at ih ⊢;dsimp only[U];rw[f2,f2,ad,ad,s];dsimp only[S1,S0];rw[x5,w9,ih (b::c) o0];have hp:∀ t,i6 o a.tt b.tt t=true:=fun t=>(Af ..).mpr (o0.elim inl (fun h=>inr (inl h)));simp only[Hit,S1,S0,hp,true_and,or_assoc]}};have hL:∀ a e f c,o≠0->a.tt≠o->a.tt<=o->(Q1 o y v a e (U f) c (S1 e c) (S0 e c)=true<->InEx a e f c):=by{intro a e f;induction f with | nil=>intro c _ _ _;simp[Q1,U,d2] | cons b d ih =>{intro c g l e1;unfold Q1 at ih ⊢;dsimp only[U];rw[f2,ad,s];dsimp only[S1,S0];rw[x5,w9,ih (b::c) g l e1];apply or_congr_left;simp only[k5,fW,Hit,S1,S0];by_cases e4:beq b.tt o=true;{simp only[e4,f8,ad,Qh (beq_eq.mp e4),true_and]};{simp only[e4,h6];have e2:b.tt≠o:=fun he=>e4 (beq_eq.mpr he);cases q:ble (lor a.tt b.tt) o;{simp only[h6,M9 (I2 q),true_and];constructor;{exact inr};{rintro (⟨i,_⟩ | h2);exact absurd (p3 i g l e2) (Nat.not_lt.mpr (le_trans (L2 a.tt b.tt) e1));exact h2}};{simp only[f8,ac,false_iff];rintro (⟨i,_⟩ | ⟨i,_⟩);{exact absurd (p3 i g l e2) (Nat.not_lt.mpr (le_trans (L2 a.tt b.tt) e1))};{exact absurd (p3 i g l e2) (Nat.not_lt.mpr (ble_eq.mp q))}}}}};have hG:∀ a e f c,o≠0->a.tt≠o->o < a.tt->(Q0 o y v a e (U f) c (S1 e c) (S0 e c)=true<->InEx a e f c):=by{intro a e f;induction f with | nil=>intro c _ _ _;simp[Q0,U,d2] | cons b d ih =>{intro c g l e3;unfold Q0 at ih ⊢;dsimp only[U];rw[f2,f2,ad,ad,s];dsimp only[S1,S0];rw[x5,w9,ih (b::c) g l e3];rw[<- or_assoc];apply or_congr_left;have d3:i6 o a.tt b.tt (lor a.tt b.tt)=true:=M9 (lt_of_lt_of_le e3 (Z6 a.tt b.tt));simp only[Hit,S1,S0,d3,true_and];apply or_congr_left;simp only[k5];by_cases e4:beq b.tt o=true;{simp only[e4,f8,Qh (beq_eq.mp e4),true_and]};{simp only[e4,h6];have e2:b.tt≠o:=fun he=>e4 (beq_eq.mpr he);cases p2:ble b.tt o;{simp only[h6];cases l1:ble (land a.tt b.tt) o;{simp only[h6,M9 (I2 l1),true_and]};{simp only[f8,ac,false_iff];rintro⟨i,_⟩;exact absurd (p3 i g l e2) (Nat.not_lt.mpr (ble_eq.mp l1))}};{simp only[f8,ac,false_iff];rintro⟨i,_⟩;exact absurd (p3 i g l e2) (Nat.not_lt.mpr (le_trans (Es a.tt b.tt) (ble_eq.mp p2)))}}}};have t2:∀ a e f c,(F2 o v a e (U f) c (S1 e c) (S0 e c)=true->InEx a e f c)/\(o≠0->a.tt≠o->a.tt<=o->(∀ x ∈ f,x.tt≠o)->InEx a e f c->F2 o v a e (U f) c (S1 e c) (S0 e c)=true):=by{intro a e f;induction f with | nil=>intro c;exact⟨fun h=>(by cases h),fun _ _ _ _ h=>(d2 a e c h).elim⟩ | cons b d ih =>{intro c;have ⟨ih1,ih2⟩:=ih (b::c);unfold F2;simp only[U];constructor;{intro h;cases c3:ble (lor a.tt (lor b.tt (g4 d))) o;{simp only[c3,f2,ad,s] at h ⊢;rcases h with h1 | h2;{left;simp only[k5] at h1;cases q:ble (lor a.tt b.tt) o;{simp only[q,h6] at h1;exact inr ⟨M9 (I2 q),h1⟩};{simp only[q,f8,ac] at h1}};{dsimp only[S1,S0] at h2 ⊢;rw[x5,w9] at h2;exact inr (ih1 h2)}};{simp only[c3,k5,ac] at h}};{intro g l e1 b1 l0;obtain⟨m1,c2,j,hr,hh⟩:=l0;have b2:c2 ∈ b::d:=by{rw[hr];simp};have m0:o < lor a.tt c2.tt:=by{rcases hh with ⟨i,_⟩ | ⟨i,_⟩;{exact absurd (p3 i g l (b1 c2 b2)) (Nat.not_lt.mpr (le_trans (L2 a.tt c2.tt) e1))};{exact p3 i g l (b1 c2 b2)}};have c3:ble (lor a.tt (lor b.tt (g4 d))) o=false:=z9 (lt_of_lt_of_le m0 (cP b2));simp only[c3,f2,ad];rcases (s a e b d c).mp ⟨m1,c2,j,hr,hh⟩ with u3 | l2;{left;simp only[k5];rcases u3 with ⟨i,_⟩ | ⟨i,h2⟩;{exact absurd (p3 i g l (b1 b (by simp))) (Nat.not_lt.mpr (le_trans (L2 a.tt b.tt) e1))};{simp only[z9 (p3 i g l (b1 b (by simp))),h6];exact h2}};{right;dsimp only[S1,S0];rw[x5,w9];exact ih2 g l e1 (fun z hz=>b1 z (by simp[hz])) l2}}}};have r2:∀ a e f c,o < a.tt->(E3 v a e (U f) c (S1 e c) (S0 e c)=true<->∃ m1 b d,f=m1.reverse++b::d/\v a b (S1 e (m1++c)) (c6 d) (S0 e (m1++c)) (a6 d) e (m1++c) (U d) (lor a.tt b.tt)=true):=by{intro a e f;induction f with | nil=>intro c _;simp only[E3,U,ac,false_iff];rintro⟨m1,_,_,h,_⟩;cases m1.reverse<;>simp at h | cons b d ih =>{intro c e3;unfold E3 at ih ⊢;dsimp only[U];rw[f2,ad];dsimp only[S1,S0];rw[x5,w9,ih (b::c) e3];constructor;{rintro (h1 | ⟨l3,c2,j,c1,h2⟩);{exact⟨[],b,d,rfl,h1⟩};{exact⟨l3++[b],c2,j,by simpa[ay,ax] using c1,by simpa[S1,S0,ax] using h2⟩}};{rintro⟨m1,c2,j,hr,h2⟩;rcases D4 hr with ⟨rfl,h0⟩ | ⟨l3,rfl,c1⟩;{simp only[ck] at h0;rcases h0 with ⟨rfl,rfl⟩;exact inl h2};{exact inr ⟨l3,c2,j,c1,by simpa[S1,S0,ax] using h2⟩}}}};have t3:∀ a e f c,o≠0->a.tt≠o->o < a.tt->(F1 o y v a e (U f) c (S1 e c) (S0 e c)=true->InEx a e f c)/\((∀ x ∈ f,x.tt≠o)->InEx a e f c->F1 o y v a e (U f) c (S1 e c) (S0 e c)=true):=by{intro a e f;induction f with | nil=>intro c _ _ _;exact⟨fun h=>(by cases h),fun _ h=>(d2 a e c h).elim⟩ | cons b d ih =>{intro c g l e3;have ⟨ih1,ih2⟩:=ih (b::c) g l e3;have d3:∀ x:H,i6 o a.tt x.tt (lor a.tt x.tt)=true:=fun x=>M9 (lt_of_lt_of_le e3 (Z6 a.tt x.tt));unfold F1;simp only[U];constructor;{intro h;cases c3:ble (lor b.tt (g4 d)) o;{simp only[c3,f2,ad,s] at h ⊢;rcases h with h1 | h2 | h3;{left;simp only[k5] at h1;cases p2:ble b.tt o;{simp only[p2,h6] at h1;cases l1:ble (land a.tt b.tt) o;{simp only[l1,h6] at h1;exact inl ⟨M9 (I2 l1),h1⟩};{simp only[l1,f8,ac] at h1}};{simp only[p2,f8,ac] at h1}};{exact inl (inr ⟨d3 b,h2⟩)};{dsimp only[S1,S0] at h3 ⊢;rw[x5,w9] at h3;exact inr (ih1 h3)}};{simp only[c3,f2,ad,s] at h ⊢;rcases h with h1 | h2;{exact inl (inr ⟨d3 b,h1⟩)};{dsimp only[S1,S0] at h2 ⊢;rw[x5,w9] at h2;obtain⟨m1,c2,j,hr,o1⟩:=(r2 a e d (b::c) e3).mp h2;exact inr ⟨m1,c2,j,hr,inr ⟨d3 c2,o1⟩⟩}}};{intro b1 l0;cases c3:ble (lor b.tt (g4 d)) o;{simp only[f2,ad];rcases (s a e b d c).mp l0 with hh | l2;{rcases hh with ⟨i,h1⟩ | ⟨_,h2⟩;{left;simp only[k5];have s1:=p3 i g l (b1 b (by simp));simp only[z9 (lt_of_lt_of_le s1 (Es a.tt b.tt)),z9 s1,h6];exact h1};{exact inr (inl h2)}};{right;right;dsimp only[S1,S0];rw[x5,w9];exact ih2 (fun z hz=>b1 z (by simp[hz])) l2}};{obtain⟨m1,c2,j,hr,hh⟩:=l0;have b2:c2 ∈ b::d:=by{rw[hr];simp};have hble_b':c2.tt<=o:=le_trans (Pf b2) (ble_eq.mp c3);have o1:v a c2 (S1 e (m1++c)) (c6 j) (S0 e (m1++c)) (a6 j) e (m1++c) (U j) (lor a.tt c2.tt)=true:=by{rcases hh with ⟨i,_⟩ | ⟨_,h2⟩;{exact absurd (p3 i g l (b1 c2 b2)) (Nat.not_lt.mpr (le_trans (Es a.tt c2.tt) hble_b'))};{exact h2}};simp only[f2,ad];rcases D4 hr with ⟨rfl,h0⟩ | ⟨l3,rfl,c1⟩;{simp only[ck] at h0;rcases h0 with ⟨rfl,rfl⟩;exact inl o1};{right;dsimp only[S1,S0];rw[x5,w9];exact (r2 a e d (b::c) e3).mpr ⟨l3,c2,j,c1,by simpa[ax] using o1⟩}}}}};have w0:∀ f r,o=0->(F3 y v (U f) r (c6 r) (a6 r)=true<->OutEx f r):=by{intro f;induction f with | nil=>intro r _;simp[F3,U,d1] | cons a a1 ih=>intro r o0;unfold F3 at ih ⊢;dsimp only[U];rw[f2,ad,b0,Ay,N4,ih (a::r) o0,Ax r,Aw r,hF a r a1 [] (inl o0)]};have v2:∀ f r,o≠0->(O1 o y v (U f) r (c6 r) (a6 r)=true<->OutEx f r):=by{intro f;induction f with | nil=>intro r _;simp[O1,U,d1] | cons a a1 ih =>{intro r g;unfold O1 at ih ⊢;dsimp only[U];rw[f2,ad,b0,Ay,N4,ih (a::r) g,Ax r,Aw r,k5];apply or_congr_left;by_cases h4:beq a.tt o=true;{simp only[h4,f8];exact hF a r a1 [] (inr (beq_eq.mp h4))};{simp only[h4,h6];have l:a.tt≠o:=fun he=>h4 (beq_eq.mpr he);cases q:ble a.tt o;{exact hG a r a1 [] g l (I2 q)};{exact hL a r a1 [] g l (ble_eq.mp q)}}}};have v1:∀ f r,o≠0->(F4 o y v (U f) r (c6 r) (a6 r)=true->OutEx f r)/\((∀ z ∈ f,z.tt≠o)->OutEx f r->F4 o y v (U f) r (c6 r) (a6 r)=true):=by{intro f;induction f with | nil=>intro r _;exact⟨fun h=>(by cases h),fun _ h=>(d1 r h).elim⟩ | cons a2 a0 ih =>{intro r g;have ⟨ih1,ih2⟩:=ih (a2::r) g;unfold F4;simp only[U];constructor;{intro h;cases c3:ble (lor a2.tt (g4 a0)) o;{simp only[c3,f2,ad,b0] at h ⊢;rcases h with h1 | h2;{left;rw[Ax r,Aw r] at h1;cases q:ble a2.tt o;{rw[q] at h1;exact (t3 a2 r a0 [] g (fun he=>by rw[he,ble_eq.mpr (le_refl _)] at q;cases q) (I2 q)).1 h1};{rw[q] at h1;exact (t2 a2 r a0 []).1 h1}};{rw[Ay,N4] at h2;exact inr (ih1 h2)}};{simp only[c3,k5,ac] at h}};{intro b1 l0;obtain⟨p1,r1,c,c2,j,hr,hh⟩:=l0;have k0:r1 ∈ a2::a0:=by{rw[hr];simp};have k3:c2 ∈ a2::a0:=by{rw[hr];simp};have c3:ble (lor a2.tt (g4 a0)) o=false:=by{apply z9;rcases hh with ⟨i,_⟩ | ⟨i,_⟩;{exact lt_of_lt_of_le (p3 i g (b1 r1 k0) (b1 c2 k3)) (le_trans (L2 r1.tt c2.tt) (Pf k0))};{exact lt_of_lt_of_le (p3 i g (b1 r1 k0) (b1 c2 k3)) (cQ k0 k3)}};simp only[c3,f2,ad];rcases (b0 a2 a0 r).mp ⟨p1,r1,c,c2,j,hr,hh⟩ with f4 | s0;{left;rw[Ax r,Aw r];cases q:ble a2.tt o;{exact (t3 a2 r a0 [] g (b1 a2 (by simp)) (I2 q)).2 (fun z hz=>b1 z (by simp[hz])) f4};{exact (t2 a2 r a0 []).2 g (b1 a2 (by simp)) (ble_eq.mp q) (fun z hz=>b1 z (by simp[hz])) f4}};{right;rw[Ay,N4];exact ih2 (fun z hz=>b1 z (by simp[hz])) s0}}}};have r0:OutEx k2 []<->Ex:=by{simp only[OutEx,Ex,AE]};unfold p9;rw[k5];by_cases h0:beq o 0=true;{simp only[h0,f8];have k1:=(w0 k2 [] (beq_eq.mp h0)).trans r0;exact⟨k1.mp,fun _=>k1.mpr⟩};{simp only[h0,h6];have g:o≠0:=fun he=>h0 (beq_eq.mpr he);cases k2 with | nil=>exact⟨fun h=>(by cases h),fun _ h=>(d1 [] (r0.mpr h)).elim⟩ | cons a a1 =>{dsimp only[U];rw[k5];by_cases h4:beq a.tt o=true;{simp only[h4,f8];rw[f2,ad,<- r0,b0,iS,iR];have hF':=hF a [] a1 [] (inr (beq_eq.mp h4));have ⟨n,k⟩:=v1 a1 [a] g;refine⟨fun h=>h.elim (inl ∘ hF'.mp) (inr ∘ n),fun u2 h=>h.elim (inl ∘ hF'.mpr) (fun h2=>inr (k (fun z hz a3=>(az.mp u2).1 (ar.mpr ⟨z,hz,a3.trans (beq_eq.mp h4).symm⟩)) h2))⟩};{simp only[h4,h6];have k1:=(v2 (a::a1) [] g).trans r0;exact⟨k1.mp,fun _=>k1.mpr⟩}}}
 lemma o3 (j:ℕ)(p o:f1)(z:W H):p7 j p o (U z)=p9 j (fun a b e t _ _ c l h s=>p a b e t c l h s) (fun a b e t _ _ c l h s=>o a b e t c l h s) (U z):=by let v:m6:=fun a b e t _ _ c l h s=>p a b e t c l h s;let r:m6:=fun a b e t _ _ c l h s=>o a b e t c l h s;have hF:∀ a c d m e i,j2 p o a c (U d) m e=y5 v r a c (U d) m e i:=fun a c d=>by{induction d with | nil=>intros;rfl | cons b g f=>intros;dsimp only[j2,y5,U] at f ⊢;rw[f]};have hL:∀ a c d m e i,Mx j p o a c (U d) m e=Q1 j v r a c (U d) m e i:=fun a c d=>by{induction d with | nil=>intros;rfl | cons b g f=>intros;dsimp only[Mx,Q1,U] at f ⊢;rw[f]};have hG:∀ a c d m e i,Mw j p o a c (U d) m e=Q0 j v r a c (U d) m e i:=fun a c d=>by{induction d with | nil=>intros;rfl | cons b g f=>intros;dsimp only[Mw,Q0,U] at f ⊢;rw[f]};have a3:∀ a c d m e i,l8 j o a c (U d) m e=F2 j r a c (U d) m e i:=fun a c d=>by{induction d with | nil=>intros;rfl | cons b g f=>intros;dsimp only[l8,F2,U] at f ⊢;rw[f]};have y:∀ a c d m e i,E2 o a c (U d) m e=E3 r a c (U d) m e i:=fun a c d=>by{induction d with | nil=>intros;rfl | cons b g f=>intros;dsimp only[E2,E3,U] at f ⊢;rw[f]};have a4:∀ a c d m e i,k6 j p o a c (U d) m e=F1 j v r a c (U d) m e i:=fun a c d=>by{induction d with | nil=>intros;rfl | cons b g f=>intros;dsimp only[k6,F1,U] at f ⊢;rw[f,y]};have a2:∀ d c e i,A8 p o (U d) c e=F3 v r (U d) c e i:=fun d=>by{induction d with | nil=>intros;rfl | cons a g f=>intros;dsimp only[A8,F3,U] at f ⊢;rw[f,hF]};have a1:∀ d c e i,U0 j p o (U d) c e=O1 j v r (U d) c e i:=fun d=>by{induction d with | nil=>intros;rfl | cons a g f=>intros;dsimp only[U0,O1,U] at f ⊢;rw[f,hG,hL,hF]};have a0:∀ d c e i,A9 j p o (U d) c e=F4 j v r (U d) c e i:=fun d=>by{induction d with | nil=>intros;rfl | cons a g f=>intros;dsimp only[A9,F4,U] at f ⊢;rw[f,a4,a3]};unfold p7 p9;cases beq j 0;{cases z with | nil=>rfl | cons a q=>dsimp only[U];cases beq a.tt j;exact a1 (a::q) [] 0 0;dsimp only;rw[a0 q [a] a.s1 a.s0,hF a [] q [] 0 0]};{exact a2 z [] 0 0}
 lemma D1 (e c d:aa):AA (motive:=fun _=>aa) e (AA e true d) c=AA (motive:=fun _=>aa) e true (AA false d c):=by cases c<;>cases d<;>cases e<;>rfl
 lemma Ou (d b c:aa):AA (motive:=fun _=>aa) (AA d true c) d b=AA (motive:=fun _=>aa) d true (AA c false b):=by cases b<;>cases c<;>cases d<;>rfl
@@ -1267,19 +1226,27 @@ lemma Ob {f d e g c m ls pz:ℕ}{j:W H}(b0:j.length<=m+3):let Ex:=∃ v a y b l,
 lemma Fu {f d e i c m o pz:ℕ}(g:aa){ws p q l:W H}{a b:H}(hsz:ws.length=o)(hlt:succ o < m+3)(a2:ws=p.reverse++a::(q.reverse++b::l)):(let p0:=i3 pz g a b;let r5:=e7 f d e i c m;AA false (Ap f i c (shiftRight c 5) o (beq (succ (succ o)) (succ (succ (succ m)))) (beq (succ (succ (succ o))) (succ (succ (succ m)))) r5.fD0 r5.fD1 r5.fD2 g a b (lor (c6 p) (c6 q)) (c6 l) p q (U l) (if g then lor a.tt b.tt else land a.tt b.tt) p0 (if g then lor a.lo b.lo else land a.lo b.lo) (if g then lor a.hi b.hi else land a.hi b.hi)) (beq (land p0 c) c))=Am f d e i c m o pz g a b ws (b5 p q l):=by have hrl:=I3 a2;set w:=d7 c g a b;set r:=b5 p q l;set j:=i3 pz g a b;set fr:=i2 f c g a b ws;have hD:=Pt f d e i c m w.tt j (w::r) (by simp;omega);rw[(by change _=o - 1;simp;omega:(w::r).length=sub o 1)] at hD;have b1:=@Fv f d e i c m w.tt (sub j a.c) o (w::a::r) (by simp;omega) (by omega);have b0:=@Fv f d e i c m w.tt (sub j b.c) o (w::b::r) (by simp;omega) (by omega);have z:AA (AA ((e7 f d e i c m).fD2 w.tt (sub (sub j a.c) b.c) (succ o) (a6 (w::a::b::r)) (U (w::a::b::r))) ((e7 f d e i c m).fD1 w.tt (sub (sub j a.c) b.c) (a6 (w::a::b::r)) (b9 (w::a::b::r)) (U (w::a::b::r))) (beq (succ (succ (succ o))) (succ (succ (succ m))))) (AA false ((e7 f d e i c m).fD0 w.tt (sub (sub j a.c) b.c) (a6 (w::a::b::r)) (U (w::a::b::r))) (S5 i (U (w::a::b::r)))) (beq (succ (succ o)) (succ (succ (succ m))))=(if beq (succ (succ o)) (succ (succ (succ m))) then h7 i (w::a::b::r)&&d4 f d e i c (m+2) true w.tt (sub (sub j a.c) b.c) (w::a::b::r) else d4 f d e i c (m+2) true w.tt (sub (sub j a.c) b.c) (w::a::b::r)):=by{cases hc:beq (succ (succ o)) (succ (succ (succ m)));{have:succ (succ o)≠m+3:=fun h=>by{rw[beq_eq.mpr h] at hc;cases hc};simp only[h6];exact Fv (by simp;omega) (by omega)};{have:=beq_eq.mp hc;simp only[↓reduceIte];rw[cY,E0,S3 f d e i c m _ _ _ (by simp;omega)]}};dsimp only[Am,Ap];rw[w3];cases beq (land j c) c;simp;simp only[ai,f2,Gw f c g a2];have a1:=y7 w r;have t:=D5 w a r;have s:=D5 w b r;have v:=Fd w a b r;have b2:lor w.s0 (a6 r)=a6 (w::r):=rfl;have b4:lor w.s0 (lor a.s0 (a6 r))=a6 (w::a::r):=rfl;have b3:lor w.s0 (lor b.s0 (a6 r))=a6 (w::b::r):=rfl;have a0:lor w.s0 (lor a.s0 (lor b.s0 (a6 r)))=a6 (w::a::b::r):=rfl;have a4:=Pk w a r;have a3:=Pk w b r;have y:=dM w a b r;dsimp only[w,r,j,fr,d7] at hD b1 b0 z a1 t s v b2 b4 b3 a0 a4 a3 y ⊢;simp only[a1,t,s,v,b2,b4,b3,a0,a4,a3,y];rw[hD,b1,b0,z];simp only[E0];ac_rfl
 lemma eG (d:aa){e f c:W H}:lor (lor (a8 d e) (a8 d f)) (a8 d c)=a8 d (b5 e f c):=by cases d;rw[<- i7,<- i7,<- i7,<- i7];exact t7;rw[<- M6,<- M6,<- M6,<- M6];exact w3
 lemma G8 (t m j:ℕ)(d:aa)(f p ls pz:ℕ)(ws v y s:W H)(a b:H)(q:aa)(P:g1->aa):(m3 t m j d f p ls pz ws a b (d8 d a) (d8 d b) (lor (a8 d v) (a8 d y)) (b5 v y s) s q).any P=true<->let w:=d7 j q a b;let o:=i3 pz q a b;let r:=b5 v y s;let z:=a8 d r;let bD:=lor z (d8 d w);i6 ls a.tt b.tt w.tt=true/\beq (land o j) j=true/\i2 t j q a b ws=true/\((ble (sub p 1) f=true/\beq bD m=true/\(!(d&&beq p f)||(beq (lor z w.s0) m||beq (lor z w.a0) m))=true/\(if d&&beq p f then h7 m (w::r)=true/\P ⟨w.tt,o,w::r⟩=true else P ⟨w.tt,o,w::r⟩=true))\/(ble p f=true/\beq (land (sub o a.c) j) j=true/\((d&&beq p f)||beq (lor bD (d8 d a)) m)=true/\(!(d&&beq (succ p) f)||r8 m z w.s0 w.a0 a.s0 a.a0)=true/\(if d&&beq p f then beq (a8 false (w::a::r)) m=true/\P ⟨w.tt,sub o a.c,w::a::r⟩=true else if d&&beq (succ p) f then h7 m (w::a::r)=true/\P ⟨w.tt,sub o a.c,w::a::r⟩=true else P ⟨w.tt,sub o a.c,w::a::r⟩=true))\/(ble p f=true/\beq (land (sub o b.c) j) j=true/\((d&&beq p f)||beq (lor bD (d8 d b)) m)=true/\(!(d&&beq (succ p) f)||r8 m z w.s0 w.a0 b.s0 b.a0)=true/\(if d&&beq p f then beq (a8 false (w::b::r)) m=true/\P ⟨w.tt,sub o b.c,w::b::r⟩=true else if d&&beq (succ p) f then h7 m (w::b::r)=true/\P ⟨w.tt,sub o b.c,w::b::r⟩=true else P ⟨w.tt,sub o b.c,w::b::r⟩=true))\/(ble (succ p) f=true/\beq (land (sub (sub o a.c) b.c) j) j=true/\(if d&&beq (succ p) f then beq (a8 false (w::a::b::r)) m=true/\P ⟨w.tt,sub (sub o a.c) b.c,w::a::b::r⟩=true else if d&&beq (succ (succ p)) f then h7 m (w::a::b::r)=true/\P ⟨w.tt,sub (sub o a.c) b.c,w::a::b::r⟩=true else P ⟨w.tt,sub (sub o a.c) b.c,w::a::b::r⟩=true))):=by dsimp only;unfold m3;have h1:∀ (c:aa) (l:W g1),(if !c then [] else l).any P=true<->c=true/\l.any P=true:=fun c l=>by{cases c<;>simp};have h2:∀ (c e g:aa) (i h:ℕ) (l:W H),(if c then w7 m e g i h l else []).any P=true<->c=true/\(if e then beq (a8 false l) m=true/\P ⟨i,h,l⟩=true else if g then h7 m l=true/\P ⟨i,h,l⟩=true else P ⟨i,h,l⟩=true):=fun c e g i h l=>by{cases c<;>cases e<;>cases g<;>simp[eC]};cases q<;>(simp only[d7,i3,i2,ac,↓reduceIte,h1,any_append,ad,h2,eG];cases d<;>simp only[d8,ac,↓reduceIte,BF,ai,ah,aj,ak,af,ad,true_and,true_or,false_or,and_assoc,or_assoc])
-lemma Nz {h d f o c m q p:ℕ}{i j l e:W H}{a b:H}(g:aa)(r:i.length=m+4):(i6 q a.tt b.tt (d7 c g a b).tt=true/\S8 h d f o c m p g a b i (b5 j l e)=true)<->(m3 h o c false (succ (succ (succ m))) i.length q p i a b (d8 false a) (d8 false b) (lor (a8 false j) (a8 false l)) (b5 j l e) e g).any (fun s=>d4 h d f o c (m+2) false s.ls s.pz s.ws)=true:=by rw[G8];dsimp only;simp only[S8,ble_eq.mpr (by change i.length - 1<=m+3;omega:sub i.length 1<=succ (succ (succ m))),z9 (by omega:succ (succ (succ m)) < i.length),z9 (by omega:succ (succ (succ m)) < succ i.length),d8,i7,ac,↓reduceIte,BF,ah,aj,true_and,false_and,or_false,af];tauto
-lemma Oi {h d f l c m r q:ℕ}{o i j e:W H}{a b:H}(g:aa)(p:o.length<=m+3):(i6 r a.tt b.tt (d7 c g a b).tt=true/\M7 h d f l c m o.length q g a b o (b5 i j e)=true)<->(m3 h l c false (succ (succ (succ m))) o.length r q o a b (d8 false a) (d8 false b) (lor (a8 false i) (a8 false j)) (b5 i j e) e g).any (fun s=>d4 h d f l c (m+2) false s.ls s.pz s.ws)=true:=by rw[G8];dsimp only;simp only[M7,S9 (by omega:o.length<=succ (succ (succ m))),ble_eq.mpr p,d8,i7,ac,↓reduceIte,BF,ah,aj,ak,true_and,af,ad];tauto
-lemma Ov {i d g o c m q p:ℕ}{e j l f:W H}{a b:H}(h:aa)(r:succ e.length < m+3):(i6 q a.tt b.tt (d7 c h a b).tt=true/\Am i d g o c m e.length p h a b e (b5 j l f)=true)<->(m3 i o c true (succ (succ (succ m))) e.length q p e a b (d8 true a) (d8 true b) (lor (a8 true j) (a8 true l)) (b5 j l f) f h).any (fun s=>d4 i d g o c (m+2) true s.ls s.pz s.ws)=true:=by rw[G8];dsimp only;simp only[Am,S9 (by omega:e.length<=succ (succ (succ m))),ble_eq.mpr (by omega:e.length<=succ (succ (succ m))),ble_eq.mpr (by omega:succ e.length<=succ (succ (succ m))),j8 (by omega:e.length≠succ (succ (succ m))),j8 (by omega:succ e.length≠succ (succ (succ m))),d8,M6,ac,↓reduceIte,ai,ah,aj,ak,true_and,af,ad];cases beq (succ (succ e.length)) (succ (succ (succ m)))<;>(simp only[ac,↓reduceIte,af];tauto)
+private theorem stockLogic0 {A B C D E:Prop} : (A∧(((B∧C)∧D)∧E)) ↔ (A∧(C∧(D∧(B∧E)))) := ⟨fun v=>⟨v.1,⟨v.2.1.1.2,⟨v.2.1.2,⟨v.2.1.1.1,v.2.2⟩⟩⟩⟩,fun v=>⟨v.1,⟨⟨⟨v.2.2.2.1,v.2.1⟩,v.2.2.1⟩,v.2.2.2.2⟩⟩⟩
+private theorem stockLogic1 {A B C D E F G H I J K L M N:Prop} : (A∧(B∧(((((C∧D)∧E)∨(((F∧G)∧D)∧H))∨(((I∧J)∧D)∧K))∨(((L∧M)∧D)∧N)))) ↔ (A∧(B∧(D∧((C∧E)∨((G∧(F∧H))∨((J∧(I∧K))∨(L∧(M∧N)))))))) := ⟨fun v=>(Or.elim v.2.2 (fun s0=>(Or.elim s0 (fun s1=>(Or.elim s1 (fun s2=>⟨v.1,⟨v.2.1,⟨s2.1.2,(Or.inl ⟨s2.1.1,s2.2⟩)⟩⟩⟩) (fun s2=>⟨v.1,⟨v.2.1,⟨s2.1.2,(Or.inr (Or.inl ⟨s2.1.1.2,⟨s2.1.1.1,s2.2⟩⟩))⟩⟩⟩))) (fun s1=>⟨v.1,⟨v.2.1,⟨s1.1.2,(Or.inr (Or.inr (Or.inl ⟨s1.1.1.2,⟨s1.1.1.1,s1.2⟩⟩)))⟩⟩⟩))) (fun s0=>⟨v.1,⟨v.2.1,⟨s0.1.2,(Or.inr (Or.inr (Or.inr ⟨s0.1.1.1,⟨s0.1.1.2,s0.2⟩⟩)))⟩⟩⟩)),fun v=>(Or.elim v.2.2.2 (fun s0=>⟨v.1,⟨v.2.1,(Or.inl (Or.inl (Or.inl ⟨⟨s0.1,v.2.2.1⟩,s0.2⟩)))⟩⟩) (fun s0=>(Or.elim s0 (fun s1=>⟨v.1,⟨v.2.1,(Or.inl (Or.inl (Or.inr ⟨⟨⟨s1.2.1,s1.1⟩,v.2.2.1⟩,s1.2.2⟩)))⟩⟩) (fun s1=>(Or.elim s1 (fun s2=>⟨v.1,⟨v.2.1,(Or.inl (Or.inr ⟨⟨⟨s2.2.1,s2.1⟩,v.2.2.1⟩,s2.2.2⟩))⟩⟩) (fun s2=>⟨v.1,⟨v.2.1,(Or.inr ⟨⟨⟨s2.1,s2.2.1⟩,v.2.2.1⟩,s2.2.2⟩)⟩⟩))))))⟩
+private theorem stockLogic2 {A B C D E F G H I J K L M:Prop} : (A∧(B∧(((((C∧D)∧E)∨(((F∧G)∧D)∧H))∨(((I∧J)∧D)∧K))∨((L∧D)∧M)))) ↔ (A∧(B∧(D∧((C∧E)∨((G∧(F∧H))∨((J∧(I∧K))∨(L∧M))))))) := ⟨fun v=>(Or.elim v.2.2 (fun s0=>(Or.elim s0 (fun s1=>(Or.elim s1 (fun s2=>⟨v.1,⟨v.2.1,⟨s2.1.2,(Or.inl ⟨s2.1.1,s2.2⟩)⟩⟩⟩) (fun s2=>⟨v.1,⟨v.2.1,⟨s2.1.2,(Or.inr (Or.inl ⟨s2.1.1.2,⟨s2.1.1.1,s2.2⟩⟩))⟩⟩⟩))) (fun s1=>⟨v.1,⟨v.2.1,⟨s1.1.2,(Or.inr (Or.inr (Or.inl ⟨s1.1.1.2,⟨s1.1.1.1,s1.2⟩⟩)))⟩⟩⟩))) (fun s0=>⟨v.1,⟨v.2.1,⟨s0.1.2,(Or.inr (Or.inr (Or.inr ⟨s0.1.1,s0.2⟩)))⟩⟩⟩)),fun v=>(Or.elim v.2.2.2 (fun s0=>⟨v.1,⟨v.2.1,(Or.inl (Or.inl (Or.inl ⟨⟨s0.1,v.2.2.1⟩,s0.2⟩)))⟩⟩) (fun s0=>(Or.elim s0 (fun s1=>⟨v.1,⟨v.2.1,(Or.inl (Or.inl (Or.inr ⟨⟨⟨s1.2.1,s1.1⟩,v.2.2.1⟩,s1.2.2⟩)))⟩⟩) (fun s1=>(Or.elim s1 (fun s2=>⟨v.1,⟨v.2.1,(Or.inl (Or.inr ⟨⟨⟨s2.2.1,s2.1⟩,v.2.2.1⟩,s2.2.2⟩))⟩⟩) (fun s2=>⟨v.1,⟨v.2.1,(Or.inr ⟨⟨s2.1,v.2.2.1⟩,s2.2⟩)⟩⟩))))))⟩
+private theorem stockKeep {α:Type}{x a b c w:α}{r:List α} (e:x=a∨x=b) (h:w∈c::x::r) : w∈c::a::b::r := by
+ simp only [List.mem_cons] at h ⊢
+ rcases h with t|t|t
+ · exact Or.inl t
+ · exact e.elim (fun p=>Or.inr (Or.inl (t.trans p))) (fun p=>Or.inr (Or.inr (Or.inl (t.trans p))))
+ · exact Or.inr (Or.inr (Or.inr t))
+private theorem stockKeepRest {α:Type}{a c w:α}{r:List α} (h:w∈c::r) : w∈c::a::r := by
+ rcases List.mem_cons.mp h with e|t
+ · exact List.mem_cons.mpr (Or.inl e)
+ · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ t)
+lemma Nz {h d f o c m q p:ℕ}{i j l e:W H}{a b:H}(g:aa)(r:i.length=m+4):(i6 q a.tt b.tt (d7 c g a b).tt=true/\S8 h d f o c m p g a b i (b5 j l e)=true)<->(m3 h o c false (succ (succ (succ m))) i.length q p i a b (d8 false a) (d8 false b) (lor (a8 false j) (a8 false l)) (b5 j l e) e g).any (fun s=>d4 h d f o c (m+2) false s.ls s.pz s.ws)=true:=by rw[G8];dsimp only;simp only[S8,ble_eq.mpr (by change i.length - 1<=m+3;omega:sub i.length 1<=succ (succ (succ m))),z9 (by omega:succ (succ (succ m)) < i.length),z9 (by omega:succ (succ (succ m)) < succ i.length),d8,i7,ac,↓reduceIte,BF,ah,aj,true_and,false_and,or_false,af];exact stockLogic0
+lemma Oi {h d f l c m r q:ℕ}{o i j e:W H}{a b:H}(g:aa)(p:o.length<=m+3):(i6 r a.tt b.tt (d7 c g a b).tt=true/\M7 h d f l c m o.length q g a b o (b5 i j e)=true)<->(m3 h l c false (succ (succ (succ m))) o.length r q o a b (d8 false a) (d8 false b) (lor (a8 false i) (a8 false j)) (b5 i j e) e g).any (fun s=>d4 h d f l c (m+2) false s.ls s.pz s.ws)=true:=by rw[G8];dsimp only;simp only[M7,S9 (by omega:o.length<=succ (succ (succ m))),ble_eq.mpr p,d8,i7,ac,↓reduceIte,BF,ah,aj,ak,true_and,af,ad];exact stockLogic1
+lemma Ov {i d g o c m q p:ℕ}{e j l f:W H}{a b:H}(h:aa)(r:succ e.length < m+3):(i6 q a.tt b.tt (d7 c h a b).tt=true/\Am i d g o c m e.length p h a b e (b5 j l f)=true)<->(m3 i o c true (succ (succ (succ m))) e.length q p e a b (d8 true a) (d8 true b) (lor (a8 true j) (a8 true l)) (b5 j l f) f h).any (fun s=>d4 i d g o c (m+2) true s.ls s.pz s.ws)=true:=by rw[G8];dsimp only;simp only[Am,S9 (by omega:e.length<=succ (succ (succ m))),ble_eq.mpr (by omega:e.length<=succ (succ (succ m))),ble_eq.mpr (by omega:succ e.length<=succ (succ (succ m))),j8 (by omega:e.length≠succ (succ (succ m))),j8 (by omega:succ e.length≠succ (succ (succ m))),d8,M6,ac,↓reduceIte,ai,ah,aj,ak,true_and,af,ad];cases beq (succ (succ e.length)) (succ (succ (succ m)))<;>(simp only[ac,↓reduceIte,af];exact stockLogic2)
 lemma G9 {g c d j e m p:ℕ}{i f:aa}{a b:H}{o r:W H}(h:m9 g c d j e m p f a b o r=true):l5 g c d j e m p i f a b o r=true:=by unfold m9 at h;unfold l5;simp only[af,ad] at h ⊢;obtain⟨⟨⟨t,l⟩,q⟩,s⟩:=h;exact⟨l,inl (inl (inl ⟨⟨t,q⟩,s⟩))⟩
-lemma cD {g c d i e m o:ℕ}{f:aa}{a b:H}{l r:W H}(h:H4 g c d i e m o f a b l r=true):w5 g c d i e m o f a b l r=true:=by unfold H4 at h;unfold w5;simp only[af,ad] at h ⊢;obtain⟨⟨⟨⟨⟨t,j⟩,v⟩,s⟩,p⟩,q⟩:=h;exact⟨j,inl (inl ⟨⟨⟨⟨t,v⟩,s⟩,p⟩,q⟩)⟩
 lemma Fj {h d f i c m o z:ℕ}(e:aa){q j l g:W H}{a b:H}(r:q.length=m+2)(s:q=j.reverse++a::(l.reverse++b::g)):(let p:=e7 h d f i c m;let t:=shiftRight c 5;u6 i z e (if e then T3 h c t o p.fD1 else T0 c t o p.fD1) (if e then L7 h i c t o false p.fTight p.fD0 p.fD1 else L5 i c t o false p.fTight p.fD0 p.fD1) a b (lor (c6 j) (c6 l)) (c6 g) j l (U g) (if e then lor a.tt b.tt else land a.tt b.tt))=AA (AA (m9 h d f i c m o e a b q (b5 j l g)) (l5 h d f i c m o false e a b q (b5 j l g)) (beq b.tt z)) (l5 h d f i c m o false e a b q (b5 j l g)) (beq a.tt z):=by have y:=@R5 h d f i c m o e q j l g a b r s;have v:=@D2 h d f i c m o false e q j l g a b r s (by simp);cases e;{simp only[h6] at y v ⊢;dsimp only[u6,g9];rw[y,v]};{simp only[f8] at y v ⊢;dsimp only[u6,g9];rw[y,v]}
 lemma Fk {h d f i c m o v1 z:ℕ}(e:aa){p j l g:W H}{a b:H}(r:p.length=m+2)(s:p=j.reverse++a::(l.reverse++b::g)):(let q:=e7 h d f i c m;let t:=shiftRight c 5;q4 i v1 z e (if e then T3 h c t o q.fD1 else T0 c t o q.fD1) (if e then L7 h i c t o false q.fTight q.fD0 q.fD1 else L5 i c t o false q.fTight q.fD0 q.fD1) a b (lor (c6 j) (c6 l)) (c6 g) j l (U g) (if e then lor a.tt b.tt else land a.tt b.tt))=AA (AA (m9 h d f i c m o e a b p (b5 j l g)) (AA (m9 h d f i c m o e a b p (b5 j l g)) (l5 h d f i c m o false e a b p (b5 j l g)) (beq b.tt v1)) (beq a.tt z)) (AA (m9 h d f i c m o e a b p (b5 j l g)) (l5 h d f i c m o false e a b p (b5 j l g)) (beq b.tt z)) (beq a.tt v1):=by have y:=@R5 h d f i c m o e p j l g a b r s;have v:=@D2 h d f i c m o false e p j l g a b r s (by simp);cases e;{simp only[h6] at y v ⊢;dsimp only[q4,g9];rw[y,v]};{simp only[f8] at y v ⊢;dsimp only[q4,g9];rw[y,v]}
 lemma Nv (j l i e r t s:ℕ)(q:W H)(P:g1->aa):∀ g f,(n4 j l i e r t s q g f (a6 f)).any P=true<->∃ d a c,g=d.reverse++a::c/\(I1 j l i e r t s q a (a6 (d++f)) ((d++f).reverse++c) c).any P=true:=by intro g;induction g with | nil=>intro f;simp only[n4,any_nil,ac,false_iff];rintro⟨d,_,_,h,_⟩;cases d.reverse<;>simp at h | cons a y ih =>{intro f;simp only[n4,any_append,ad,N4,ih (a::f)];constructor;{rintro (h1 | ⟨d,p,c,o,m⟩);{exact⟨[],a,y,rfl,by simpa using h1⟩};{exact⟨d++[a],p,c,by simpa[ay,ax] using o,by simpa[ax] using m⟩}};{rintro⟨d,p,c,o,m⟩;rcases D4 o with ⟨rfl,v⟩ | ⟨z,rfl,c1⟩;{simp only[ck] at v;rcases v with ⟨rfl,rfl⟩;exact inl (by simpa using m)};{exact inr ⟨z,p,c,c1,by simpa[ax] using m⟩}}}
-lemma eR (i g l t c m:ℕ)(p:aa×g1):d4 i g l t c (succ (succ (succ m))) p.1 p.2.ls p.2.pz p.2.ws=true->(j5 g p.2.ws||(r7 i t c (succ (succ m)) p).any (fun q=>d4 i g l t c (succ (succ m)) q.1 q.2.ls q.2.pz q.2.ws))=true:=by rcases p with ⟨nb,⟨ls,pz,z⟩⟩;intro h;unfold d4 at h;dsimp only at h;rw[H8,w8] at h;rw[ad];cases d0:j5 g z;swap;left;exact rfl;right;rw[d0] at h;dsimp only at h;cases k1:ble z.length (succ (succ (succ (succ m))));rw[k1] at h;cases h;rw[k1] at h;dsimp only at h;have v1:z.length<=m+4:=ble_eq.mp k1;set r5:=e7 i g l t c m;have c1:∀ (a1:aa) (nD nK:ℕ->ℕ->ℕ->Z->aa),z.length<=m+3->(a1=true->succ z.length<=m+3)->(∀ c0 b4 r,r.length=z.length->nD c0 b4 (a6 r) (U r)=d4 i g l t c (m+2) false c0 b4 r)->(a1=true->∀ c0 b4 r,r.length=succ z.length->nK c0 b4 (a6 r) (U r)=d4 i g l t c (m+2) false c0 b4 r)->q2 i t c (a6 z) ls pz a1 nD nK (U z)=true->(n4 i t c (succ (succ (succ m))) z.length ls pz z z [] 0).any (fun s=>d4 i g l t c (m+2) false s.ls s.pz s.ws)=true:=by{intro a1 nD nK l2 f4 r1 r0 hu;unfold q2 at hu;obtain⟨j,a,f,hs,_,hh⟩:=(Pd _ _ _ _ _ _ _ _ _ z []).mp hu;simp only[AE] at hh;rw[Pi i t c ls pz a1 nD nK hs] at hh;apply (Nv _ _ _ _ _ _ _ _ _ z []).mpr;refine⟨j,a,f,hs,?_⟩;simp only[AE,af,ad] at hh ⊢;obtain⟨⟨⟨a0,b1⟩,r2⟩,e2⟩:=hh;unfold I1;simp only[a0,b1,r2,i7,ag,ac,↓reduceIte,any_append,Px,List.any_cons,any_nil,CB,ble_eq.mpr l2,ai];simp only[ad,af];rcases e2 with ⟨l0,hd⟩ | ⟨⟨⟨h0,c3⟩,e3⟩,hk⟩;{left;rw[r1 _ _ _ (by rw[hs];simp;omega)] at hd;exact⟨l0,hd⟩};{right;rw[r0 h0 _ _ _ (by rw[hs];simp;omega)] at hk;exact⟨⟨⟨ble_eq.mpr (f4 h0),c3⟩,e3⟩,hk⟩}};have a3:∀ (d:aa) (y v:m6),(∀ e a b j o f,z=j.reverse++a::(o.reverse++b::f)->i6 ls a.tt b.tt (d7 c e a b).tt=true->(if e then v else y) a b (lor (c6 j) (c6 o)) (c6 f) (lor (a6 j) (a6 o)) (a6 f) j o (U f) (d7 c e a b).tt=true->(m3 i t c d (succ (succ (succ m))) z.length ls pz z a b (d8 d a) (d8 d b) (lor (a8 d j) (a8 d o)) (b5 j o f) f e).any (fun s=>d4 i g l t c (m+2) d s.ls s.pz s.ws)=true)->p9 ls y v (U z)=true->(l6 i t c d (succ (succ (succ m))) z.length ls pz z z [] 0).any (fun s=>d4 i g l t c (m+2) d s.ls s.pz s.ws)=true:=fun d y v i0 l3=>by{obtain⟨j,a,o,b,f,hs,n0⟩:=(v5 ..).1 l3;apply (C9 ..).mpr;simp only[AE];refine⟨j,a,o,b,f,hs,?_⟩;rcases n0 with ⟨a0,hy⟩ | ⟨a0,hv⟩;exact⟨false,i0 false a b j o f hs a0 hy⟩;exact⟨true,i0 true a b j o f hs a0 hv⟩};have b0:z.length=m+4->(e7 i g l t c (succ m)).fTight ls pz (a6 z) (U z)=true->(if beq (a8 false z) t then (l6 i t c false (succ (succ (succ m))) z.length ls pz z z [] 0).map (fun s=>(false,s)) else []).any (fun q=>d4 i g l t c (m+2) q.1 q.2.ls q.2.pz q.2.ws)=true:=fun f0 ht=>by{dsimp only[e7] at ht;cases a4:beq (a6 z) t;rw[a4] at ht;cases ht;rw[a4] at ht;dsimp only at ht;rw[Ol] at ht;rw[<- i7,a4];simp only[f8,AT,bj];exact a3 false _ _ (fun e a b j o f hs a0 h1=>(Nz e f0).mp ⟨a0,by cases e<;>exact (Fg _ f0 hs).symm.trans h1⟩) ht};unfold r7;rw[w8];cases nb;{simp only[ah,aj,f8] at h ⊢;cases h4:beq z.length (succ (succ (succ (succ m))));{rw[h4] at h;dsimp only[e7] at h;have m0:z.length≠m+4:=fun he=>by{rw[beq_eq.mpr he] at h4;cases h4};have b2:z.length<=m+3:=by{omega};have m1:beq (a6 z) t=true/\L4 i t c (shiftRight c 5) (succ (succ (succ m))) z.length ls pz r5.fTight r5.fMono (U z)=true:=by{by_cases h1:z.length=1;simp only[beq_eq.mpr h1,L6 g h1,d0] at h;exact Fi h;simp only[j8 h1] at h;exact Fi h};rw[<- i7,m1.1];simp only[f8,AT,bj];obtain⟨j,a,o,b,f,hs,e,a0,hP⟩:=(Ob b2).1 m1.2;apply (C9 ..).mpr;exact⟨j,a,o,b,f,hs,e,by simpa using (Oi e b2).mp ⟨a0,hP⟩⟩};{rw[h4] at h;exact b0 (beq_eq.mp h4) h}};{simp only[ag,ak] at h ⊢;cases h4:beq z.length (succ (succ (succ (succ m))));{rw[h4] at h;simp only[ac,↓reduceIte,any_append,AT,bj,ad];have m0:z.length≠m+4:=fun he=>by{rw[beq_eq.mpr he] at h4;cases h4};have b2:z.length<=m+3:=by{omega};cases h3:beq z.length (succ (succ (succ m)));{rw[h3] at h;have u3:z.length≠m+3:=fun he=>by{rw[beq_eq.mpr he] at h3;cases h3};cases h2:beq (succ z.length) (succ (succ (succ m)));{rw[h2] at h;dsimp only[e7] at h;have v0:succ z.length≠m+3:=fun he=>by{rw[beq_eq.mpr he] at h2;cases h2};have e4:succ z.length < m+3:=by{omega};have k2:T1 i t c (shiftRight c 5) (succ (succ (succ m))) z.length (a6 z) ls pz r5.fMono r5.fD0 r5.fD1 r5.fD2 (U z)=true:=by{by_cases h1:z.length=1;simp only[beq_eq.mpr h1,L6 g h1,d0] at h;exact h;simp only[j8 h1] at h;exact h};unfold T1 at k2;rw[f2,ad] at k2;rcases k2 with hb | hu;{left;rw[o3] at hb;exact a3 true _ _ (fun e a b j o f hs a0 h1=>(Ov e e4).mp ⟨a0,by cases e<;>exact (Fu _ rfl e4 hs).symm.trans h1⟩) hb};{right;exact c1 true _ _ b2 (fun _=>by omega) (fun _ _ r hr=>by rw[<- hr];exact D3 i g l t c m _ _ _ (by omega)) (fun _ _ _ r hr=>by rw[<- hr];exact D3 i g l t c m _ _ _ (by omega)) hu}};{rw[h2] at h;dsimp only[e7] at h;have b3:z.length=m+2:=by{have:=beq_eq.mp h2;omega};have a2:∀ (d3:aa),(d3=true->a6 z=t)->∀ e a b j o f,z=j.reverse++a::(o.reverse++b::f)->i6 ls a.tt b.tt (d7 c e a b).tt=true->l5 i g l t c m pz d3 e a b z (b5 j o f)=true->(m3 i t c true (succ (succ (succ m))) z.length ls pz z a b (d8 true a) (d8 true b) (lor (a8 true j) (a8 true o)) (b5 j o f) f e).any (fun s=>d4 i g l t c (m+2) true s.ls s.pz s.ws)=true:=fun d3 l1 e a b j o f hs a0 hP=>by{rw[G8];dsimp only;simp only[l5,af,ad] at hP;obtain⟨b1,e2⟩:=hP;simp only[S9 (by omega:z.length<=succ (succ (succ m))),ble_eq.mpr (by omega:z.length<=succ (succ (succ m))),ble_eq.mpr (by omega:succ z.length<=succ (succ (succ m))),j8 (by omega:z.length≠succ (succ (succ m))),beq_eq.mpr (by omega:succ z.length=succ (succ (succ m))),d8,ac,↓reduceIte,ai,ag,ah,aj,ak,true_and];rcases e2 with ((⟨⟨l0,hf⟩,he⟩ | ⟨⟨⟨⟨⟨e3,c3⟩,j0⟩,e1⟩,hf⟩,he⟩) | ⟨⟨⟨⟨⟨k3,e0⟩,j0⟩,e1⟩,hf⟩,he⟩) | ⟨⟨⟨⟨p2,k0⟩,q0⟩,hf⟩,he⟩;{exact⟨a0,b1,hf,inl ⟨l0,he⟩⟩};{exact⟨a0,b1,hf,inr (inl ⟨c3,e3,j0,e1,he⟩)⟩};{exact⟨a0,b1,hf,inr (inr (inl ⟨e0,k3,j0,e1,he⟩))⟩};{exact⟨a0,b1,hf,inr (inr (inr ⟨k0,by rwa [Eq,<- hs,l1 p2],he⟩))⟩}};have c2:q2 i t c (a6 z) ls pz true (fun c0 b4 p1 p0=>r5.fMono c0 b4 (succ (succ m)) p1 p0) r5.fTight (U z)=true->(n4 i t c (succ (succ (succ m))) z.length ls pz z z [] 0).any (fun s=>d4 i g l t c (m+2) false s.ls s.pz s.ws)=true:=fun hu=>c1 true _ _ b2 (fun _=>by omega) (fun c0 b4 r hr=>by have hf:=D3 i g l t c m c0 b4 r (by omega);rw[hr,b3] at hf;exact hf) (fun _ _ _ r hr=>(D0 i g l t c m _ _ r (by omega)).1) hu;unfold Gl at h;cases a4:beq (a6 z) t;{rw[a4] at h;dsimp only[Nat.add] at h;rw[Qk] at h;cases hf:z.filter (fun w=>!h5 (xor t (b9 z)) w) with | nil =>{rw[hf] at h;dsimp only at h;rw[f2,ad] at h;rcases h with hb | hu;{left;rw[o3] at hb;exact a3 true _ _ (fun e a b j o f hs a0 h1=>a2 false (by simp) e a b j o f hs a0 (by cases e<;>exact (D2 false _ b3 hs (by simp)).symm.trans h1)) hb};{exact inr (c2 hu)}} | cons u1 o1 =>{cases o1 with | nil =>{rw[hf] at h;dsimp only at h;rw[f2,ad] at h;rcases h with hb | hu;{left;rw[Pv,o3] at hb;exact a3 true _ _ (fun e a b j o f hs a0 h1=>a2 false (by simp) e a b j o f hs a0 (by cases e<;>(have d1:=(Fj _ b3 hs).symm.trans h1;cases ha:beq a.tt u1.tt<;>cases s1:beq b.tt u1.tt<;>simp only[ha,s1] at d1<;>first | exact G9 d1 | exact d1))) hb};{exact inr (c2 hu)}} | cons u2 o0 =>{cases o0 with | nil =>{rw[hf] at h;dsimp only at h;left;rw[Pw,o3] at h;exact a3 true _ _ (fun e a b j o f hs a0 h1=>a2 false (by simp) e a b j o f hs a0 (by cases e<;>(have d1:=(Fk _ b3 hs).symm.trans h1;cases t3:beq a.tt u1.tt<;>cases t2:beq b.tt u2.tt<;>cases t0:beq a.tt u2.tt<;>cases m4:beq b.tt u1.tt<;>simp only[t3,t2,t0,m4] at d1<;>first | exact G9 d1 | exact d1))) h} | cons _ _=>rw[hf] at h;dsimp only at h;left;rw[Ae,o3] at h;exact a3 true _ _ (fun e a b j o f hs a0 h1=>a2 false (by simp) e a b j o f hs a0 (G9 (by cases e<;>exact (R5 _ b3 hs).symm.trans h1))) h}}};{rw[a4] at h;rw[f2,ad] at h;rcases h with hb | hu;{left;rw[o3] at hb;exact a3 true _ _ (fun e a b j o f hs a0 h1=>a2 true (fun _=>beq_eq.mp a4) e a b j o f hs a0 (by cases e<;>exact (D2 true _ b3 hs (fun _=>beq_eq.mp a4)).symm.trans h1)) hb};{exact inr (c2 hu)}}}};{rw[h3] at h;dsimp only[e7] at h;have g0:=beq_eq.mp h3;unfold Gk at h;rw[f2,ad] at h;rcases h with hb | hu;{left;have d2:∀ e a b j o f,z=j.reverse++a::(o.reverse++b::f)->i6 ls a.tt b.tt (d7 c e a b).tt=true->w5 i g l t c m pz e a b z (b5 j o f)=true->(m3 i t c true (succ (succ (succ m))) z.length ls pz z a b (d8 true a) (d8 true b) (lor (a8 true j) (a8 true o)) (b5 j o f) f e).any (fun s=>d4 i g l t c (m+2) true s.ls s.pz s.ws)=true:=fun e a b j o f _ a0 hP=>by{rw[G8];dsimp only;simp only[w5,af,ad] at hP;obtain⟨b1,e2⟩:=hP;simp only[S9 (by omega:z.length<=succ (succ (succ m))),ble_eq.mpr (by omega:z.length<=succ (succ (succ m))),beq_eq.mpr (by omega:z.length=succ (succ (succ m))),j8 (by omega:succ z.length≠succ (succ (succ m))),d8,ac,↓reduceIte,ai,ag,ah,aj,ak,true_and];rcases e2 with (⟨⟨⟨⟨s0,u0⟩,e1⟩,hf⟩,he⟩ | ⟨⟨⟨e3,c3⟩,hf⟩,he⟩) | ⟨⟨⟨k3,e0⟩,hf⟩,he⟩;{exact⟨a0,b1,hf,inl ⟨s0,(ad ..).mpr u0,e1,he⟩⟩};{exact⟨a0,b1,hf,inr (inl ⟨c3,by rw[Z2,t7];exact e3,he⟩)⟩};{exact⟨a0,b1,hf,inr (inr (inl ⟨e0,by rw[Z2,t7];exact k3,he⟩))⟩}};cases a4:beq (a6 z) t;{rw[a4] at hb;rw[Ae,o3] at hb;exact a3 true _ _ (fun e a b j o f hs a0 h1=>d2 e a b j o f hs a0 (cD (by cases e<;>exact (Fa _ g0 hs).symm.trans h1))) hb};{rw[a4] at hb;obtain⟨j,a,o,b,f,hs,e,a0,hP⟩:=(Ot g0).1 hb;apply (C9 ..).mpr;exact⟨j,a,o,b,f,hs,e,by simpa using d2 e a b j o f hs a0 hP⟩}};{right;exact c1 false _ _ b2 (by simp) (fun _ _ r hr=>(D0 i g l t c m _ _ r (by omega)).1) (by simp) hu}}};{rw[h4] at h;simp only[f8];exact b0 (beq_eq.mp h4) h}}
-lemma bI (e c f g d m:ℕ)(o:W (aa×g1))(j:o.all (fun p=>!j5 c p.2.ws)=true)(i:(o.flatMap (r7 e g d (succ (succ m)))).all (fun q=>!d4 e c f g d (succ (succ m)) q.1 q.2.ls q.2.pz q.2.ws)=true):o.all (fun p=>!d4 e c f g d (succ (succ (succ m))) p.1 p.2.ls p.2.pz p.2.ws)=true:=by rw[bk] at j i ⊢;intro p s;have y:j5 c p.2.ws=false:=by{simpa using j p s};rw[cc];cases h:d4 e c f g d (succ (succ (succ m))) p.1 p.2.ls p.2.pz p.2.ws;{rfl};{exfalso;have l:=eR e c f g d m p h;rw[y,ak,bp] at l;obtain⟨q,t,r⟩:=l;have v:q ∈ o.flatMap (r7 e g d (succ (succ m))):=List.mem_flatMap.mpr ⟨p,s,t⟩;have:=i q v;simp[r] at this}
-lemma Y7 (f c e g d l:ℕ)(j:W g1)(i:j.all (fun s=>!j5 c s.ws)=true)(h:(j.flatMap (fun s=>r7 f g d (succ (succ l)) (true,s))).all (fun q=>!d4 f c e g d (succ (succ l)) q.1 q.2.ls q.2.pz q.2.ws)=true):j.all (fun s=>!d4 f c e g d (succ (succ (succ l))) true s.ls s.pz s.ws)=true:=by have m:=bI f c e g d l (j.map (fun s=>(true,s))) (by simpa[List.all_map,Function.comp] using i) (by simpa[List.flatMap_map,Function.comp] using h);simpa[List.all_map,Function.comp] using m
 def e8 (a:W H):ℕ:=AG 0 (fun x _ ih=>add x.c ih) a
-def o6 (c a b e:ℕ)(d:W H):aa:=!d.isEmpty&&ble d.length (e+1)&&beq (land (sub b (e8 d)) a) a&&beq (a8 (!beq d.length (e+1)) d) c&&(if beq d.length e then h7 c d else true)
 end FastEval
 section Soundness
 def T2 (x L:ℕ)(P:ℕ->Prop):Prop:=x < 64^L/\∀ l < L,c7 x l<=1/\(c7 x l=1->P l)
@@ -1341,7 +1308,7 @@ lemma Nr {M d:ℕ}{c:W (ℕ×ℕ)}{l:W (ℕ×ℕ)}(y:∀ r ∈ c,M.testBit r.1=t
 lemma cU {M e:ℕ}{c:W (ℕ×ℕ)}{l:W (ℕ×ℕ)}(hp:∀ pq ∈ c,M.testBit pq.1=true/\e.testBit pq.1=true/\M.testBit pq.2=true/\e.testBit pq.2=false){k nu:ℕ}{zs:W ℕ}{j:H}{r:W H}(b0:((j::r).map H.tt).Nodup)(s:∀ w ∈ j::r,c9 M c l w)(h:f9 (d6 M) (e5 M) e nu zs ((j::r).map H.tt).toFinset)(c2:zs.length<=k)(hc:(j::r).length=k):(beq (lor (a8 true r) j.s0) (2^c.length - 1)||beq (lor (a8 true r) j.a0) (2^c.length - 1))=true:=by obtain⟨R,S,hR,hS,v,a1⟩:=Nr hp b0 s h c2 hc;have d:=s j (by simp);have f:∀ w ∈ r,c9 M c l w:=fun w t=>s w (by simp[t]);have g:∀ y:aa,(y=true->j.tt ∉ S)->(y=false->j.tt ∉ R)->lor (a8 true r) (if y then j.s0 else j.a0)=2^c.length - 1:=by{intro y b2 c1;apply ao;intro i;rw[g2,an,ap];by_cases q:i < c.length;{simp only[q,decide_true,ad];rcases a1 i q with ⟨u,z,p,o⟩ | ⟨u,z,p,o⟩;{obtain⟨w,t,rfl⟩:=ar.mp (au.mp (hR z));rcases aw.mp t with rfl | m;{cases y;exact absurd z (c1 rfl);right;simp only[f8];rw[k9 d];simp[q,p,o]};{left;rw[j3,bp];exact⟨w,m,by change w.s1.testBit i=true;rw[l4 (f w m)];simp[q,p,o]⟩}};{obtain⟨w,t,rfl⟩:=ar.mp (au.mp (hS z));rcases aw.mp t with rfl | m;{cases y;right;simp only[↓reduceIte,ac];rw[t6 d];simp[q,p,o];exact absurd z (b2 rfl)};{left;rw[j3,bp];exact⟨w,m,by change w.s1.testBit i=true;rw[l4 (f w m)];simp[q,p,o]⟩}}};{simp only[q,decide_false];have a2:(a8 true r).testBit i=false:=by{rw[j3,BG];intro w t;change ¬ w.s1.testBit i=true;rw[l4 (f w t)];simp[q]};rw[a2,ak];cases y<;>simp only[↓reduceIte,ac];{rw[t6 d];simp[q]};{rw[k9 d];simp[q]}}};rw[ad,beq_eq,beq_eq];by_cases a0:j.tt ∈ R;{exact inl (g true (fun _=>cq.mp v a0) (by simp))};{exact inr (g false (by simp) (fun _=>a0))}
 lemma cV {M g:ℕ}{e:W (ℕ×ℕ)}{t:W (ℕ×ℕ)}(hp:∀ pq ∈ e,M.testBit pq.1=true/\g.testBit pq.1=true/\M.testBit pq.2=true/\g.testBit pq.2=false){k nu:ℕ}{zs:W ℕ}{q s:H}{r:W H}(c1:((q::s::r).map H.tt).Nodup)(y:∀ w ∈ q::s::r,c9 M e t w)(h:f9 (d6 M) (e5 M) g nu zs ((q::s::r).map H.tt).toFinset)(d1:zs.length<=k)(hc:(q::s::r).length=k):r8 (2^e.length - 1) (a8 true r) q.s0 q.a0 s.s0 s.a0=true:=by obtain⟨R,S,hR,hS,j,a2⟩:=Nr hp c1 y h d1 hc;have c:=y q (by simp);have d:=y s (by simp);have l:∀ w ∈ r,c9 M e t w:=fun w hw=>y w (by simp[hw]);have f:∀ (b1 b2:aa),(b1=true->q.tt ∉ S)->(b1=false->q.tt ∉ R)->(b2=true->s.tt ∉ S)->(b2=false->s.tt ∉ R)->lor (lor (a8 true r) (if b1 then q.s0 else q.a0)) (if b2 then s.s0 else s.a0)=2^e.length - 1:=by{intro b1 b2 c2 c3 d2 d3;apply ao;intro i;rw[g2,g2,an,an,ap];by_cases p:i < e.length;{simp only[p,decide_true,ad];rcases a2 i p with ⟨u,hu,o,m⟩ | ⟨u,hu,o,m⟩;{obtain⟨w,hw,rfl⟩:=ar.mp (au.mp (hR hu));rcases aw.mp hw with rfl | a1;{cases b1;exact absurd hu (c3 rfl);left;right;simp only[f8];rw[k9 c];simp[p,o,m]};{rcases aw.mp a1 with rfl | v;{cases b2;exact absurd hu (d3 rfl);right;simp only[f8];rw[k9 d];simp[p,o,m]};{left;left;rw[j3,bp];exact⟨w,v,by change w.s1.testBit i=true;rw[l4 (l w v)];simp[p,o,m]⟩}}};{obtain⟨w,hw,rfl⟩:=ar.mp (au.mp (hS hu));rcases aw.mp hw with rfl | a1;{cases b1;left;right;simp only[↓reduceIte,ac];rw[t6 c];simp[p,o,m];exact absurd hu (c2 rfl)};{rcases aw.mp a1 with rfl | v;{cases b2;right;simp only[↓reduceIte,ac];rw[t6 d];simp[p,o,m];exact absurd hu (d2 rfl)};{left;left;rw[j3,bp];exact⟨w,v,by change w.s1.testBit i=true;rw[l4 (l w v)];simp[p,o,m]⟩}}}};{simp only[p,decide_false];have b0:(a8 true r).testBit i=false:=by{rw[j3,BG];intro w hw;change ¬ w.s1.testBit i=true;rw[l4 (l w hw)];simp[p]};rw[b0,ak];cases b1<;>cases b2<;>simp only[↓reduceIte,ac];{rw[t6 c,t6 d];simp[p]};{rw[t6 c,k9 d];simp[p]};{rw[k9 c,t6 d];simp[p]};{rw[k9 c,k9 d];simp[p]}}};unfold r8;simp only[f2,ad,beq_eq];by_cases z:q.tt ∈ R<;>by_cases a0:s.tt ∈ R;{left;exact f true true (fun _=>cq.mp j z) (by simp) (fun _=>cq.mp j a0) (by simp)};{right;left;exact f true false (fun _=>cq.mp j z) (by simp) (by simp) (fun _=>a0)};{right;right;left;exact f false true (by simp) (fun _=>z) (fun _=>cq.mp j a0) (by simp)};{right;right;right;exact f false false (by simp) (fun _=>z) (by simp) (fun _=>a0)}
 lemma Eu {M c:ℕ}{nb:aa}{t:W ℕ}{m:W H}(i:(m.map H.tt).Nodup)(h:f9 (d6 M) (e5 M) c nb.toNat t (m.map H.tt).toFinset)(b1:t.length<=1):u5 nb c (M^^^c) m=true:=by cases t with | nil=>obtain⟨a,rfl,ha⟩:=Y8 i h;simp[u5,ha] | cons z t =>{have a1:t=[]:=AI (by simp only[aF] at b1;omega);subst a1;rcases h with ⟨c2,⟨⟨A,d,⟨a,b,c1,rfl,r⟩,g,v,rfl⟩,e⟩ | ⟨k,⟨A,d,⟨a,rfl,r⟩,g,v,rfl⟩,e⟩⟩;{change insert z d={c} at e;have o:z ∉ d:=fun hm=>g (v ▸ bn _ hm);have q:d=∅:=by{have hc:=congrArg Finset.card e;rw[bm o,bv] at hc;exact Finset.card_eq_zero.mp (by omega)};subst q;have p:z=c:=AW (by simpa using e);subst p;have hs':(m.map H.tt).toFinset={a,b}:=by{simpa using v};have a0:m.length=2:=by{rw[<- bt H.tt,<- br i,hs',Finset.card_pair c1]};match m,a0,hs' with | [x,y],_,hs' =>{have f:({x.tt,y.tt}:ab ℕ)={a,b}:=by{simpa using hs'};have a2:(x.tt=a/\y.tt=b)\/(x.tt=b/\y.tt=a):=by{have hx:x.tt ∈ ({a,b}:ab ℕ):=f ▸ by{simp};have hy:y.tt ∈ ({a,b}:ab ℕ):=f ▸ by{simp};simp only[aN,bb] at hx hy;have b0:x.tt≠y.tt:=by{simpa using (az.mp i).1};rcases hx with l | l<;>rcases hy with j | j<;>first | exact absurd (l.trans j.symm) b0 | exact inl ⟨l,j⟩ | exact inr ⟨l,j⟩};simp only[d6,ba,aN,bb] at r;rcases a2 with ⟨l,j⟩ | ⟨l,j⟩;{rcases r.1 with s | s<;>simp[u5,f2,l,j,<- s]};{rcases r.1 with s | s;{simp only[u5,f2,ad,beq_eq,f7];left;rw[l,j,bf,<- s]};{simp only[u5,f2,ad,beq_eq,g2];right;rw[l,j,bd,<- s]}}}};{cases nb with | false=>simp at k | true =>{change insert z d={c} at e;have o:z ∉ d:=fun hm=>g (v ▸ bn _ hm);have q:d=∅:=by{have hc:=congrArg Finset.card e;rw[bm o,bv] at hc;exact Finset.card_eq_zero.mp (by omega)};subst q;have p:z=c:=AW (by simpa using e);subst p;have hs':(m.map H.tt).toFinset={a}:=by{simpa using v};obtain⟨x,rfl,hx⟩:=Y8 i hs';simp only[e5,ba,bb] at r;have b2:a=M^^^z:=by{have:=congrArg (M^^^·) r.1;simpa[<- CA] using this.symm};simp[u5,f2,hx,b2]}}}
-lemma Ow {M e:ℕ}{nb:aa}{zs:W ℕ}{ws:W H}(u3:(ws.map H.tt).Nodup)(k3:∀ w ∈ ws,w.tt&&&M=w.tt)(p1:e≠0)(p0:e≠M)(h:f9 (d6 M) (e5 M) e nb.toNat zs (ws.map H.tt).toFinset)(hle:zs.length<=2):q3 nb M e (M^^^e) ws=true:=by have e1:∀ a:ℕ,a&&&M=a->(M^^^a)&&&a=0/\(M^^^a)|||a=M:=fun a ha=>by{constructor<;>(apply ao;intro r;have hr:=congrArg (fun n=>n.testBit r) ha;simp only[al,an,aq,ch] at hr ⊢;revert hr;cases M.testBit r<;>cases a.testBit r<;>simp)};have t3:∀ {u v p q:ℕ},u≠v->({u,v}:ab ℕ)={p,q}->(u=p/\v=q)\/(u=q/\v=p):=fun {u v p q} j he=>by{have hu:u=p\/u=q:=by{simpa using (he ▸ (by simp:u ∈ ({u,v}:ab ℕ)):u ∈ ({p,q}:ab ℕ))};have hv:v=p\/v=q:=by{simpa using (he ▸ (by simp:v ∈ ({u,v}:ab ℕ)):v ∈ ({p,q}:ab ℕ))};rcases hu with rfl | rfl<;>rcases hv with rfl | rfl<;>first | exact absurd rfl j | exact inl ⟨rfl,rfl⟩ | exact inr ⟨rfl,rfl⟩};have m:∀ {p q z:ℕ},z ∈ d6 M p q->z=p&&&q\/z=p|||q:=fun {p q z} hz=>by{simpa[d6] using (ba.mp hz).1};by_cases h1:zs.length<=1;{have l1:=Eu u3 h h1;cases ws with | nil=>simp[u5] at l1 | cons a t =>{cases t with | nil=>simpa[q3,u5] using l1 | cons b t2 =>{cases t2 with | nil =>{simp only[u5,q3,f2,ad,beq_eq] at l1 ⊢;rcases l1 with h | h;exact inr (inr (inl h));exact inr (inr (inr (inl h)))} | cons _ _=>simp[u5] at l1}}};{have l3:zs.length=2:=by{omega};have b2:=l9 h;rw[br u3,bt,l3] at b2;match zs,l3 with | [z1,z2],_ =>{have z0:∃ a1 o s1 f4,a1.toNat+o.toNat<=nb.toNat/\m5 (d6 M) (e5 M) a1 (ws.map H.tt).toFinset z1 s1/\m5 (d6 M) (e5 M) o s1 z2 f4/\f4={e}:=by{rcases h with ⟨s1,⟨d1,⟨f4,⟨d2,b1⟩ | ⟨y2,d2,b1⟩⟩⟩ | ⟨a3,d1,⟨f4,⟨d2,b1⟩ | ⟨y2,d2,b1⟩⟩⟩⟩;{exact⟨false,false,s1,f4,by simp,d1,d2,b1⟩};{exact⟨false,true,s1,f4,by simp;omega,d1,d2,b1⟩};{exact⟨true,false,s1,f4,by simp;omega,d1,d2,b1⟩};{exact⟨true,true,s1,f4,by cases nb<;>simp at a3 y2,d1,d2,b1⟩}};obtain⟨a1,o,s1,f4,c1,⟨A1,d,a0,u2,d3,rfl⟩,⟨A2,k1,s,u1,d1,rfl⟩,b1⟩:=z0;have x3:z2 ∉ k1:=fun hm=>u1 (d1 ▸ bn _ hm);have y1:k1=∅:=Finset.card_eq_zero.mp (by have hc:=congrArg Finset.card b1;rw[bm x3,bv] at hc;omega);subst y1;have b3:z2=e:=AW (by simpa using b1);subst z2;have hs1':insert z1 d=A2:=by{simpa using d1};have e2:z1 ∉ d:=fun hm=>u2 (d3 ▸ bn _ hm);have o1:ws≠[]:=fun he=>by{subst he;simp only[List.map_nil,List.toFinset_nil] at d3;cases a1;{rcases a0 with ⟨a,_,_,rfl,_⟩;exact BQ a (d3 ▸ bo _ (by simp))};{rcases a0 with ⟨a,rfl,_⟩;exact BQ a (d3 ▸ bo _ (by simp))}};match ws,b2,o1 with | [x],_,_ =>{have e4:({x.tt}:ab ℕ)=A1 ∪ d:=by{simpa using d3};cases a1 with | false =>{exfalso;rcases a0 with ⟨a,b,k0,rfl,_⟩;have ha:a=x.tt:=bb.mp (e4 ▸ bo _ (by simp));have hb:b=x.tt:=bb.mp (e4 ▸ bo _ (by simp));exact k0 (ha.trans hb.symm)} | true =>{rcases a0 with ⟨a,rfl,c2⟩;have x4:x.tt=a:=(bb.mp (e4 ▸ bo _ (by simp))).symm;have f:z1=M^^^a:=bb.mp (ba.mp c2).1;have l0:d ⊆ {a}:=fun u hu=>by{simpa[x4] using (e4 ▸ bn _ hu:u ∈ ({x.tt}:ab ℕ))};cases o with | true=>cases nb<;>simp at c1 | false =>{exfalso;rcases s with ⟨u,v,j,rfl,l⟩;have k2:({u,v}:ab ℕ) ⊆ {z1,a}:=hs1' ▸ bw z1 l0;have hu:u=z1\/u=a:=by{simpa using k2 (by simp)};have hv:v=z1\/v=a:=by{simpa using k2 (by simp)};have b0:=e1 a (x4 ▸ k3 x (by simp));rcases hu with rfl | rfl<;>rcases hv with rfl | rfl;{exact j rfl};{rcases m l with h | h;exact p1 (h.trans (f ▸ b0.1));exact p0 (h.trans (f ▸ b0.2))};{rcases m l with h | h;exact p1 (h.trans (bf _ _ ▸ f ▸ b0.1));exact p0 (h.trans (bd _ _ ▸ f ▸ b0.2))};{exact j rfl}}}} | [x,y],_,_ =>{have r1:({x.tt,y.tt}:ab ℕ)=A1 ∪ d:=by{simpa using d3};have i:∀ u,u ∈ A1 ∪ d->u=x.tt\/u=y.tt:=fun u hu=>by{rw[<- r1] at hu;simpa using hu};have a2:∀ {u v:ℕ},u≠v->insert z1 d={u,v}->e ∈ d6 M u v->∃ w,(w=x.tt\/w=y.tt)/\(e=z1&&&w\/e=z1|||w):=by{intro u v j s0 l;have o0:z1=u\/z1=v:=by{simpa using (s0 ▸ bz _ _:z1 ∈ ({u,v}:ab ℕ))};rcases o0 with rfl | rfl;{have hv:v ∈ d:=(aN.mp (s0.symm ▸ (by simp:v ∈ ({z1,v}:ab ℕ)))).resolve_left j.symm;exact⟨v,i v (bn _ hv),m l⟩};{have hu:u ∈ d:=(aN.mp (s0.symm ▸ (by simp:u ∈ ({u,z1}:ab ℕ)))).resolve_left j;exact⟨u,i u (bn _ hu),(m l).elim (fun h=>inl (by rw[h,bf])) (fun h=>inr (by rw[h,bd]))⟩}};cases a1 with | false =>{rcases a0 with ⟨a,b,k0,rfl,c2⟩;have e3:z1=x.tt&&&y.tt\/z1=x.tt|||y.tt:=by{have ha:=i a (bo _ (by simp));have hb:=i b (bo _ (by simp));rcases ha with rfl | rfl<;>rcases hb with rfl | rfl;{exact absurd rfl k0};{exact m c2};{exact (m c2).elim (fun h=>inl (by rw[h,bf])) (fun h=>inr (by rw[h,bd]))};{exact absurd rfl k0}};cases o with | false =>{rcases s with ⟨u,v,j,rfl,l⟩;obtain⟨w,hw,c3⟩:=a2 j hs1' l;have g:∀ p q:ℕ,(p&&&q)&&&p=p&&&q/\(p&&&q)|||p=p/\(p|||q)&&&p=p/\(p|||q)|||p=p|||q:=fun p q=>by{refine⟨?_,?_,?_,?_⟩<;>(apply ao;intro r;simp only[al,an];cases p.testBit r<;>cases q.testBit r<;>rfl)};simp only[q3,f2,ad,beq_eq,f7,g2];rcases e3 with rfl | rfl<;>rcases hw with rfl | rfl<;>rcases c3 with h | h;{simp[h,(g x.tt y.tt).1]};{simp[h,(g x.tt y.tt).2.1]};{simp[h,bf x.tt y.tt,(g y.tt x.tt).1]};{simp[h,bf x.tt y.tt,(g y.tt x.tt).2.1]};{simp[h,(g x.tt y.tt).2.2.1]};{simp[h,(g x.tt y.tt).2.2.2]};{simp[h,bd x.tt y.tt,(g y.tt x.tt).2.2.1]};{simp[h,bd x.tt y.tt,(g y.tt x.tt).2.2.2]}} | true =>{cases nb with | false=>simp at c1 | true =>{rcases s with ⟨u,rfl,l⟩;have r2:z1=u:=bb.mp (hs1' ▸ bz z1 d);have m1:z1=M^^^e:=by{have h1:=bb.mp (ba.mp l).1;rw[<- r2] at h1;simpa[<- CA] using (congrArg (M^^^·) h1).symm};simp only[q3,f2,ad,beq_eq,f7,g2,n6];rcases e3 with he | he<;>simp[he.symm.trans m1]}}} | true =>{cases nb with | false=>simp at c1 | true =>{cases o with | true=>simp at c1 | false =>{rcases a0 with ⟨a,rfl,c2⟩;rcases s with ⟨u,v,j,rfl,l⟩;have w1:a=x.tt\/a=y.tt:=i a (bo _ (by simp));have f:z1=M^^^a:=bb.mp (ba.mp c2).1;obtain⟨w,hw,c3⟩:=a2 j hs1' l;simp only[q3,f2,ad,beq_eq,f7,g2,n6];rcases w1 with rfl | rfl<;>rcases hw with rfl | rfl;{exfalso;have b0:=e1 x.tt (k3 x (by simp));rcases c3 with h | h;exact p1 (h.trans (f ▸ b0.1));exact p0 (h.trans (f ▸ b0.2))};{rcases c3 with h | h<;>simp[(f ▸ h).symm]};{rcases c3 with h | h;{rw[bf] at h;simp[(f ▸ h).symm]};{rw[bd] at h;simp[(f ▸ h).symm]}};{exfalso;have b0:=e1 y.tt (k3 y (by simp));rcases c3 with h | h;exact p1 (h.trans (f ▸ b0.1));exact p0 (h.trans (f ▸ b0.2))}}}}} | [x,y,w],_,_ =>{have l2:x.tt≠y.tt/\x.tt≠w.tt/\y.tt≠w.tt:=by{have h1:=az.mp u3;have h2:=az.mp h1.2;exact⟨fun he=>h1.1 (by simp[he]),fun he=>h1.1 (by simp[he]),fun he=>h2.1 (by simp[he])⟩};have r0:({x.tt,y.tt,w.tt}:ab ℕ)=A1 ∪ d:=by{simpa using d3};have h3:(A1 ∪ d).card=3:=by{rw[<- r0,bm (by simp[l2.1,l2.2.1]),bm (by simp[l2.2.2]),bv]};cases a1 with | true =>{exfalso;rcases a0 with ⟨a,rfl,_⟩;have h0:d.card<=1:=by{cases o;{rcases s with ⟨u,v,j,rfl,_⟩;have v1:(insert z1 d).card=2:=(by rw[hs1',Finset.card_pair j]);rw[bm e2] at v1;omega};{rcases s with ⟨u,rfl,_⟩;have v2:(insert z1 d).card=1:=(by rw[hs1',bv]);rw[bm e2] at v2;omega}};have hu:=bx ({a}:ab ℕ) d;rw[bv] at hu;omega} | false =>{rcases a0 with ⟨a,b,k0,rfl,c2⟩;cases o with | true =>{exfalso;rcases s with ⟨u,rfl,_⟩;have v2:(insert z1 d).card=1:=by{rw[hs1',bv]};rw[bm e2] at v2;have hu:=bx ({a,b}:ab ℕ) d;have h2:=cm a {b};simp at h2;omega} | false =>{rcases s with ⟨u,v,j,rfl,l⟩;have h0:d.card=1:=by{have v1:(insert z1 d).card=2:=by{rw[hs1',Finset.card_pair j]};rw[bm e2] at v1;omega};obtain⟨c,rfl⟩:=Finset.card_eq_one.mp h0;have h4:=t3 j (by simpa using hs1'.symm);have m0:({a,b,c}:ab ℕ)={x.tt,y.tt,w.tt}:=by{rw[r0];ext q;simp only[AX,aN,bb];tauto};have x1:a≠c:=fun he=>by{subst he;have x2:({a,b}:ab ℕ) ∪ {a}={a,b}:=(by ext q;simp);rw[x2] at h3;have:=cm a {b};simp at this;omega};have w0:b≠c:=fun he=>by{subst he;have x2:({a,b}:ab ℕ) ∪ {b}={a,b}:=(by ext q;simp);rw[x2] at h3;have:=cm a {b};simp at this;omega};have c3:e=z1&&&c\/e=z1|||c:=by{rcases h4 with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩;{exact m l};{exact (m l).elim (fun h=>inl (by rw[h,bf])) (fun h=>inr (by rw[h,bd]))}};have p2:∀ p q r:ℕ,(p&&&r)&&&q=(p&&&q)&&&r/\(q&&&r)&&&p=(p&&&q)&&&r/\(p|||r)|||q=(p|||q)|||r/\(q|||r)|||p=(p|||q)|||r:=fun p q r=>by{refine⟨?_,?_,?_,?_⟩<;>(apply ao;intro k;simp only[al,an];cases p.testBit k<;>cases q.testBit k<;>cases r.testBit k<;>rfl)};have ha:a=x.tt\/a=y.tt\/a=w.tt:=by{simpa using (m0 ▸ (by simp:a ∈ ({a,b,c}:ab ℕ)):a ∈ ({x.tt,y.tt,w.tt}:ab ℕ))};have hb:b=x.tt\/b=y.tt\/b=w.tt:=by{simpa using (m0 ▸ (by simp:b ∈ ({a,b,c}:ab ℕ)):b ∈ ({x.tt,y.tt,w.tt}:ab ℕ))};have a4:c=x.tt\/c=y.tt\/c=w.tt:=by{simpa using (m0 ▸ (by simp:c ∈ ({a,b,c}:ab ℕ)):c ∈ ({x.tt,y.tt,w.tt}:ab ℕ))};simp only[q3,f2,ad,beq_eq,f7,g2];rcases a4 with rfl | rfl | rfl<;>rcases ha with rfl | rfl | rfl<;>rcases hb with rfl | rfl | rfl;all_goals first | exact absurd rfl k0 | exact absurd rfl x1 | exact absurd rfl w0 | (rcases m c2 with rfl | rfl<;>rcases c3 with h | h<;>((try rw[bf y.tt x.tt] at h);(try rw[bd y.tt x.tt] at h);(try rw[bf w.tt x.tt] at h);(try rw[bd w.tt x.tt] at h);(try rw[bf w.tt y.tt] at h);(try rw[bd w.tt y.tt] at h);(try rw[(p2 x.tt y.tt w.tt).1] at h);(try rw[(p2 x.tt y.tt w.tt).2.1] at h);(try rw[(p2 x.tt y.tt w.tt).2.2.1] at h);(try rw[(p2 x.tt y.tt w.tt).2.2.2] at h);simp[<- h]))}}} | _::_::_::_::_,hc,_=>simp only[aF] at hc;omega}}
+lemma Ow {M e:ℕ}{nb:aa}{zs:W ℕ}{ws:W H}(u3:(ws.map H.tt).Nodup)(k3:∀ w ∈ ws,w.tt&&&M=w.tt)(p1:e≠0)(p0:e≠M)(h:f9 (d6 M) (e5 M) e nb.toNat zs (ws.map H.tt).toFinset)(hle:zs.length<=2):q3 nb M e (M^^^e) ws=true:=by have e1:∀ a:ℕ,a&&&M=a->(M^^^a)&&&a=0/\(M^^^a)|||a=M:=fun a ha=>by{constructor<;>(apply ao;intro r;have hr:=congrArg (fun n=>n.testBit r) ha;simp only[al,an,aq,ch] at hr ⊢;revert hr;cases M.testBit r<;>cases a.testBit r<;>simp)};have t3:∀ {u v p q:ℕ},u≠v->({u,v}:ab ℕ)={p,q}->(u=p/\v=q)\/(u=q/\v=p):=fun {u v p q} j he=>by{have hu:u=p\/u=q:=by{simpa using (he ▸ (by simp:u ∈ ({u,v}:ab ℕ)):u ∈ ({p,q}:ab ℕ))};have hv:v=p\/v=q:=by{simpa using (he ▸ (by simp:v ∈ ({u,v}:ab ℕ)):v ∈ ({p,q}:ab ℕ))};rcases hu with rfl | rfl<;>rcases hv with rfl | rfl<;>first | exact absurd rfl j | exact inl ⟨rfl,rfl⟩ | exact inr ⟨rfl,rfl⟩};have m:∀ {p q z:ℕ},z ∈ d6 M p q->z=p&&&q\/z=p|||q:=fun {p q z} hz=>by{simpa[d6] using (ba.mp hz).1};by_cases h1:zs.length<=1;{have l1:=Eu u3 h h1;cases ws with | nil=>simp[u5] at l1 | cons a t =>{cases t with | nil=>simpa[q3,u5] using l1 | cons b t2 =>{cases t2 with | nil =>{simp only[u5,q3,f2,ad,beq_eq] at l1 ⊢;rcases l1 with h | h;exact inr (inr (inl h));exact inr (inr (inr (inl h)))} | cons _ _=>simp[u5] at l1}}};{have l3:zs.length=2:=by{omega};have b2:=l9 h;rw[br u3,bt,l3] at b2;match zs,l3 with | [z1,z2],_ =>{have z0:∃ a1 o s1 f4,a1.toNat+o.toNat<=nb.toNat/\m5 (d6 M) (e5 M) a1 (ws.map H.tt).toFinset z1 s1/\m5 (d6 M) (e5 M) o s1 z2 f4/\f4={e}:=by{rcases h with ⟨s1,⟨d1,⟨f4,⟨d2,b1⟩ | ⟨y2,d2,b1⟩⟩⟩ | ⟨a3,d1,⟨f4,⟨d2,b1⟩ | ⟨y2,d2,b1⟩⟩⟩⟩;{exact⟨false,false,s1,f4,by simp,d1,d2,b1⟩};{exact⟨false,true,s1,f4,by simp;omega,d1,d2,b1⟩};{exact⟨true,false,s1,f4,by simp;omega,d1,d2,b1⟩};{exact⟨true,true,s1,f4,by cases nb<;>simp at a3 y2,d1,d2,b1⟩}};obtain⟨a1,o,s1,f4,c1,⟨A1,d,a0,u2,d3,rfl⟩,⟨A2,k1,s,u1,d1,rfl⟩,b1⟩:=z0;have x3:z2 ∉ k1:=fun hm=>u1 (d1 ▸ bn _ hm);have y1:k1=∅:=Finset.card_eq_zero.mp (by have hc:=congrArg Finset.card b1;rw[bm x3,bv] at hc;omega);subst y1;have b3:z2=e:=AW (by simpa using b1);subst z2;have hs1':insert z1 d=A2:=by{simpa using d1};have e2:z1 ∉ d:=fun hm=>u2 (d3 ▸ bn _ hm);have o1:ws≠[]:=fun he=>by{subst he;simp only[List.map_nil,List.toFinset_nil] at d3;cases a1;{rcases a0 with ⟨a,_,_,rfl,_⟩;exact BQ a (d3 ▸ bo _ (by simp))};{rcases a0 with ⟨a,rfl,_⟩;exact BQ a (d3 ▸ bo _ (by simp))}};match ws,b2,o1 with | [x],_,_ =>{have e4:({x.tt}:ab ℕ)=A1 ∪ d:=by{simpa using d3};cases a1 with | false =>{exfalso;rcases a0 with ⟨a,b,k0,rfl,_⟩;have ha:a=x.tt:=bb.mp (e4 ▸ bo _ (by simp));have hb:b=x.tt:=bb.mp (e4 ▸ bo _ (by simp));exact k0 (ha.trans hb.symm)} | true =>{rcases a0 with ⟨a,rfl,c2⟩;have x4:x.tt=a:=(bb.mp (e4 ▸ bo _ (by simp))).symm;have f:z1=M^^^a:=bb.mp (ba.mp c2).1;have l0:d ⊆ {a}:=fun u hu=>by{simpa[x4] using (e4 ▸ bn _ hu:u ∈ ({x.tt}:ab ℕ))};cases o with | true=>cases nb<;>simp at c1 | false =>{exfalso;rcases s with ⟨u,v,j,rfl,l⟩;have k2:({u,v}:ab ℕ) ⊆ {z1,a}:=hs1' ▸ bw z1 l0;have hu:u=z1\/u=a:=by{simpa using k2 (by simp)};have hv:v=z1\/v=a:=by{simpa using k2 (by simp)};have b0:=e1 a (x4 ▸ k3 x (by simp));rcases hu with rfl | rfl<;>rcases hv with rfl | rfl;{exact j rfl};{rcases m l with h | h;exact p1 (h.trans (f ▸ b0.1));exact p0 (h.trans (f ▸ b0.2))};{rcases m l with h | h;exact p1 (h.trans (bf _ _ ▸ f ▸ b0.1));exact p0 (h.trans (bd _ _ ▸ f ▸ b0.2))};{exact j rfl}}}} | [x,y],_,_ =>{have r1:({x.tt,y.tt}:ab ℕ)=A1 ∪ d:=by{simpa using d3};have i:∀ u,u ∈ A1 ∪ d->u=x.tt\/u=y.tt:=fun u hu=>by{rw[<- r1] at hu;simpa using hu};have a2:∀ {u v:ℕ},u≠v->insert z1 d={u,v}->e ∈ d6 M u v->∃ w,(w=x.tt\/w=y.tt)/\(e=z1&&&w\/e=z1|||w):=by{intro u v j s0 l;have o0:z1=u\/z1=v:=by{simpa using (s0 ▸ bz _ _:z1 ∈ ({u,v}:ab ℕ))};rcases o0 with rfl | rfl;{have hv:v ∈ d:=(aN.mp (s0.symm ▸ (by simp:v ∈ ({z1,v}:ab ℕ)))).resolve_left j.symm;exact⟨v,i v (bn _ hv),m l⟩};{have hu:u ∈ d:=(aN.mp (s0.symm ▸ (by simp:u ∈ ({u,z1}:ab ℕ)))).resolve_left j;exact⟨u,i u (bn _ hu),(m l).elim (fun h=>inl (by rw[h,bf])) (fun h=>inr (by rw[h,bd]))⟩}};cases a1 with | false =>{rcases a0 with ⟨a,b,k0,rfl,c2⟩;have e3:z1=x.tt&&&y.tt\/z1=x.tt|||y.tt:=by{have ha:=i a (bo _ (by simp));have hb:=i b (bo _ (by simp));rcases ha with rfl | rfl<;>rcases hb with rfl | rfl;{exact absurd rfl k0};{exact m c2};{exact (m c2).elim (fun h=>inl (by rw[h,bf])) (fun h=>inr (by rw[h,bd]))};{exact absurd rfl k0}};cases o with | false =>{rcases s with ⟨u,v,j,rfl,l⟩;obtain⟨w,hw,c3⟩:=a2 j hs1' l;have g:∀ p q:ℕ,(p&&&q)&&&p=p&&&q/\(p&&&q)|||p=p/\(p|||q)&&&p=p/\(p|||q)|||p=p|||q:=fun p q=>by{refine⟨?_,?_,?_,?_⟩<;>(apply ao;intro r;simp only[al,an];cases p.testBit r<;>cases q.testBit r<;>rfl)};simp only[q3,f2,ad,beq_eq,f7,g2];rcases e3 with rfl | rfl<;>rcases hw with rfl | rfl<;>rcases c3 with h | h;{simp[h,(g x.tt y.tt).1]};{simp[h,(g x.tt y.tt).2.1]};{simp[h,bf x.tt y.tt,(g y.tt x.tt).1]};{simp[h,bf x.tt y.tt,(g y.tt x.tt).2.1]};{simp[h,(g x.tt y.tt).2.2.1]};{simp[h,(g x.tt y.tt).2.2.2]};{simp[h,bd x.tt y.tt,(g y.tt x.tt).2.2.1]};{simp[h,bd x.tt y.tt,(g y.tt x.tt).2.2.2]}} | true =>{cases nb with | false=>simp at c1 | true =>{rcases s with ⟨u,rfl,l⟩;have r2:z1=u:=bb.mp (hs1' ▸ bz z1 d);have m1:z1=M^^^e:=by{have h1:=bb.mp (ba.mp l).1;rw[<- r2] at h1;simpa[<- CA] using (congrArg (M^^^·) h1).symm};simp only[q3,f2,ad,beq_eq,f7,g2,n6];rcases e3 with he | he<;>simp[he.symm.trans m1]}}} | true =>{cases nb with | false=>simp at c1 | true =>{cases o with | true=>simp at c1 | false =>{rcases a0 with ⟨a,rfl,c2⟩;rcases s with ⟨u,v,j,rfl,l⟩;have w1:a=x.tt\/a=y.tt:=i a (bo _ (by simp));have f:z1=M^^^a:=bb.mp (ba.mp c2).1;obtain⟨w,hw,c3⟩:=a2 j hs1' l;simp only[q3,f2,ad,beq_eq,f7,g2,n6];rcases w1 with rfl | rfl<;>rcases hw with rfl | rfl;{exfalso;have b0:=e1 x.tt (k3 x (by simp));rcases c3 with h | h;exact p1 (h.trans (f ▸ b0.1));exact p0 (h.trans (f ▸ b0.2))};{rcases c3 with h | h<;>simp[(f ▸ h).symm]};{rcases c3 with h | h;{rw[bf] at h;simp[(f ▸ h).symm]};{rw[bd] at h;simp[(f ▸ h).symm]}};{exfalso;have b0:=e1 y.tt (k3 y (by simp));rcases c3 with h | h;exact p1 (h.trans (f ▸ b0.1));exact p0 (h.trans (f ▸ b0.2))}}}}} | [x,y,w],_,_ =>{have l2:x.tt≠y.tt/\x.tt≠w.tt/\y.tt≠w.tt:=by{have h1:=az.mp u3;have h2:=az.mp h1.2;exact⟨fun he=>h1.1 (by simp[he]),fun he=>h1.1 (by simp[he]),fun he=>h2.1 (by simp[he])⟩};have r0:({x.tt,y.tt,w.tt}:ab ℕ)=A1 ∪ d:=by{simpa using d3};have h3:(A1 ∪ d).card=3:=by{rw[<- r0,bm (by simp[l2.1,l2.2.1]),bm (by simp[l2.2.2]),bv]};cases a1 with | true =>{exfalso;rcases a0 with ⟨a,rfl,_⟩;have h0:d.card<=1:=by{cases o;{rcases s with ⟨u,v,j,rfl,_⟩;have v1:(insert z1 d).card=2:=(by rw[hs1',Finset.card_pair j]);rw[bm e2] at v1;omega};{rcases s with ⟨u,rfl,_⟩;have v2:(insert z1 d).card=1:=(by rw[hs1',bv]);rw[bm e2] at v2;omega}};have hu:=bx ({a}:ab ℕ) d;rw[bv] at hu;omega} | false =>{rcases a0 with ⟨a,b,k0,rfl,c2⟩;cases o with | true =>{exfalso;rcases s with ⟨u,rfl,_⟩;have v2:(insert z1 d).card=1:=by{rw[hs1',bv]};rw[bm e2] at v2;have hu:=bx ({a,b}:ab ℕ) d;have h2:=cm a {b};simp at h2;omega} | false =>{rcases s with ⟨u,v,j,rfl,l⟩;have h0:d.card=1:=by{have v1:(insert z1 d).card=2:=by{rw[hs1',Finset.card_pair j]};rw[bm e2] at v1;omega};obtain⟨c,rfl⟩:=Finset.card_eq_one.mp h0;have h4:=t3 j (by simpa using hs1'.symm);have m0:({a,b,c}:ab ℕ)={x.tt,y.tt,w.tt}:=by{rw[r0];ext q;simp only[AX,aN,bb];exact or_assoc.symm};have x1:a≠c:=fun he=>by{subst he;have x2:({a,b}:ab ℕ) ∪ {a}={a,b}:=(by ext q;simp);rw[x2] at h3;have:=cm a {b};simp at this;omega};have w0:b≠c:=fun he=>by{subst he;have x2:({a,b}:ab ℕ) ∪ {b}={a,b}:=(by ext q;simp);rw[x2] at h3;have:=cm a {b};simp at this;omega};have c3:e=z1&&&c\/e=z1|||c:=by{rcases h4 with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩;{exact m l};{exact (m l).elim (fun h=>inl (by rw[h,bf])) (fun h=>inr (by rw[h,bd]))}};have p2:∀ p q r:ℕ,(p&&&r)&&&q=(p&&&q)&&&r/\(q&&&r)&&&p=(p&&&q)&&&r/\(p|||r)|||q=(p|||q)|||r/\(q|||r)|||p=(p|||q)|||r:=fun p q r=>by{refine⟨?_,?_,?_,?_⟩<;>(apply ao;intro k;simp only[al,an];cases p.testBit k<;>cases q.testBit k<;>cases r.testBit k<;>rfl)};have ha:a=x.tt\/a=y.tt\/a=w.tt:=by{simpa using (m0 ▸ (by simp:a ∈ ({a,b,c}:ab ℕ)):a ∈ ({x.tt,y.tt,w.tt}:ab ℕ))};have hb:b=x.tt\/b=y.tt\/b=w.tt:=by{simpa using (m0 ▸ (by simp:b ∈ ({a,b,c}:ab ℕ)):b ∈ ({x.tt,y.tt,w.tt}:ab ℕ))};have a4:c=x.tt\/c=y.tt\/c=w.tt:=by{simpa using (m0 ▸ (by simp:c ∈ ({a,b,c}:ab ℕ)):c ∈ ({x.tt,y.tt,w.tt}:ab ℕ))};simp only[q3,f2,ad,beq_eq,f7,g2];rcases a4 with rfl | rfl | rfl<;>rcases ha with rfl | rfl | rfl<;>rcases hb with rfl | rfl | rfl;all_goals first | exact absurd rfl k0 | exact absurd rfl x1 | exact absurd rfl w0 | (rcases m c2 with rfl | rfl<;>rcases c3 with h | h<;>((try rw[bf y.tt x.tt] at h);(try rw[bd y.tt x.tt] at h);(try rw[bf w.tt x.tt] at h);(try rw[bd w.tt x.tt] at h);(try rw[bf w.tt y.tt] at h);(try rw[bd w.tt y.tt] at h);(try rw[(p2 x.tt y.tt w.tt).1] at h);(try rw[(p2 x.tt y.tt w.tt).2.1] at h);(try rw[(p2 x.tt y.tt w.tt).2.2.1] at h);(try rw[(p2 x.tt y.tt w.tt).2.2.2] at h);simp[<- h]))}}} | _::_::_::_::_,hc,_=>simp only[aF] at hc;omega}}
 def g5 (ws:W H)(l:ℕ):ℕ:=(ws.map fun w=>c7 w.c l).sum
 lemma bR {M:ℕ}{d:W (ℕ×ℕ)}{c:W (ℕ×ℕ)}{h:W H}(o:(h.map H.tt).Nodup)(j:∀ w ∈ h,c9 M d c w){l:ℕ}(y:l < c.length):g5 h l<=((h.map H.tt).toFinset.filter (fun t=>f3 (c.getD l (0,0)).1 t=true)).card:=by induction h with | nil=>simp[g5] | cons w e r =>{have hnd':=az.mp o;have f:=j w (by simp);have g:∀ x ∈ e,c9 M d c x:=fun x s=>j x (ca _ s);have i:=r hnd'.2 g;have ⟨hc1,k⟩:=(q9 f).2 l y;simp only[g5,bq,cr,BV,AV];have m:w.tt ∉ (e.map H.tt).toFinset.filter (fun t=>f3 (c.getD l (0,0)).1 t=true):=fun v=>hnd'.1 (au.mp (ba.mp v).1);by_cases p:f3 (c.getD l (0,0)).1 w.tt=true;{simp only[p,f8,bm m];unfold g5 at i;omega};{have q:c7 w.c l=0:=by{by_contra hne;exact p (k (by omega))};simp only[p,q,Nat.zero_add];exact i}}
 def l7 (g:ℕ->ab ℕ)(e:W (ℕ×ℕ))(k nu pz:ℕ)(ws:W H):Prop :=
@@ -1362,8 +1329,8 @@ lemma bP {j m h:ℕ}{d:aa}{g r t s:ℕ}{q:W H}{a b:H}:∀ (o i:W H) (e:ℕ) (l f
 lemma dC {i j g:ℕ}{f p r q:ℕ}{o:W H}{a:H}:∀ (l h:W H) (d:ℕ) (e:W H) (c:g1),c ∈ I1 i j g f p r q o a (lor d (a8 false l)) ((l.reverse++h).reverse++e) e->c ∈ n4 i j g f p r q o (l++(a::e)) h d:=by intro l;induction l with | nil=>intro h d e c m;simp only[ci,n4,bg,BK,z6,g2,cl] at m ⊢;left;exact m | cons y ys s=>intro h d e c m;simp only[cb,n4,bg];right;apply s (y::h) (lor d y.s0) e c;simpa[ay,ax,o5,d8,g2,bc] using m
 lemma Pn {d c:W H}(e:d.Perm c)(l:ℕ):g5 d l=g5 c l :=
  (e.map _).sum_eq
-lemma aX {M:ℕ}{s:ℕ->ab ℕ}{k1:W (ℕ×ℕ)}{c:W (ℕ×ℕ)}{k nu pz:ℕ}{ws r:W H}{a b nw:H}(t:aa)(i:c9 M k1 c a)(m:c9 M k1 c b)(z:nw.tt=if t then a.tt|||b.tt else a.tt&&&b.tt)(d1:nw.c=(if t then a.a&&&b.a else a.a|||b.a)|||(if t then a.b|||b.b else a.b&&&b.b))(m0:nw.tt ∈ d6 M a.tt b.tt)(y:ws.Perm (a::b::r))(e2:l7 s c (k+1) nu pz ws)(l0:∀ l < c.length,32<=c7 pz l)(c1 b2:aa):let b1:=(pz+(a.c&&&b.c)) - nw.c;let pz':=match c1,b2 with | false,false=>b1 | true,false=>b1 - a.c | false,true=>b1 - b.c | true,true=>(b1 - a.c) - b.c;let y2:=match c1,b2 with | false,false=>nw::r | true,false=>nw::a::r | false,true=>nw::b::r | true,true=>nw::a::b::r;l7 s c k nu pz' y2/\(b1 < 64^c.length/\∀ l < c.length,c7 b1 l<=62/\c7 b1 l+c7 nw.c l=c7 pz l+c7 (a.c&&&b.c) l):=by have f:=q9 i;have g:=q9 m;have l3:nw.c < 64^c.length:=by{rw[d1];cases t<;>simp only[↓reduceIte,ac];{exact p4 (p4 i.ha.1 m.ha.1) (q6 i.hb.1)};{exact p4 (q6 i.ha.1) (p4 i.hb.1 m.hb.1)}};have a1:∀ l < c.length,c7 nw.c l<=1:=fun l e=>by{rw[d1];cases t<;>simp only[↓reduceIte,ac,v8,t9];{exact dL (i.ha.2 l e).1 (i.hb.2 l e).1 (m.ha.2 l e).1 (m.hb.2 l e).1};{exact dP (i.ha.2 l e).1 (i.hb.2 l e).1 (m.ha.2 l e).1 (m.hb.2 l e).1}};have k0:∀ l < c.length,c7 (a.c&&&b.c) l<=1:=fun l e=>by{rw[v8];exact (Ad (f.2 l e).1 (g.2 l e).1).1};have l2:=Ep c.length pz (a.c&&&b.c) e2.1 (q6 f.1) (fun l e=>by have h1:=(e2.2 l e).1;have h2:=k0 l e;omega);have v:=k7 c.length (pz+(a.c&&&b.c)) nw.c l2.1 l3 (fun l e=>by rw[l2.2 l e];have h1:=l0 l e;have h2:=a1 l e;omega);have x1:=bL i m t;have d:∀ l < c.length,c7 ((pz+(a.c&&&b.c)) - nw.c) l<=62/\31<=c7 ((pz+(a.c&&&b.c)) - nw.c) l/\c7 ((pz+(a.c&&&b.c)) - nw.c) l+c7 nw.c l=c7 pz l+c7 (a.c&&&b.c) l:=fun l e=>by{rw[v.2 l e,l2.2 l e];have h1:=(e2.2 l e).1;have h2:=l0 l e;have h3:=a1 l e;have h4:c7 (a.c&&&b.c) l<=c7 nw.c l:=d1 ▸ x1 l e;omega};have o:∀ l (e:l < c.length),let za:=(c.getD l (0,0)).1;let s1:=(c.getD l (0,0)).2;∃ m1 a0:ℕ,∃ q:ab ℕ,a0+nu<=1/\j9 (d6 za) (e5 za) m1 a0 (s za) q/\(∀ w ∈ (nw::a::b::r),g7 za q (w.tt&&&za))/\c7 ((pz+(a.c&&&b.c)) - nw.c) l+s1+g5 (nw::r) l=32+m1+k:=by{intro l e;obtain⟨_,u,un,av,p2,c3,j,heq⟩:=e2.2 l e;have d3:a ∈ ws:=y.mem_iff.mpr (by simp);have d2:b ∈ ws:=y.mem_iff.mpr (by simp);have r2:∀ x ∈ r,x ∈ ws:=fun x hx=>y.mem_iff.mpr (by simp[hx]);have t2:g5 ws l=c7 a.c l+c7 b.c l+g5 r l:=by{rw[Pn y l];simp only[g5,bq,cr];omega};have s0:g5 (nw::r) l=c7 nw.c l+g5 r l:=by{simp only[g5,bq,cr]};have ⟨_,_,n⟩:=d l e;have u2:=(f.2 l e).1;have t3:=(g.2 l e).1;have p:∀ {q:ab ℕ},g7 (c.getD l (0,0)).1 q (nw.tt&&&(c.getD l (0,0)).1)->(∀ w ∈ ws,g7 (c.getD l (0,0)).1 q (w.tt&&&(c.getD l (0,0)).1))->∀ w ∈ (nw::a::b::r),g7 (c.getD l (0,0)).1 q (w.tt&&&(c.getD l (0,0)).1):=fun w1 l1 w hw=>by{simp only[aw] at hw;rcases hw with rfl | rfl | rfl | w0;exact w1;exact l1 _ d3;exact l1 _ d2;exact l1 w (r2 w w0)};by_cases h0:c7 a.c l=0/\c7 b.c l=0;{have z1:c7 (a.c&&&b.c) l=0:=by{rw[v8,h0.1,h0.2];rfl};rcases Oq av (j a d3) (j b d2) m0 with c2 | ⟨a3,x3,z2,x2,v1,v2⟩;{exact⟨u+1,un,av,p2,Ok c3,p c2 j,by omega⟩};{exact⟨u+1,un,insert (nw.tt&&&(c.getD l (0,0)).1) av,p2,Oo c3 x3 x2 v1 v2,p (inr (inr (bz _ _))) (fun w hw=>Fm (j w hw)),by omega⟩}};{have o1:c7 a.c l=1\/c7 b.c l=1:=by{omega};have e1:nw.tt=a.tt&&&b.tt\/nw.tt=a.tt|||b.tt:=by{cases t<;>simp only[↓reduceIte,ac] at z;exact inl z;exact inr z};have c2:g7 (c.getD l (0,0)).1 av (nw.tt&&&(c.getD l (0,0)).1):=o1.elim (fun u3=>Z1 ((f.2 l e).2 u3) (j b d2) e1) (fun u1=>Z1 ((g.2 l e).2 u1) (j a d3) (e1.elim (fun h=>inl (by rw[h,bf])) (fun h=>inr (by rw[h,bd]))));have z0:=(dK u2 t3).2 o1;rw[v8] at n;exact⟨u,un,av,p2,c3,p c2 j,by omega⟩}};refine⟨?_,v.1,fun l e=>⟨(d l e).1,(d l e).2.2⟩⟩;have e4:∀ (x:H),x.c < 64^c.length->(∀ l < c.length,c7 x.c l<=1)->(x=a\/x=b)->l7 s c k nu (((pz+(a.c&&&b.c)) - nw.c) - x.c) (nw::x::r):=fun x p0 k2 p1=>by{have f4:=k7 c.length ((pz+(a.c&&&b.c)) - nw.c) x.c v.1 p0 (fun l e=>by have h1:=(d l e).2.1;have h2:=k2 l e;omega);refine⟨f4.1,fun l e=>?_⟩;obtain⟨m1,a0,q,a2,k3,b0,e3⟩:=o l e;have x4:=(d l e).1;have y1:=(d l e).2.1;have hcx:=k2 l e;rw[f4.2 l e];refine⟨by omega,m1,a0,q,a2,k3,fun w hw=>b0 w (by rcases p1 with rfl | rfl<;>(simp only[aw] at hw ⊢;tauto)),?_⟩;have r0:g5 (nw::x::r) l=c7 x.c l+g5 (nw::r) l:=by{simp only[g5,bq,cr];omega};rw[r0];omega};cases c1<;>cases b2;{exact⟨v.1,fun l e=>by obtain⟨m1,a0,q,a2,k3,b0,e3⟩:=o l e;exact⟨(d l e).1,m1,a0,q,a2,k3,fun w hw=>b0 w (by simp only[aw] at hw ⊢;tauto),e3⟩⟩};{exact e4 b g.1 (fun l e=>(g.2 l e).1) (inr rfl)};{exact e4 a f.1 (fun l e=>(f.2 l e).1) (inl rfl)};{have r1:=k7 c.length ((pz+(a.c&&&b.c)) - nw.c) a.c v.1 f.1 (fun l e=>by have h1:=(d l e).2.1;have h2:=(f.2 l e).1;omega);have o0:=k7 c.length (((pz+(a.c&&&b.c)) - nw.c) - a.c) b.c r1.1 g.1 (fun l e=>by rw[r1.2 l e];have h1:=(d l e).2.1;have h2:=(f.2 l e).1;have h3:=(g.2 l e).1;omega);refine⟨o0.1,fun l e=>?_⟩;obtain⟨m1,a0,q,a2,k3,b0,e3⟩:=o l e;have x4:=(d l e).1;have y1:=(d l e).2.1;have u3:=(f.2 l e).1;have u1:=(g.2 l e).1;rw[o0.2 l e,r1.2 l e];refine⟨by omega,m1,a0,q,a2,k3,b0,?_⟩;have r0:g5 (nw::a::b::r) l=c7 a.c l+c7 b.c l+g5 (nw::r) l:=by{simp only[g5,bq,cr];omega};dsimp only at e3 ⊢;rw[r0];omega}
-lemma bF {M:ℕ}{o:ℕ->ab ℕ}{d2:W (ℕ×ℕ)}{c:W (ℕ×ℕ)}(z:∀ p ∈ c,p.1&&&M=p.1){k pz:ℕ}{ws r:W H}{a nw:H}(d3:c9 M d2 c a)(c2:nw.tt=M^^^a.tt)(e3:nw.c=a.c)(c1:nw.tt ∈ e5 M a.tt)(y:ws.Perm (a::r))(q:l7 o c (k+1) 1 pz ws)(m:∀ l < c.length,32<=c7 pz l)(s:aa):let a1:=pz - a.c;let pz':=if s then a1 - a.c else a1;let l3:=if s then nw::a::r else nw::r;l7 o c k 0 pz' l3/\(a1 < 64^c.length/\∀ l < c.length,c7 a1 l<=62/\c7 a1 l=c7 pz l - c7 a.c l):=by have e:=q9 d3;have d:=k7 c.length pz a.c q.1 e.1 (fun l g=>by have h1:=m l g;have h2:=(e.2 l g).1;omega);have h:∀ l (g:l < c.length),let n:=(c.getD l (0,0)).1;let h4:=(c.getD l (0,0)).2;∃ e4 a0:ℕ,∃ j:ab ℕ,a0+0<=1/\j9 (d6 n) (e5 n) e4 a0 (o n) j/\(∀ w ∈ (nw::a::r),g7 n j (w.tt&&&n))/\c7 (pz - a.c) l+h4+g5 (nw::r) l=32+e4+k:=by{intro l g;have c3:c.getD l (0,0) ∈ c:=by{rw[cn,co g];exact bu g};obtain⟨_,u,un,av,hun,v,i,heq⟩:=q.2 l g;have b2:a ∈ ws:=y.mem_iff.mpr (by simp);have e1:∀ x ∈ r,x ∈ ws:=fun x hx=>y.mem_iff.mpr (by simp[hx]);have k0:g5 ws l=c7 a.c l+g5 r l:=by{rw[Pn y l];simp only[g5,bq,cr]};have h3:g5 (nw::r) l=c7 a.c l+g5 r l:=by{simp only[g5,bq,cr,e3]};have m0:=(e.2 l g).1;have l2:=m l g;rw[d.2 l g];have f:∀ {j:ab ℕ},g7 (c.getD l (0,0)).1 j (nw.tt&&&(c.getD l (0,0)).1)->(∀ w ∈ ws,g7 (c.getD l (0,0)).1 j (w.tt&&&(c.getD l (0,0)).1))->∀ w ∈ (nw::a::r),g7 (c.getD l (0,0)).1 j (w.tt&&&(c.getD l (0,0)).1):=fun l0 d1 w hw=>by{simp only[aw] at hw;rcases hw with rfl | rfl | k3;exact l0;exact d1 _ b2;exact d1 w (e1 w k3)};by_cases m1:c7 a.c l=0;{rcases Os (z _ c3) av (i a b2) c1 with t | ⟨o0,l1,k2⟩;{exact⟨u+1,un,av,by omega,Ok v,f t i,by omega⟩};{exact⟨u+1,un+1,insert (nw.tt&&&(c.getD l (0,0)).1) av,by omega,Op v l1 k2,f (inr (inr (bz _ _))) (fun w hw=>Fm (i w hw)),by omega⟩}};{have t:g7 (c.getD l (0,0)).1 av (nw.tt&&&(c.getD l (0,0)).1):=by{rw[c2,L8 (z _ c3)];rcases (y8 _ _).mp ((e.2 l g).2 (by omega)) with h0 | h1;{exact inr (inl (by rw[h0,Nat.xor_zero]))};{exact inl (by rw[h1,Nat.xor_self])}};exact⟨u,un,av,by omega,v,f t i,by omega⟩}};refine⟨?_,d.1,fun l g=>⟨by rw[d.2 l g];have:=(q.2 l g).1;omega,d.2 l g⟩⟩;cases s<;>simp only[↓reduceIte,ac];{exact⟨d.1,fun l g=>by obtain⟨e4,a0,j,a2,e2,b1,b0⟩:=h l g;exact⟨by rw[d.2 l g];have:=(q.2 l g).1;omega,e4,a0,j,a2,e2,fun w hw=>b1 w (by simp only[aw] at hw ⊢;tauto),b0⟩⟩};{have k1:=k7 c.length (pz - a.c) a.c d.1 e.1 (fun l g=>by rw[d.2 l g];have h1:=m l g;have h2:=(e.2 l g).1;omega);refine⟨k1.1,fun l g=>?_⟩;obtain⟨e4,a0,j,a2,e2,b1,b0⟩:=h l g;have h62:=(q.2 l g).1;have l2:=m l g;have hca:=(e.2 l g).1;rw[k1.2 l g,d.2 l g];refine⟨by omega,e4,a0,j,a2,e2,b1,?_⟩;have hsc:g5 (nw::a::r) l=c7 a.c l+g5 (nw::r) l:=by{simp only[g5,bq,cr];omega};rw[d.2 l g] at b0;omega}
+lemma aX {M:ℕ}{s:ℕ->ab ℕ}{k1:W (ℕ×ℕ)}{c:W (ℕ×ℕ)}{k nu pz:ℕ}{ws r:W H}{a b nw:H}(t:aa)(i:c9 M k1 c a)(m:c9 M k1 c b)(z:nw.tt=if t then a.tt|||b.tt else a.tt&&&b.tt)(d1:nw.c=(if t then a.a&&&b.a else a.a|||b.a)|||(if t then a.b|||b.b else a.b&&&b.b))(m0:nw.tt ∈ d6 M a.tt b.tt)(y:ws.Perm (a::b::r))(e2:l7 s c (k+1) nu pz ws)(l0:∀ l < c.length,32<=c7 pz l)(c1 b2:aa):let b1:=(pz+(a.c&&&b.c)) - nw.c;let pz':=match c1,b2 with | false,false=>b1 | true,false=>b1 - a.c | false,true=>b1 - b.c | true,true=>(b1 - a.c) - b.c;let y2:=match c1,b2 with | false,false=>nw::r | true,false=>nw::a::r | false,true=>nw::b::r | true,true=>nw::a::b::r;l7 s c k nu pz' y2/\(b1 < 64^c.length/\∀ l < c.length,c7 b1 l<=62/\c7 b1 l+c7 nw.c l=c7 pz l+c7 (a.c&&&b.c) l):=by have f:=q9 i;have g:=q9 m;have l3:nw.c < 64^c.length:=by{rw[d1];cases t<;>simp only[↓reduceIte,ac];{exact p4 (p4 i.ha.1 m.ha.1) (q6 i.hb.1)};{exact p4 (q6 i.ha.1) (p4 i.hb.1 m.hb.1)}};have a1:∀ l < c.length,c7 nw.c l<=1:=fun l e=>by{rw[d1];cases t<;>simp only[↓reduceIte,ac,v8,t9];{exact dL (i.ha.2 l e).1 (i.hb.2 l e).1 (m.ha.2 l e).1 (m.hb.2 l e).1};{exact dP (i.ha.2 l e).1 (i.hb.2 l e).1 (m.ha.2 l e).1 (m.hb.2 l e).1}};have k0:∀ l < c.length,c7 (a.c&&&b.c) l<=1:=fun l e=>by{rw[v8];exact (Ad (f.2 l e).1 (g.2 l e).1).1};have l2:=Ep c.length pz (a.c&&&b.c) e2.1 (q6 f.1) (fun l e=>by have h1:=(e2.2 l e).1;have h2:=k0 l e;omega);have v:=k7 c.length (pz+(a.c&&&b.c)) nw.c l2.1 l3 (fun l e=>by rw[l2.2 l e];have h1:=l0 l e;have h2:=a1 l e;omega);have x1:=bL i m t;have d:∀ l < c.length,c7 ((pz+(a.c&&&b.c)) - nw.c) l<=62/\31<=c7 ((pz+(a.c&&&b.c)) - nw.c) l/\c7 ((pz+(a.c&&&b.c)) - nw.c) l+c7 nw.c l=c7 pz l+c7 (a.c&&&b.c) l:=fun l e=>by{rw[v.2 l e,l2.2 l e];have h1:=(e2.2 l e).1;have h2:=l0 l e;have h3:=a1 l e;have h4:c7 (a.c&&&b.c) l<=c7 nw.c l:=d1 ▸ x1 l e;omega};have o:∀ l (e:l < c.length),let za:=(c.getD l (0,0)).1;let s1:=(c.getD l (0,0)).2;∃ m1 a0:ℕ,∃ q:ab ℕ,a0+nu<=1/\j9 (d6 za) (e5 za) m1 a0 (s za) q/\(∀ w ∈ (nw::a::b::r),g7 za q (w.tt&&&za))/\c7 ((pz+(a.c&&&b.c)) - nw.c) l+s1+g5 (nw::r) l=32+m1+k:=by{intro l e;obtain⟨_,u,un,av,p2,c3,j,heq⟩:=e2.2 l e;have d3:a ∈ ws:=y.mem_iff.mpr (by simp);have d2:b ∈ ws:=y.mem_iff.mpr (by simp);have r2:∀ x ∈ r,x ∈ ws:=fun x hx=>y.mem_iff.mpr (by simp[hx]);have t2:g5 ws l=c7 a.c l+c7 b.c l+g5 r l:=by{rw[Pn y l];simp only[g5,bq,cr];omega};have s0:g5 (nw::r) l=c7 nw.c l+g5 r l:=by{simp only[g5,bq,cr]};have ⟨_,_,n⟩:=d l e;have u2:=(f.2 l e).1;have t3:=(g.2 l e).1;have p:∀ {q:ab ℕ},g7 (c.getD l (0,0)).1 q (nw.tt&&&(c.getD l (0,0)).1)->(∀ w ∈ ws,g7 (c.getD l (0,0)).1 q (w.tt&&&(c.getD l (0,0)).1))->∀ w ∈ (nw::a::b::r),g7 (c.getD l (0,0)).1 q (w.tt&&&(c.getD l (0,0)).1):=fun w1 l1 w hw=>by{simp only[aw] at hw;rcases hw with rfl | rfl | rfl | w0;exact w1;exact l1 _ d3;exact l1 _ d2;exact l1 w (r2 w w0)};by_cases h0:c7 a.c l=0/\c7 b.c l=0;{have z1:c7 (a.c&&&b.c) l=0:=by{rw[v8,h0.1,h0.2];rfl};rcases Oq av (j a d3) (j b d2) m0 with c2 | ⟨a3,x3,z2,x2,v1,v2⟩;{exact⟨u+1,un,av,p2,Ok c3,p c2 j,by omega⟩};{exact⟨u+1,un,insert (nw.tt&&&(c.getD l (0,0)).1) av,p2,Oo c3 x3 x2 v1 v2,p (inr (inr (bz _ _))) (fun w hw=>Fm (j w hw)),by omega⟩}};{have o1:c7 a.c l=1\/c7 b.c l=1:=by{omega};have e1:nw.tt=a.tt&&&b.tt\/nw.tt=a.tt|||b.tt:=by{cases t<;>simp only[↓reduceIte,ac] at z;exact inl z;exact inr z};have c2:g7 (c.getD l (0,0)).1 av (nw.tt&&&(c.getD l (0,0)).1):=o1.elim (fun u3=>Z1 ((f.2 l e).2 u3) (j b d2) e1) (fun u1=>Z1 ((g.2 l e).2 u1) (j a d3) (e1.elim (fun h=>inl (by rw[h,bf])) (fun h=>inr (by rw[h,bd]))));have z0:=(dK u2 t3).2 o1;rw[v8] at n;exact⟨u,un,av,p2,c3,p c2 j,by omega⟩}};refine⟨?_,v.1,fun l e=>⟨(d l e).1,(d l e).2.2⟩⟩;have e4:∀ (x:H),x.c < 64^c.length->(∀ l < c.length,c7 x.c l<=1)->(x=a\/x=b)->l7 s c k nu (((pz+(a.c&&&b.c)) - nw.c) - x.c) (nw::x::r):=fun x p0 k2 p1=>by{have f4:=k7 c.length ((pz+(a.c&&&b.c)) - nw.c) x.c v.1 p0 (fun l e=>by have h1:=(d l e).2.1;have h2:=k2 l e;omega);refine⟨f4.1,fun l e=>?_⟩;obtain⟨m1,a0,q,a2,k3,b0,e3⟩:=o l e;have x4:=(d l e).1;have y1:=(d l e).2.1;have hcx:=k2 l e;rw[f4.2 l e];refine⟨by omega,m1,a0,q,a2,k3,fun w hw=>b0 w (stockKeep p1 hw),?_⟩;have r0:g5 (nw::x::r) l=c7 x.c l+g5 (nw::r) l:=by{simp only[g5,bq,cr];omega};rw[r0];omega};cases c1<;>cases b2;{exact⟨v.1,fun l e=>by obtain⟨m1,a0,q,a2,k3,b0,e3⟩:=o l e;exact⟨(d l e).1,m1,a0,q,a2,k3,fun w hw=>b0 w (stockKeepRest (stockKeepRest hw)),e3⟩⟩};{exact e4 b g.1 (fun l e=>(g.2 l e).1) (inr rfl)};{exact e4 a f.1 (fun l e=>(f.2 l e).1) (inl rfl)};{have r1:=k7 c.length ((pz+(a.c&&&b.c)) - nw.c) a.c v.1 f.1 (fun l e=>by have h1:=(d l e).2.1;have h2:=(f.2 l e).1;omega);have o0:=k7 c.length (((pz+(a.c&&&b.c)) - nw.c) - a.c) b.c r1.1 g.1 (fun l e=>by rw[r1.2 l e];have h1:=(d l e).2.1;have h2:=(f.2 l e).1;have h3:=(g.2 l e).1;omega);refine⟨o0.1,fun l e=>?_⟩;obtain⟨m1,a0,q,a2,k3,b0,e3⟩:=o l e;have x4:=(d l e).1;have y1:=(d l e).2.1;have u3:=(f.2 l e).1;have u1:=(g.2 l e).1;rw[o0.2 l e,r1.2 l e];refine⟨by omega,m1,a0,q,a2,k3,b0,?_⟩;have r0:g5 (nw::a::b::r) l=c7 a.c l+c7 b.c l+g5 (nw::r) l:=by{simp only[g5,bq,cr];omega};dsimp only at e3 ⊢;rw[r0];omega}
+lemma bF {M:ℕ}{o:ℕ->ab ℕ}{d2:W (ℕ×ℕ)}{c:W (ℕ×ℕ)}(z:∀ p ∈ c,p.1&&&M=p.1){k pz:ℕ}{ws r:W H}{a nw:H}(d3:c9 M d2 c a)(c2:nw.tt=M^^^a.tt)(e3:nw.c=a.c)(c1:nw.tt ∈ e5 M a.tt)(y:ws.Perm (a::r))(q:l7 o c (k+1) 1 pz ws)(m:∀ l < c.length,32<=c7 pz l)(s:aa):let a1:=pz - a.c;let pz':=if s then a1 - a.c else a1;let l3:=if s then nw::a::r else nw::r;l7 o c k 0 pz' l3/\(a1 < 64^c.length/\∀ l < c.length,c7 a1 l<=62/\c7 a1 l=c7 pz l - c7 a.c l):=by have e:=q9 d3;have d:=k7 c.length pz a.c q.1 e.1 (fun l g=>by have h1:=m l g;have h2:=(e.2 l g).1;omega);have h:∀ l (g:l < c.length),let n:=(c.getD l (0,0)).1;let h4:=(c.getD l (0,0)).2;∃ e4 a0:ℕ,∃ j:ab ℕ,a0+0<=1/\j9 (d6 n) (e5 n) e4 a0 (o n) j/\(∀ w ∈ (nw::a::r),g7 n j (w.tt&&&n))/\c7 (pz - a.c) l+h4+g5 (nw::r) l=32+e4+k:=by{intro l g;have c3:c.getD l (0,0) ∈ c:=by{rw[cn,co g];exact bu g};obtain⟨_,u,un,av,hun,v,i,heq⟩:=q.2 l g;have b2:a ∈ ws:=y.mem_iff.mpr (by simp);have e1:∀ x ∈ r,x ∈ ws:=fun x hx=>y.mem_iff.mpr (by simp[hx]);have k0:g5 ws l=c7 a.c l+g5 r l:=by{rw[Pn y l];simp only[g5,bq,cr]};have h3:g5 (nw::r) l=c7 a.c l+g5 r l:=by{simp only[g5,bq,cr,e3]};have m0:=(e.2 l g).1;have l2:=m l g;rw[d.2 l g];have f:∀ {j:ab ℕ},g7 (c.getD l (0,0)).1 j (nw.tt&&&(c.getD l (0,0)).1)->(∀ w ∈ ws,g7 (c.getD l (0,0)).1 j (w.tt&&&(c.getD l (0,0)).1))->∀ w ∈ (nw::a::r),g7 (c.getD l (0,0)).1 j (w.tt&&&(c.getD l (0,0)).1):=fun l0 d1 w hw=>by{simp only[aw] at hw;rcases hw with rfl | rfl | k3;exact l0;exact d1 _ b2;exact d1 w (e1 w k3)};by_cases m1:c7 a.c l=0;{rcases Os (z _ c3) av (i a b2) c1 with t | ⟨o0,l1,k2⟩;{exact⟨u+1,un,av,by omega,Ok v,f t i,by omega⟩};{exact⟨u+1,un+1,insert (nw.tt&&&(c.getD l (0,0)).1) av,by omega,Op v l1 k2,f (inr (inr (bz _ _))) (fun w hw=>Fm (i w hw)),by omega⟩}};{have t:g7 (c.getD l (0,0)).1 av (nw.tt&&&(c.getD l (0,0)).1):=by{rw[c2,L8 (z _ c3)];rcases (y8 _ _).mp ((e.2 l g).2 (by omega)) with h0 | h1;{exact inr (inl (by rw[h0,Nat.xor_zero]))};{exact inl (by rw[h1,Nat.xor_self])}};exact⟨u,un,av,by omega,v,f t i,by omega⟩}};refine⟨?_,d.1,fun l g=>⟨by rw[d.2 l g];have:=(q.2 l g).1;omega,d.2 l g⟩⟩;cases s<;>simp only[↓reduceIte,ac];{exact⟨d.1,fun l g=>by obtain⟨e4,a0,j,a2,e2,b1,b0⟩:=h l g;exact⟨by rw[d.2 l g];have:=(q.2 l g).1;omega,e4,a0,j,a2,e2,fun w hw=>b1 w (stockKeepRest hw),b0⟩⟩};{have k1:=k7 c.length (pz - a.c) a.c d.1 e.1 (fun l g=>by rw[d.2 l g];have h1:=m l g;have h2:=(e.2 l g).1;omega);refine⟨k1.1,fun l g=>?_⟩;obtain⟨e4,a0,j,a2,e2,b1,b0⟩:=h l g;have h62:=(q.2 l g).1;have l2:=m l g;have hca:=(e.2 l g).1;rw[k1.2 l g,d.2 l g];refine⟨by omega,e4,a0,j,a2,e2,b1,?_⟩;have hsc:g5 (nw::a::r) l=c7 a.c l+g5 (nw::r) l:=by{simp only[g5,bq,cr];omega};rw[d.2 l g] at b0;omega}
 lemma bK {M:ℕ}{d j:W (ℕ×ℕ)}{i:W H}{a b:H}(e:aa)(l:∀ w ∈ i,c9 M d j w)(s:a ∈ i)(q:b ∈ i)(h:lor (a6 i) (land (if e then lor a.lo b.lo else land a.lo b.lo) (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi)))=2^d.length - 1):a6 i=2^d.length - 1:=by
  apply ao;intro r;have ha':=l a s;have hb':=l b q;have f:=congrArg (fun x=>x.testBit r) h;rw[g2,f7,n6,an,al,aq] at f;rw[<- f];cases c:(a6 i).testBit r
  . simp only[ak]
@@ -1394,7 +1361,7 @@ lemma Qe {M:ℕ}{c:W (ℕ×ℕ)}{d:W (ℕ×ℕ)}{w:H}(e:c9 M c d w)(r:ℕ)(hr:c.
 lemma Ev {M g:ℕ}{d a2:W (ℕ×ℕ)}(l e f ls pz m:ℕ)(c:aa)(nD nK:ℕ->ℕ->ℕ->Z->aa)(i:W H)(a4:∀ w ∈ i,c9 M d a2 w)(c0:i.length<=f)(c2:c=ble (succ i.length) f)(b4:∀ v q r,r.length=i.length->nD v q (a6 r) (U r)=d4 M g l (2^d.length - 1) e (m+2) false v q r)(b3:c=true->∀ v q r,r.length=succ i.length->nK v q (a6 r) (U r)=d4 M g l (2^d.length - 1) e (m+2) false v q r)(h:(n4 M (2^d.length - 1) e f i.length ls pz i i [] 0).any (fun s=>d4 M g l (2^d.length - 1) e (m+2) false s.ls s.pz s.ws)=true):q2 M (2^d.length - 1) e (a6 i) ls pz c nD nK (U i)=true:=by set t:=2^d.length - 1;obtain⟨z,a,o,hs,p⟩:=(Nv _ _ _ _ _ _ _ _ _ i []).mp h;simp only[AE] at p;unfold I1 at p;dsimp only at p;cases y:A5 ls a.tt (xor M a.tt);(case false=>rw[y] at p;simp at p);cases a0:beq (land (sub pz a.c) e) e;(case false=>rw[y,a0] at p;simp at p);cases a3:q1 M (xor M a.tt) i;(case false=>rw[y,a0,a3] at p;simp at p);simp only[y,a0,a3,ag,ac,↓reduceIte,any_append,Px,List.any_cons,any_nil,CB,ble_eq.mpr c0,ai,<- c2,i7,ad] at p;have b1:beq (lor (a6 i) a.s1) t=true:=by{have qa:=a4 a (hs ▸ by simp);have hi:∀ x:ℕ,lor (lor (a8 false z) (a8 false o)) a.a0=x->(x=t\/lor x a.s0=t)->lor (a6 i) a.s1=t:=by{intro x hx d1;rw[i7];apply ao;intro r;rw[g2,ap];by_cases hr:r < d.length;{simp only[hr,decide_true];have b2:(x|||a.s0).testBit r=true:=d1.elim (fun h=>by rw[h,an,ap];simp[hr]) (fun h=>by rw[<- g2,h,ap];simp[hr]);rw[<- hx] at b2;have c3:a8 false i|||a.s1=((a8 false z|||a8 false o)|||a.a0)|||a.s0:=by{rw[hs,v9,R7,o5,<- dN qa];apply ao;intro j;simp only[an,d8];cases (a8 false z).testBit j<;>cases (a8 false o).testBit j<;>cases a.s0.testBit j<;>cases a.a0.testBit j<;>rfl};rw[c3];exact b2};{simp only[hr,decide_false];rw[an,j3,l4 qa];have h0:i.any (fun w=>(d8 false w).testBit r)=false:=List.any_eq_false.mpr fun w hw=>by{change ¬ w.s0.testBit r=true;rw[k9 (a4 w hw)];simp[hr]};simp[h0,hr]}};exact beq_eq.mpr (p.elim (fun hd=>hi _ rfl (inl (beq_eq.mp (ae.mp hd).1))) (fun hk=>hi _ rfl (inr (beq_eq.mp (ae.mp (ae.mp hk).1).2))))};unfold q2;apply (Pd _ _ _ _ _ _ _ _ _ i []).mpr;refine⟨z,a,o,hs,b1,?_⟩;simp only[AE];rw[Pi M t e ls pz c nD nK hs];simp only[y,a0,a3,ai,ad,af];rcases p with hd | hk;{left;obtain⟨hb,hn⟩:=ae.mp hd;refine⟨by simpa[i7] using hb,?_⟩;rw[b4 _ _ _ (by rw[hs];simp;omega)];exact hn};{right;simp only[af] at hk;obtain⟨⟨⟨a1,b0⟩,c1⟩,hn⟩:=hk;refine⟨⟨⟨a1,b0⟩,by simpa[i7] using c1⟩,?_⟩;rw[b3 a1 _ _ _ (by rw[hs];simp;omega)];exact hn}
 lemma aO {M:ℕ}{c y:W (ℕ×ℕ)}{q m ls pz:ℕ}{f:aa}{nD nK:ℕ->ℕ->ℕ->Z->aa}{d:W H}{u1 u2:H}(a2:∀ w ∈ d,c9 M c y w)(h1:u1 ∈ d)(h2:u2 ∈ d)(b0:u1≠u2)(a4:h5 ((2^c.length - 1)^^^b9 d) u1=false)(a3:h5 ((2^c.length - 1)^^^b9 d) u2=false):q2 q (2^c.length - 1) m (a6 d) ls pz f nD nK (U d)=false:=by set e:=2^c.length - 1;have ho:∀ u ∈ d,h5 (e^^^b9 d) u=false->∃ r,e.testBit r=true/\(a6 d).testBit r=false/\∀ a ∈ d,a≠u->a.s1.testBit r=false:=by{intro u hu hv;unfold h5 at hv;simp only[BN] at hv;have h4:∃ r,(land (e^^^b9 d) u.a0).testBit r=true:=by{by_contra k;push Not at k;have hz:land (e^^^b9 d) u.a0=0:=ao fun r=>by{rw[ch];cases h:(land (e^^^b9 d) u.a0).testBit r with | false=>rfl | true=>exact absurd h (k r)};rw[beq_eq.mpr hz] at hv;exact BM hv.2};rcases h4 with ⟨r,hr⟩;rw[f7,al,af,aq] at hr;have j:=a2 u hu;have g:u.s1.testBit r=true/\u.s0.testBit r=false:=by{have h2':=hr.2;rw[j.ha0,aq] at h2';have l:u.s0.testBit r=true->u.s1.testBit r=true:=fun h0=>(af .. |>.mp (by rwa [j.hs0,al] at h0)).2;cases h1b:u.s1.testBit r<;>cases h0b:u.s0.testBit r<;>simp_all};have s:e.testBit r=true:=by{have h3:r < c.length:=by{by_contra n;rw[Qe j r (cp n)] at g;cases g.1};change (2^c.length - 1).testBit r=true;rw[ap];exact decide_eq_true h3};have z:(b9 d).testBit r=false:=by{have h1':=hr.1;rw[s] at h1';cases hd:(b9 d).testBit r<;>simp_all};have i:∀ a ∈ d,a≠u->a.s1.testBit r=false:=fun a ha c3=>by{cases c2:a.s1.testBit r with | false=>rfl | true=>exact absurd (L0 d r z a ha u hu c2 g.1) c3};refine⟨r,s,?_,i⟩;rw[i7,j3];cases h:d.any (fun w=>(d8 false w).testBit r);rfl;exfalso;obtain⟨a,ha,a1⟩:=bp.mp h;by_cases c1:a=u;{subst c1;exact absurd a1 (by simp[d8,g.2])};{have b1:=a2 a ha;rw[d8,b1.hs0,al,af] at a1;exact absurd a1.2 (by simp[i a ha c1])}};obtain⟨r1,s1,k1,e2⟩:=ho u1 h1 a4;obtain⟨r2,f4,k2,e1⟩:=ho u2 h2 a3;have hm:∀ a ∈ d,beq (lor (a6 d) a.s1) e=false:=fun a ha=>j8 fun a0=>by{by_cases t:a=u1;{rw[t] at a0;have h':=congrArg (·.testBit r2) a0;rw[g2,an,k2,e1 u1 h1 b0,f4] at h';cases h'};{have h':=congrArg (·.testBit r1) a0;rw[g2,an,k1,e2 a ha t,s1] at h';cases h'}};have b2:∀ p v p0,(∀ a ∈ p,a ∈ d)->M2 q e m (a6 d) ls pz f nD nK (U p) v p0=false:=fun p=>by{induction p with | nil=>intros;rfl | cons a tl ih=>intro v p0 o;dsimp only[M2,U];rw[hm a (o a (by simp))];exact ih (a::v) (lor p0 a.s0) (fun x hx=>o x (by simp[hx]))};exact b2 d [] 0 (fun _ hx=>hx)
 lemma dF {M d:ℕ}{b2 a4:W (ℕ×ℕ)}(g k:ℕ)(nb:aa)(c:g1)(f:(c.ws.map H.tt).Nodup)(i:∀ w ∈ c.ws,c9 M b2 a4 w)(_p:c.pz < 64^a4.length)(_s:∀ l < a4.length,32<=c7 c.pz l)(a1:c.ws.length<=k+4):(j5 d c.ws||(r7 M (2^b2.length - 1) (g8 a4.length) (k+2) (nb,c)).any (fun q=>d4 M d g (2^b2.length - 1) (g8 a4.length) (k+2) q.1 q.2.ls q.2.pz q.2.ws))=true->d4 M d g (2^b2.length - 1) (g8 a4.length) (k+3) nb c.ls c.pz c.ws=true:=by intro h;set m:=2^b2.length - 1;set gd:=g8 a4.length;set r5:=e7 M d g m gd k;unfold d4;dsimp only;rw[H8,w8];rw[ad] at h;cases d2:j5 d c.ws;swap;rfl;rw[d2] at h;rcases h with h0 | t;cases h0;dsimp only;rw[ble_eq.mpr a1];dsimp only;unfold r7 at t;rw[w8] at t;have e0:c.ws.length=k+4->(if beq (a8 false c.ws) m then (l6 M m gd false (succ (succ (succ k))) c.ws.length c.ls c.pz c.ws c.ws [] 0).map (fun s=>(false,s)) else []).any (fun q=>d4 M d g m gd (k+2) q.1 q.2.ls q.2.pz q.2.ws)=true->(e7 M d g m gd (succ k)).fTight c.ls c.pz (a6 c.ws) (U c.ws)=true:=fun i0 hk=>by{dsimp only[e7];cases a3:beq (a6 c.ws) m;rw[<- i7,a3] at hk;simp at hk;dsimp only;rw[<- i7,a3] at hk;simp only[f8,AT,bj] at hk;rw[Ol];obtain⟨o,a,p,b,j,z,e,v⟩:=(C9 ..).mp hk;simp only[AE] at v;obtain⟨y,hP⟩:=(Nz e i0).mpr v;apply (v5 ..).2 f;refine⟨o,a,p,b,j,z,?_⟩;cases e;exact inl ⟨y,(Fg false i0 z).trans hP⟩;exact inr ⟨y,(Fg true i0 z).trans hP⟩};cases nb;{simp only[ah,aj,f8] at t ⊢;cases h4:beq c.ws.length (succ (succ (succ (succ k))));{dsimp only[e7];have p2:c.ws.length≠k+4:=fun he=>by{rw[beq_eq.mpr he] at h4;cases h4};have c0:c.ws.length<=k+3:=by{omega};have l0:beq (a6 c.ws) m=true/\L4 M m gd (shiftRight gd 5) (succ (succ (succ k))) c.ws.length c.ls c.pz r5.fTight r5.fMono (U c.ws)=true:=by{cases a3:beq (a6 c.ws) m;rw[<- i7,a3] at t;simp at t;refine⟨rfl,?_⟩;rw[<- i7,a3] at t;simp only[f8,AT,bj] at t;obtain⟨o,a,p,b,j,z,e,v⟩:=(C9 ..).mp t;simp only[AE] at v;obtain⟨y,hP⟩:=(Oi e c0).mpr v;exact (Ob c0).2 f ⟨o,a,p,b,j,z,e,y,hP⟩};by_cases h1:c.ws.length=1;simp only[beq_eq.mpr h1,L6 d h1,d2,l0.1];exact l0.2;simp only[j8 h1,l0.1];exact l0.2};{exact e0 (beq_eq.mp h4) t}};{simp only[ag,ak] at t ⊢;cases h4:beq c.ws.length (succ (succ (succ (succ k))));{rw[h4] at t;simp only[ac,↓reduceIte,any_append,AT,bj,ad] at t;have p2:c.ws.length≠k+4:=fun he=>by{rw[beq_eq.mpr he] at h4;cases h4};have c0:c.ws.length<=k+3:=by{omega};cases h3:beq c.ws.length (succ (succ (succ k)));{have t3:c.ws.length≠k+3:=fun he=>by{rw[beq_eq.mpr he] at h3;cases h3};cases h2:beq (succ c.ws.length) (succ (succ (succ k)));{dsimp only[e7];have u0:succ c.ws.length≠k+3:=fun he=>by{rw[beq_eq.mpr he] at h2;cases h2};have g0:succ c.ws.length < k+3:=by{omega};have k0:T1 M m gd (shiftRight gd 5) (succ (succ (succ k))) c.ws.length (a6 c.ws) c.ls c.pz r5.fMono r5.fD0 r5.fD1 r5.fD2 (U c.ws)=true:=by{unfold T1;rw[f2,ad];rcases t with hB | hU;{left;rw[o3];obtain⟨o,a,p,b,j,z,e,v⟩:=(C9 ..).mp hB;simp only[AE] at v;obtain⟨y,hP⟩:=(Ov e g0).mpr v;apply (v5 ..).2 f;refine⟨o,a,p,b,j,z,?_⟩;cases e;exact inl ⟨y,(Fu false rfl g0 z).trans hP⟩;exact inr ⟨y,(Fu true rfl g0 z).trans hP⟩};{right;exact Ev g gd (succ (succ (succ k))) c.ls c.pz k true _ _ c.ws i c0 (ble_eq.mpr (by omega)).symm (fun _ _ r hr=>by rw[<- hr];exact D3 M d g m gd k _ _ _ (by omega)) (fun _ _ _ r hr=>by rw[<- hr];exact D3 M d g m gd k _ _ _ (by omega)) hU}};by_cases h1:c.ws.length=1;simp only[beq_eq.mpr h1,L6 d h1,d2];exact k0;simp only[j8 h1];exact k0};{dsimp only[e7];have a2:c.ws.length=k+2:=by{have:=beq_eq.mp h2;omega};have c2:(n4 M m gd (succ (succ (succ k))) c.ws.length c.ls c.pz c.ws c.ws [] 0).any (fun s=>d4 M d g m gd (k+2) false s.ls s.pz s.ws)=true->q2 M m gd (a6 c.ws) c.ls c.pz true (fun e2 e1 m0 l3=>r5.fMono e2 e1 (succ (succ k)) m0 l3) r5.fTight (U c.ws)=true:=fun hU=>Ev g gd (succ (succ (succ k))) c.ls c.pz k true _ _ c.ws i c0 (ble_eq.mpr (by omega)).symm (fun e2 e1 r hr=>by have hf:=D3 M d g m gd k e2 e1 r (by omega);rw[hr,a2] at hf;exact hf) (fun _ _ _ r hr=>(D0 M d g m gd k _ _ r (by omega)).1) hU;have c3:∀ (d0:aa),d0=beq (a6 c.ws) m->(l6 M m gd true (succ (succ (succ k))) c.ws.length c.ls c.pz c.ws c.ws [] 0).any (fun s=>d4 M d g m gd (k+2) true s.ls s.pz s.ws)=true->∃ o a p b j,c.ws=o.reverse++a::(p.reverse++b::j)/\∃ e:aa,i6 c.ls a.tt b.tt (d7 gd e a b).tt=true/\(m9 M d g m gd k c.pz e a b c.ws (b5 o p j)=true\/(l5 M d g m gd k c.pz d0 e a b c.ws (b5 o p j)=true/\(d0=true\/h7 m (d7 gd e a b::a::b5 o p j)=true\/h7 m (d7 gd e a b::b::b5 o p j)=true))):=fun d0 o1 hB=>by{obtain⟨o,a,p,b,j,z,e,v⟩:=(C9 ..).mp hB;simp only[AE] at v;rw[G8] at v;dsimp only at v;simp only[j8 (by omega:c.ws.length≠succ (succ (succ k))),beq_eq.mpr (by omega:succ c.ws.length=succ (succ (succ k))),d8,ac,↓reduceIte,ai,ag,ah,aj,ak,true_and] at v;obtain⟨y,d1,hf,l1⟩:=v;refine⟨o,a,p,b,j,z,e,y,?_⟩;rcases l1 with ⟨_,d3,hn⟩ | ⟨_,f0,f4,m1,c1,hn⟩ | ⟨_,e4,s1,m1,c1,hn⟩ | ⟨_,n0,b0,hn⟩;{left;unfold m9;simp only[af];exact⟨⟨⟨d3,d1⟩,hf⟩,hn⟩};{right;refine⟨by unfold l5;simp only[af,ad];exact⟨d1,inl (inl (inr ⟨⟨⟨⟨⟨f4,f0⟩,m1⟩,c1⟩,hf⟩,hn⟩))⟩,inr (inl c1)⟩};{right;refine⟨by unfold l5;simp only[af,ad];exact⟨d1,inl (inr ⟨⟨⟨⟨⟨s1,e4⟩,m1⟩,c1⟩,hf⟩,hn⟩)⟩,inr (inr c1)⟩};{right;have l2:a8 false (d7 gd e a b::a::b::b5 o p j)=lor (a6 c.ws) (d7 gd e a b).s0:=by{rw[Eq,<- z]};have t0:a ∈ c.ws:=by{rw[z];simp};have m4:b ∈ c.ws:=by{rw[z];simp};have k1:a6 c.ws=m:=bK e i t0 m4 (beq_eq.mp (by rwa [<- l2]));have p0:d0=true:=by{rw[o1,beq_eq.mpr k1]};have h0eq':lor m (d7 gd e a b).s0=a8 false (d7 gd e a b::a::b::b5 o p j):=by{rw[<- k1,<- l2]};refine⟨by unfold l5;simp only[af,ad];exact⟨d1,inr ⟨⟨⟨⟨p0,n0⟩,by rw[h0eq'];exact b0⟩,hf⟩,hn⟩⟩,inl p0⟩}};have b1:∀ {e a b o p j w},c.ws=o.reverse++a::(p.reverse++b::j)->w ∈ b5 o p j->h5 (m^^^b9 c.ws) w=false->¬ (h7 m (d7 gd e a b::a::b5 o p j)=true\/h7 m (d7 gd e a b::b::b5 o p j)=true):=fun z hw hv hd=>by{rcases hd with r0 | k0;{rw[Nm f i z (inl rfl) hw hv] at r0;cases r0};{rw[Nm f i z (inr rfl) hw hv] at k0;cases k0}};unfold Gl;cases a3:beq (a6 c.ws) m;{dsimp only[Nat.add];rw[Qk];cases hf:c.ws.filter (fun w=>!h5 (xor m (b9 c.ws)) w) with | nil =>{rw[f2,ad];rcases t with hB | hU;{left;rw[o3];apply (v5 ..).2 f;obtain⟨o,a,p,b,j,z,e,y,a0⟩:=c3 false a3.symm hB;have hK:=a0.elim G9 And.left;refine⟨o,a,p,b,j,z,?_⟩;cases e;exact inl ⟨y,(D2 false false a2 z (by simp)).trans hK⟩;exact inr ⟨y,(D2 false true a2 z (by simp)).trans hK⟩};{exact inr (c2 hU)}} | cons u1 r2 =>{cases r2 with | nil =>{dsimp only;rw[f2,ad];rcases t with hB | hU;{left;rw[Pv,o3];apply (v5 ..).2 f;obtain⟨o,a,p,b,j,z,e,y,a0⟩:=c3 false a3.symm hB;refine⟨o,a,p,b,j,z,?_⟩;have b4:AA (AA (m9 M d g m gd k c.pz e a b c.ws (b5 o p j)) (l5 M d g m gd k c.pz false e a b c.ws (b5 o p j)) (beq b.tt u1.tt)) (l5 M d g m gd k c.pz false e a b c.ws (b5 o p j)) (beq a.tt u1.tt)=true:=by{rcases a0 with hd | ⟨hk,h0 | b3⟩;{cases beq a.tt u1.tt<;>cases beq b.tt u1.tt<;>first | exact hd | exact G9 hd};{cases h0};{have s0:beq a.tt u1.tt=true\/beq b.tt u1.tt=true:=by{by_contra hnot;push Not at hnot;have e3:=bs.mp (hf ▸ (by simp:u1 ∈ [u1]));exact b1 z (L3 z e3.1 (fun he=>hnot.1 (beq_eq.mpr he.symm)) (fun he=>hnot.2 (beq_eq.mpr he.symm))) (by simpa using e3.2) b3};rcases s0 with t2 | d3;rw[t2];exact hk;rw[d3];cases beq a.tt u1.tt<;>exact hk}};cases e;exact inl ⟨y,(Fj false a2 z).trans b4⟩;exact inr ⟨y,(Fj true a2 z).trans b4⟩};{exact inr (c2 hU)}} | cons u2 k3 =>{have k2:q2 M m gd (a6 c.ws) c.ls c.pz true (fun e2 e1 m0 l3=>r5.fMono e2 e1 (succ (succ k)) m0 l3) r5.fTight (U c.ws)=false:=by{have q0:((u1::u2::k3).map H.tt).Nodup:=hf ▸ f.sublist (List.filter_sublist.map H.tt);have e3:=bs.mp (hf ▸ (by simp:u1 ∈ u1::u2::k3));have p1:=bs.mp (hf ▸ (by simp:u2 ∈ u1::u2::k3));exact aO i e3.1 p1.1 (fun he=>(az.mp q0).1 (by simp[he])) (by simpa using e3.2) (by simpa using p1.2)};have hB:=t.elim id fun hU=>by{have:=c2 hU;rw[k2] at this;cases this};obtain⟨o,a,p,b,j,z,e,y,a0⟩:=c3 false a3.symm hB;cases k3 with | nil =>{dsimp only;rw[Pw,o3];apply (v5 ..).2 f;refine⟨o,a,p,b,j,z,?_⟩;have b4:AA (AA (m9 M d g m gd k c.pz e a b c.ws (b5 o p j)) (AA (m9 M d g m gd k c.pz e a b c.ws (b5 o p j)) (l5 M d g m gd k c.pz false e a b c.ws (b5 o p j)) (beq b.tt u1.tt)) (beq a.tt u2.tt)) (AA (m9 M d g m gd k c.pz e a b c.ws (b5 o p j)) (l5 M d g m gd k c.pz false e a b c.ws (b5 o p j)) (beq b.tt u2.tt)) (beq a.tt u1.tt)=true:=by{rcases a0 with hd | ⟨hk,h0 | b3⟩;{cases beq a.tt u1.tt<;>cases beq b.tt u2.tt<;>cases beq a.tt u2.tt<;>cases beq b.tt u1.tt<;>first | exact hd | exact G9 hd};{cases h0};{have r1:a.tt=u1.tt/\b.tt=u2.tt:=by{by_contra hnot;obtain⟨w,hw,hv⟩:=cB f z (fun w=>!h5 (m^^^b9 c.ws) w) hf hnot;exact b1 z hw (by simpa using hv) b3};rw[beq_eq.mpr r1.1,beq_eq.mpr r1.2];exact hk}};cases e;exact inl ⟨y,(Fk false a2 z).trans b4⟩;exact inr ⟨y,(Fk true a2 z).trans b4⟩} | cons u3 tl3 =>{dsimp only;rw[Ae,o3];apply (v5 ..).2 f;refine⟨o,a,p,b,j,z,?_⟩;have hd:m9 M d g m gd k c.pz e a b c.ws (b5 o p j)=true:=by{rcases a0 with hd | ⟨_,h0 | b3⟩;exact hd;cases h0;obtain⟨w,hw,hv⟩:=cA f z (fun w=>!h5 (m^^^b9 c.ws) w) hf;exact (b1 z hw (by simpa using hv) b3).elim};cases e;exact inl ⟨y,(R5 false a2 z).trans hd⟩;exact inr ⟨y,(R5 true a2 z).trans hd⟩}}}};{rw[f2,ad];rcases t with hB | hU;{left;rw[o3];apply (v5 ..).2 f;obtain⟨o,a,p,b,j,z,e,y,a0⟩:=c3 true a3.symm hB;have hK:=a0.elim G9 And.left;refine⟨o,a,p,b,j,z,?_⟩;cases e;exact inl ⟨y,(D2 true false a2 z (fun _=>beq_eq.mp a3)).trans hK⟩;exact inr ⟨y,(D2 true true a2 z (fun _=>beq_eq.mp a3)).trans hK⟩};{exact inr (c2 hU)}}}};{dsimp only[e7];have j0:=beq_eq.mp h3;unfold Gk;rw[f2,ad];rcases t with hB | hU;{left;obtain⟨o,a,p,b,j,z,e,v⟩:=(C9 ..).mp hB;simp only[AE] at v;rw[G8] at v;dsimp only at v;simp only[S9 (by omega:c.ws.length<=succ (succ (succ k))),ble_eq.mpr (by omega:c.ws.length<=succ (succ (succ k))),z9 (by omega:succ (succ (succ k)) < succ c.ws.length),h3,j8 (by omega:succ c.ws.length≠succ (succ (succ k))),d8,ac,↓reduceIte,ai,ag,ah,aj,ak,true_and,false_and,or_false] at v;obtain⟨y,d1,hf,l1⟩:=v;cases a3:beq (a6 c.ws) m;{rw[Ae,o3];apply (v5 ..).2 f;refine⟨o,a,p,b,j,z,?_⟩;have hD:H4 M d g m gd k c.pz e a b c.ws (b5 o p j)=true:=by{rcases l1 with ⟨d3,o0,c1,hn⟩ | ⟨_,b0,_⟩ | ⟨_,b0,_⟩;{unfold H4;simp only[af];exact⟨⟨⟨⟨⟨d3,d1⟩,o0⟩,c1⟩,hf⟩,hn⟩};{rw[beq_eq.mpr (@Oh _ _ _ gd _ _ _ _ _ _ _ e i z (inl rfl) (beq_eq.mp b0))] at a3;cases a3};{rw[beq_eq.mpr (@Oh _ _ _ gd _ _ _ _ _ _ _ e i z (inr rfl) (beq_eq.mp b0))] at a3;cases a3}};cases e;exact inl ⟨y,(Fa false j0 z).trans hD⟩;exact inr ⟨y,(Fa true j0 z).trans hD⟩};{have hF:w5 M d g m gd k c.pz e a b c.ws (b5 o p j)=true:=by{unfold w5;simp only[af,ad];refine⟨d1,?_⟩;rcases l1 with ⟨d3,o0,c1,hn⟩ | ⟨f0,b0,hn⟩ | ⟨e4,b0,hn⟩;{exact inl (inl ⟨⟨⟨⟨d3,(ad ..).mp o0⟩,c1⟩,hf⟩,hn⟩)};{exact inl (inr ⟨⟨⟨by rwa [Z2,t7] at b0,f0⟩,hf⟩,hn⟩)};{exact inr ⟨⟨⟨by rwa [Z2,t7] at b0,e4⟩,hf⟩,hn⟩}};exact (Ot j0).2 f ⟨o,a,p,b,j,z,e,y,hF⟩}};{right;exact Ev g gd (succ (succ (succ k))) c.ls c.pz k false _ _ c.ws i c0 (z9 (by omega)).symm (fun _ _ r hr=>(D0 M d g m gd k _ _ r (by omega)).1) (fun h=>by cases h) hU}}};{rw[h4] at t;simp only[f8] at t;exact e0 (beq_eq.mp h4) t}}
-lemma eH {M o:ℕ}{m0:ℕ->ab ℕ}{q:W (ℕ×ℕ)}{f:W (ℕ×ℕ)}(hp:∀ pq ∈ q,M.testBit pq.1=true/\o.testBit pq.1=true/\M.testBit pq.2=true/\o.testBit pq.2=false)(u2:∀ p ∈ f,p.1&&&M=p.1/\o&&&p.1≠0/\o&&&p.1≠p.1/\1<=p.2/\¬ h8 (d6 p.1) (e5 p.1) (o&&&p.1) (p.2 - 1) 1 (m0 p.1)){k ls pz:ℕ}{nb:aa}{zs:W ℕ}{t:W H}(j0:(t.map H.tt).Nodup)(f0:∀ w ∈ t,c9 M q f w)(z2:l7 m0 f (k+3) nb.toNat pz t)(zi:i9 (d6 M) (e5 M) o nb.toNat ls zs (t.map H.tt).toFinset)(xi:zs.length<=k+3)(xr:t.map H.tt≠[o]):∃ (c:g1) (nb':aa),(if !nb||beq t.length (k+4) then a8 false t=2^q.length - 1/\nb'=false/\c ∈ l6 M (2^q.length - 1) (g8 f.length) false (k+3) t.length ls pz t t [] 0 else (nb'=true/\c ∈ l6 M (2^q.length - 1) (g8 f.length) true (k+3) t.length ls pz t t [] 0)\/(nb'=false/\c ∈ n4 M (2^q.length - 1) (g8 f.length) (k+3) t.length ls pz t t [] 0))/\∃ k3,k3.length<=k+2/\(c.ws.map H.tt).Nodup/\(∀ w ∈ c.ws,c9 M q f w)/\l7 m0 f (k+2) nb'.toNat c.pz c.ws/\i9 (d6 M) (e5 M) o nb'.toNat c.ls k3 (c.ws.map H.tt).toFinset:=by have xg:=j7 zi;cases zs with | nil=>obtain⟨x,rfl,hx⟩:=Y8 j0 zi;exact absurd (by simp[hx]) xr | cons z k3 =>{let y:=2^q.length - 1;let gd:=g8 f.length;have x4:∀ l < f.length,32<=c7 pz l:=(y6 f.length pz z2.1).mp (H3 u2 j0 f0 z2 xg xi);have hle':k3.length<=k+2:=by{simp only[aF] at xi;omega};have t3:∀ (nu_c:ℕ) (m:ab ℕ) (l3:f9 (d6 M) (e5 M) o nu_c k3 (insert z m)) (chkT chkS:aa) (cls b0:ℕ) (g:W H),(g.map H.tt).Nodup->(∀ w ∈ g,c9 M q f w)->(g.map H.tt).toFinset=insert z m->(chkT=true->g.length=k+3)->(chkS=true->g.length=k+2)->⟨cls,b0,g⟩ ∈ w7 y chkT chkS cls b0 g:=by{intro _ m l3 chkT chkS cls b0 g r1 a0 e1 hT hS;unfold w7;cases chkT;{simp only[h6];cases chkS;{simp};{simp[Y9 hp r1 a0 (e1 ▸ l3) hle' (hS rfl),y]}};{simp[H0 hp r1 a0 (e1 ▸ l3) hle' (hT rfl),y]}};have a3:∀ d (nw x:H) (r:W H),a8 d (nw::x::r)=y->beq (lor (d8 d nw|||a8 d r) (d8 d x)) y=true:=by{intro d nw x r hc;rw[beq_eq,g2,<- hc,o5,o5];apply ao;intro i;simp only[an];cases (d8 d nw).testBit i<;>cases (a8 d r).testBit i<;>cases (d8 d x).testBit i<;>rfl};rcases zi with ⟨s',⟨⟨A,m,⟨a_tt,b_tt,xb,rfl,hz⟩,c0,u3,hs,rfl⟩,k0⟩ | ⟨xp,⟨A,m,⟨a_tt,rfl,hz⟩,c0,u3,hs,rfl⟩,k0⟩⟩;({have l3:=j7 k0;have e0:z ∉ m:=fun hm=>u3 (hs ▸ bn _ hm);have t2:=l9 l3;rw[bm e0] at t2;have d0:a_tt ∈ t.map H.tt:=au.mp (hs ▸ bo _ (by simp));have xa:b_tt ∈ t.map H.tt:=au.mp (hs ▸ bo _ (by simp));obtain⟨wa,zt,rfl⟩:=ar.mp d0;obtain⟨wb,zr,rfl⟩:=ar.mp xa;have xk:wa≠wb:=fun he=>xb (congrArg H.tt he);(have go:∀ {d:aa} {nu_out:ℕ} {a b:H} {l0 l1 a1:W H},nu_out<=nb.toNat->t=l0++(a::(l1++(b::a1)))->(t.map H.tt).toFinset=({a.tt,b.tt}:ab ℕ) ∪ m->z ∈ d6 M a.tt b.tt->(ls=0\/ls=a.tt\/ls=b.tt\/ls < z)->i9 (d6 M) (e5 M) o nu_out z k3 (insert z m)->(∀ g:W H,(g.map H.tt).Nodup->(∀ w ∈ g,c9 M q f w)->(g.map H.tt).toFinset=insert z m->a8 d g=y)->∃ c ∈ l6 M y gd d (k+3) t.length ls pz t t [] 0,∃ k3,k3.length<=k+2/\(c.ws.map H.tt).Nodup/\(∀ w ∈ c.ws,c9 M q f w)/\l7 m0 f (k+2) nu_out c.pz c.ws/\i9 (d6 M) (e5 M) o nu_out c.ls k3 (c.ws.map H.tt).toFinset:=by{intro d nu_out a b l0 l1 a1 zy b3 ze hz' zh s0 hcut_c;have b2:=j7 s0;let r:=l0++l1++a1;have c3:t.Perm (a::b::r):=by{rw[b3];have p1:(l0++(a::(l1++(b::a1)))).Perm (a::(l0++(l1++(b::a1)))):=BL;have p2:(l0++(l1++(b::a1))).Perm (b::r):=by{simpa[r,ax] using (BL (l₁:=l0++l1) (a:=b) (l₂:=a1))};exact p1.trans (p2.cons a)};have s1:((a::b::r).map H.tt).Nodup:=(c3.map H.tt).nodup_iff.mp j0;have u1:a.tt ∉ r.map H.tt:=fun hm=>(az.mp s1).1 (ca _ hm);have t0:b.tt ∉ r.map H.tt:=(az.mp (az.mp s1).2).1;have r0:(r.map H.tt).Nodup:=(az.mp (az.mp s1).2).2;have hab':a.tt≠b.tt:=fun he=>(az.mp s1).1 (by simp[he]);have zu:t.length=r.length+2:=by{simpa using c3.length_eq};have d2:=f0 a (c3.mem_iff.mpr (by simp));have p0:=f0 b (c3.mem_iff.mpr (by simp));have o1:∀ w ∈ r,c9 M q f w:=fun w hw=>f0 w (c3.mem_iff.mpr (by simp[hw]));have b1:=ba.mp hz';have qa:q1 M z t=true:=Pm b1.2.1 b1.2.2 (fun hm=>u3 (au.mpr hm));have zw:i6 ls a.tt b.tt z=true:=fQ ls a.tt b.tt z zh;obtain⟨e,o0⟩:∃ e:aa,z=if e then a.tt|||b.tt else a.tt&&&b.tt:=by{simp only[aN,bb] at b1;exact b1.1.elim (fun h=>⟨false,h⟩) (fun h=>⟨true,h⟩)};let nw:H:=d7 gd e a b;have v2:nw.tt=z:=by{cases e<;>simp[nw,o0]};(have e3:c9 M q f nw:=by{have xn:shiftRight gd 5=n1 f.length:=cE f.length;cases e<;>(simp only[nw,d7,ac,↓reduceIte,xn] at o0 ⊢;subst o0;first | exact fU d2 p0 | exact gV d2 p0)});have y2:∀ v,v ∈ r.map H.tt<->v ∈ m/\v≠a.tt/\v≠b.tt:=fun v=>by{have m4:(t.map H.tt).toFinset=insert a.tt (insert b.tt (r.map H.tt).toFinset):=by{ext x;simp[(c3.map H.tt).mem_iff]};have he:v ∈ insert a.tt (insert b.tt (r.map H.tt).toFinset)<->v ∈ ({a.tt,b.tt}:ab ℕ) ∪ m:=by{rw[<- m4,<- ze]};simp only[aN,AX,bb,au] at he;constructor;{intro hv;have h1:v≠a.tt:=fun h=>u1 (h ▸ hv);have h2:v≠b.tt:=fun h=>t0 (h ▸ hv);rcases he.mp (inr (inr hv)) with (h | h) | hr;exact absurd h h1;exact absurd h h2;exact⟨hr,h1,h2⟩};{rintro⟨hv,h1,h2⟩;rcases he.mpr (inr hv) with h | h | hr;exact absurd h h1;exact absurd h h2;exact hr}};let s:aa:=decide (a.tt ∈ m);let k1:aa:=decide (b.tt ∈ m);let d1:=(pz+(a.c&&&b.c)) - nw.c;let g:W H:=match s,k1 with | false,false=>nw::r | true,false=>nw::a::r | false,true=>nw::b::r | true,true=>nw::a::b::r;let b0:ℕ:=match s,k1 with | false,false=>d1 | true,false=>d1 - a.c | false,true=>d1 - b.c | true,true=>(d1 - a.c) - b.c;have m1:z ∉ r.map H.tt:=fun hm=>e0 (y2 z |>.mp hm).1;have a4:z≠a.tt:=fun he=>u3 (ze ▸ by simp[he]);have zc:z≠b.tt:=fun he=>u3 (ze ▸ by simp[he]);have r1:(g.map H.tt).Nodup:=by{cases c2:s<;>cases l2:k1<;>simp only[g,c2,l2,bq,az,v2,aw,not_or];{exact⟨m1,r0⟩};{exact⟨⟨zc,m1⟩,t0,r0⟩};{exact⟨⟨a4,m1⟩,u1,r0⟩};{exact⟨⟨a4,zc,m1⟩,⟨hab',u1⟩,t0,r0⟩}};have a0:∀ w ∈ g,c9 M q f w:=by{intro w hw;cases c2:s<;>cases l2:k1<;>simp only[g,c2,l2,aw] at hw;{rcases hw with rfl | hw;exact e3;exact o1 w hw};{rcases hw with rfl | rfl | hw;exact e3;exact p0;exact o1 w hw};{rcases hw with rfl | rfl | hw;exact e3;exact d2;exact o1 w hw};{rcases hw with rfl | rfl | rfl | hw;exact e3;exact d2;exact p0;exact o1 w hw}};(have e1:(g.map H.tt).toFinset=insert z m:=by{ext v;cases c2:s<;>cases l2:k1<;>(have u0:=c2;have hb':=l2;simp only[s,k1,decide_eq_true_eq,decide_eq_false_iff_not] at u0 hb';simp only[g,c2,l2,bq,BV,aN,au,y2,v2];constructor;{rintro (rfl | h);{exact inl rfl};{(try (rcases h with rfl | h;exact inr u0));(try (rcases h with rfl | h;exact inr hb'));exact inr h.1}};{(rintro (rfl | hv);exact inl rfl;by_cases h1:v=a.tt;all_goals try (subst h1;first | exact absurd hv u0 | exact inr (inl rfl)));by_cases h2:v=b.tt;all_goals first | (subst h2;first | exact absurd hv hb' | exact inr (inl rfl) | exact inr (inr (inl rfl))) | exact inr ⟨hv,h1,h2⟩ | exact inr (inr ⟨hv,h1,h2⟩) | exact inr (inr (inr ⟨hv,h1,h2⟩))})});have n0:=aX (nw:=nw) e d2 p0 (v2.trans o0) (by cases e<;>rfl) (v2.symm ▸ hz') c3 (cC z2 zy) x4 s k1;have a2:l7 m0 f (k+2) nu_out b0 g:=n0.1;have e2:=n0.2.1;have d3:g.length<=k+3:=by{rw[<- bt H.tt,<- br r1,e1,bm e0];omega};have c1:b0&&&gd=gd:=H3 u2 r1 a0 a2 (e1 ▸ b2) hle';have x2:d1&&&gd=gd:=by{rw[y6 f.length d1 e2];intro l hl;have y0:=(y6 f.length b0 a2.1).mp c1 l hl;have e4:=q9 d2;have w0:=q9 p0;have xc:∀ j < f.length,31<=c7 d1 j:=fun j hj=>by{have hq:c7 d1 j+c7 nw.c j=c7 pz j+c7 (a.c&&&b.c) j:=(n0.2.2 j hj).2;have h3:=x4 j hj;have hnw1:=((q9 e3).2 j hj).1;omega};have hsub_le:c7 b0 l<=c7 d1 l:=by{cases c2:s<;>cases l2:k1<;>simp only[b0,c2,l2];{exact le_refl _};{rw[(k7 f.length d1 b.c e2 w0.1 (fun j hj=>by have h1:=xc j hj;have h2:=(w0.2 j hj).1;omega)).2 l hl];omega};{rw[(k7 f.length d1 a.c e2 e4.1 (fun j hj=>by have h1:=xc j hj;have h2:=(e4.2 j hj).1;omega)).2 l hl];omega};{have zf:=k7 f.length d1 a.c e2 e4.1 (fun j hj=>by have h1:=xc j hj;have h2:=(e4.2 j hj).1;omega);have xo:=k7 f.length (d1 - a.c) b.c zf.1 w0.1 (fun j hj=>by rw[zf.2 j hj];have h1:=xc j hj;have h2:=(e4.2 j hj).1;have h3:=(w0.2 j hj).1;omega);rw[xo.2 l hl,zf.2 l hl];omega}};omega};have x0:a8 d g=y:=hcut_c g r1 a0 e1;have k2:lor (lor (lor 0 (a8 d l0)) (a8 d l1)) (a8 d a1)=a8 d r:=by{simp[r,v9,bc]};have xf:⟨z,b0,g⟩ ∈ m3 M y gd d (k+3) t.length ls pz t a b (d8 d a) (d8 d b) (lor (lor 0 (a8 d l0)) (a8 d l1)) r a1 e:=by{unfold m3;have hpor':i6 ls a.tt b.tt (if e then lor a.tt b.tt else land a.tt b.tt)=true:=by{cases e<;>simp only[↓reduceIte,ac] at o0 ⊢<;>simpa[f7,g2,<- o0] using zw};have hfr':(if e then I0 M z t else H5 z t)=true:=by{cases e<;>simp only[↓reduceIte,ac];exact bE qa;exact bN qa};have zg:(if e then sub pz (lor (land a.b b.nc) (land b.b a.nc)) else sub pz (lor (land a.a b.nc) (land b.a a.nc)))=d1:=by{have h1:=eD (fun p hp h0=>(u2 p hp).2.1 (by rw[h0,BT])) d2 p0 z2.1 x4 (fun l hl=>(z2.2 l hl).1) e;cases e<;>simpa[d1,nw,d7] using h1};have r5:beq (land d1 gd) gd=true:=beq_eq.mpr x2;simp only[hpor',zg,r5,ag,ac,↓reduceIte];have zx:(⟨if e then lor a.tt b.tt else land a.tt b.tt,if e then lor a.lo b.lo else land a.lo b.lo,if e then lor a.hi b.hi else land a.hi b.hi,land (if e then lor a.lo b.lo else land a.lo b.lo) (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi)),xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi),xor (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi)) (land (if e then lor a.lo b.lo else land a.lo b.lo) (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi))),if e then land a.a b.a else lor a.a b.a,if e then lor a.b b.b else land a.b b.b,lor (if e then land a.a b.a else lor a.a b.a) (if e then lor a.b b.b else land a.b b.b),xor (shiftRight gd 5) (lor (if e then land a.a b.a else lor a.a b.a) (if e then lor a.b b.b else land a.b b.b))⟩:H)=nw:=by{cases e<;>rfl};have za:land (if e then lor a.lo b.lo else land a.lo b.lo) (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi))=nw.s0:=by{cases e<;>rfl};have zb:xor (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi)) (land (if e then lor a.lo b.lo else land a.lo b.lo) (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi)))=nw.a0:=by{cases e<;>rfl};have u:lor (lor (lor (lor 0 (a8 d l0)) (a8 d l1)) (a8 d a1)) (if d then xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi) else land (if e then lor a.lo b.lo else land a.lo b.lo) (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi)))=d8 d nw|||a8 d r:=by{rw[k2,g2,bd];cases e<;>cases d<;>rfl};rw[zx,show (if e then lor a.tt b.tt else land a.tt b.tt)=z from by cases e<;>simp[o0],u,k2,zb,za];simp only[hfr',ag,h6,bg];have w2:∀ (x:H),g=nw::x::r->b0=d1 - x.c->⟨z,b0,g⟩ ∈ (if ble t.length (k+3)&&beq (land (sub d1 x.c) gd) gd&&(d&&beq t.length (k+3)||beq (lor (d8 d nw|||a8 d r) (d8 d x)) y)&&(!(d&&beq (succ t.length) (k+3))||r8 y (a8 d r) nw.s0 nw.a0 x.s0 x.a0) then w7 y (d&&beq t.length (k+3)) (d&&beq (succ t.length) (k+3)) z (sub d1 x.c) (nw::x::r) else []):=by{intro x v1 z0;rw[v1] at r1 a0 e1 d3 x0;rw[z0] at c1;have r2:ble t.length (k+3)=true:=ble_eq.mpr (by simp at d3;omega);have y1:beq (land (sub d1 x.c) gd) gd=true:=beq_eq.mpr c1;have f4:=a3 d nw x r x0;have xl:(!(d&&beq (succ t.length) (k+3))||r8 y (a8 d r) nw.s0 nw.a0 x.s0 x.a0)=true:=by{cases xj:d&&beq (succ t.length) (k+3);{simp};{simp only[ag,ak];obtain⟨rfl,h1⟩:=ae.mp xj;have:=beq_eq.mp h1;exact cV hp r1 a0 (e1 ▸ b2) hle' (by simp;omega)}};rw[v1,z0];simp only[r2,y1,f4,xl,Bool.or_true,CD,f8];exact t3 nu_out m b2 _ _ z (d1 - x.c) (nw::x::r) r1 a0 e1 (fun h=>by have:=beq_eq.mp (ae.mp h).2;simp;omega) (fun h=>by have:=beq_eq.mp (ae.mp h).2;simp;omega)};cases c2:s<;>cases l2:k1;{have v1:g=nw::r:=by{simp[g,c2,l2]};have z0:b0=d1:=by{simp[b0,c2,l2]};rw[v1] at r1 a0 e1 d3 x0;rw[v1,z0];left;left;left;have r2:ble (sub t.length 1) (k+3)=true:=ble_eq.mpr (by change t.length - 1<=k+3;simp at d3;omega);have f4:beq (d8 d nw|||a8 d r) y=true:=by{simpa[beq_eq,o5] using x0};have xm:(!(d&&beq t.length (k+3))||(beq (lor (a8 d r) nw.s0) y||beq (lor (a8 d r) nw.a0) y))=true:=by{cases xj:d&&beq t.length (k+3);{simp};{simp only[ag,ak];obtain⟨rfl,h0⟩:=ae.mp xj;have:=beq_eq.mp h0;exact cU hp r1 a0 (e1 ▸ b2) hle' (by simp;omega)}};simp only[r2,f4,xm,CD,f8];exact t3 nu_out m b2 false (d&&beq t.length (k+3)) z d1 (nw::r) r1 a0 e1 (by simp) (fun h=>by have:=beq_eq.mp (ae.mp h).2;simp;omega)};{exact inl (inr (w2 b (by simp[g,c2,l2]) (by simp[b0,c2,l2])))};{exact inl (inl (inr (w2 a (by simp[g,c2,l2]) (by simp[b0,c2,l2]))))};{have v1:g=nw::a::b::r:=by{simp[g,c2,l2]};have z0:b0=(d1 - a.c) - b.c:=by{simp[b0,c2,l2]};rw[v1] at r1 a0 e1 d3;rw[z0] at c1;rw[v1,z0];right;have r2:ble (succ t.length) (k+3)=true:=ble_eq.mpr (by simp at d3;omega);have y1:beq (land (sub (sub d1 a.c) b.c) gd) gd=true:=beq_eq.mpr c1;simp only[r2,y1,CD,f8];exact t3 nu_out m b2 _ _ z ((d1 - a.c) - b.c) (nw::a::b::r) r1 a0 e1 (fun h=>by have:=beq_eq.mp (ae.mp h).2;simp;omega) (fun h=>by have:=beq_eq.mp (ae.mp h).2;simp;omega)}};have n:⟨z,b0,g⟩ ∈ l6 M y gd d (k+3) t.length ls pz t t [] 0:=by{have zd:⟨z,b0,g⟩ ∈ l6 M y gd d (k+3) t.length ls pz t (l0++(a::(l1++(b::a1)))) [] 0:=by{apply bP l0 [] 0 l1 a1 ⟨z,b0,g⟩;rw[show b5 (l0.reverse++[]) l1.reverse a1=r from by simp[b5,r]];cases e;exact inl xf;exact inr xf};rwa [<- b3] at zd};exact⟨⟨z,b0,g⟩,n,k3,hle',r1,a0,a2,e1 ▸ s0⟩});have g0:ls=0\/ls=wa.tt\/ls=wb.tt\/ls < z:=by{rcases c0 with h0 | hm | xh;exact inl h0;{simp only[aN,bb] at hm;exact hm.elim (inr ∘ inl) (inr ∘ inr ∘ inl)};{exact inr (inr (inr xh))}};have go2:∀ {d:aa} {nu_out:ℕ},nu_out<=nb.toNat->i9 (d6 M) (e5 M) o nu_out z k3 (insert z m)->(∀ g:W H,(g.map H.tt).Nodup->(∀ w ∈ g,c9 M q f w)->(g.map H.tt).toFinset=insert z m->a8 d g=y)->∃ c ∈ l6 M y gd d (k+3) t.length ls pz t t [] 0,∃ k3,k3.length<=k+2/\(c.ws.map H.tt).Nodup/\(∀ w ∈ c.ws,c9 M q f w)/\l7 m0 f (k+2) nu_out c.pz c.ws/\i9 (d6 M) (e5 M) o nu_out c.ls k3 (c.ws.map H.tt).toFinset:=fun zn xd xe=>by{obtain⟨l0,l1,a1,b3 | b3⟩:=fE zt zr xk;{exact go zn b3 hs hz g0 xd xe};{exact go zn b3 (by rw[hs,Finset.pair_comm]) (eZ M wa.tt wb.tt ▸ hz) (by tauto) xd xe}};by_cases x3:(!nb||beq t.length (k+4))=true;{have zo:a8 false t=y:=by{rcases Bool.or_eq_true_iff.mp x3 with zl | b4;{cases nb;exact Et hp f0 xg;simp at zl};{exact H0 hp j0 f0 xg xi (beq_eq.mp b4)}};have h4:i9 (d6 M) (e5 M) o 0 z k3 (insert z m):=by{rcases Bool.or_eq_true_iff.mp x3 with zl | b4;{cases nb;simpa using k0;simp at zl};{have hlen_t:=beq_eq.mp b4;have hwr:t.length<=m.card+2:=by{rw[<- bt H.tt,<- br j0,hs];have:=bx ({wa.tt,wb.tt}:ab ℕ) m;have:=cm wa.tt {wb.tt};simp at this;omega};exact bH k0 (by rw[bm e0];omega)}};obtain⟨c,hc,w1⟩:=go2 (d:=false) (nu_out:=0) (Nat.zero_le _) h4 (fun _ _ a0 e1=>Et hp a0 (e1 ▸ j7 h4));exact⟨c,false,by simp[x3,zo,hc,y,gd],w1⟩};{cases nb with | false=>simp at x3 | true =>{have zj:beq t.length (k+4)=false:=by{cases hb:beq t.length (k+4);rfl;exact (x3 (by simp[hb])).elim};obtain⟨c,hc,w1⟩:=go2 (d:=true) (nu_out:=1) (le_refl _) k0 (fun _ _ a0 e1=>H1 hp a0 (e1 ▸ l3));exact⟨c,true,by simp[zj,hc,y,gd],w1⟩}}});{cases nb with | false=>simp at xp | true =>{have h4:i9 (d6 M) (e5 M) o 0 z k3 (insert z m):=by{simpa using k0};have x1:=j7 h4;have e0:z ∉ m:=fun hm=>u3 (hs ▸ bn _ hm);have t2:=l9 x1;rw[bm e0] at t2;have d0:a_tt ∈ t.map H.tt:=au.mp (hs ▸ bo _ (by simp));obtain⟨a,zp,rfl⟩:=ar.mp d0;have b1:=ba.mp hz;have z1:z=M^^^a.tt:=bb.mp b1.1;have zq:t.length<=k+3:=by{rw[<- bt H.tt,<- br j0,hs];have:=bx ({a.tt}:ab ℕ) m;rw[bv] at this;omega};have qa:q1 M z t=true:=Pm b1.2.1 b1.2.2 (fun hm=>u3 (au.mpr hm));have zv:A5 ls a.tt z=true:=fD ls a.tt z (by rcases c0 with h0 | hm | xh;exact inl h0;exact inr (inl (bb.mp hm));exact inr (inr xh));obtain⟨l0,a1,b3⟩:=BD zp;let r:=l0++a1;have c3:t.Perm (a::r):=by{rw[b3];exact BL};have v0:((a::r).map H.tt).Nodup:=(c3.map H.tt).nodup_iff.mp j0;have u1:a.tt ∉ r.map H.tt:=(az.mp v0).1;have r0:(r.map H.tt).Nodup:=(az.mp v0).2;have zu:t.length=r.length+1:=by{simpa using c3.length_eq};have d2:=f0 a zp;have o1:∀ w ∈ r,c9 M q f w:=fun w hw=>f0 w (c3.mem_iff.mpr (by simp[hw]));let nw:H:=⟨z,y^^^a.lo,y^^^a.hi,a.a0,a.s1,a.s0,a.b,a.a,a.c,a.nc⟩;have e3:c9 M q f nw:=by{subst z1;exact fV (fun pq h=>⟨(hp pq h).1,(hp pq h).2.2.1⟩) (fun p h=>(u2 p h).1) d2};have y2:∀ v,v ∈ r.map H.tt<->v ∈ m/\v≠a.tt:=fun v=>by{have m4:(t.map H.tt).toFinset=insert a.tt (r.map H.tt).toFinset:=by{ext x;simp[(c3.map H.tt).mem_iff]};have he:v ∈ insert a.tt (r.map H.tt).toFinset<->v ∈ ({a.tt}:ab ℕ) ∪ m:=by{rw[<- m4,<- hs]};simp only[aN,AX,bb,au] at he;constructor;{intro hv;have zz:v≠a.tt:=fun h=>u1 (h ▸ hv);exact (he.mp (inr hv)).elim (fun h1=>absurd h1 zz) (fun hr=>⟨hr,zz⟩)};{rintro⟨hv,zz⟩;exact (he.mpr (inr hv)).elim (fun h1=>absurd h1 zz) id}};let s:aa:=decide (a.tt ∈ m);have n0:=bF (nw:=nw) (fun p h=>(u2 p h).1) d2 z1 rfl hz c3 z2 x4 s;have a2:=n0.1;have e2:=n0.2.1;have m1:z ∉ r.map H.tt:=fun hm=>e0 (y2 z |>.mp hm).1;have a4:z≠a.tt:=fun he=>u3 (hs ▸ by simp[he]);let g:=if s then nw::a::r else nw::r;let b0:=if s then (pz - a.c) - a.c else pz - a.c;have i0:(g.map H.tt).Nodup:=by{cases c2:s<;>simp only[g,c2,↓reduceIte,ac];{exact az.mpr ⟨m1,r0⟩};{exact az.mpr ⟨by simp[nw,a4,m1],az.mpr ⟨u1,r0⟩⟩}};have a0:∀ w ∈ g,c9 M q f w:=fun w hw=>by{cases c2:s<;>simp only[g,c2,↓reduceIte,ac,aw] at hw;{rcases hw with rfl | hw;exact e3;exact o1 w hw};{rcases hw with rfl | rfl | hw;exact e3;exact d2;exact o1 w hw}};(have e1:(g.map H.tt).toFinset=insert z m:=by{ext v;cases c2:s<;>(have u0:=c2;simp only[s,decide_eq_true_eq,decide_eq_false_iff_not] at u0;simp only[g,c2,↓reduceIte,ac,bq,BV,aN,au,y2,nw];constructor;({(rintro (rfl | h);exact inl rfl;try rcases h with rfl | h);all_goals first | exact inr u0 | exact inr h.1});{rintro (rfl | hv);exact inl rfl;by_cases h1:v=a.tt;all_goals first | (subst h1;first | exact absurd hv u0 | exact inr (inl rfl)) | exact inr ⟨hv,h1⟩ | exact inr (inr ⟨hv,h1⟩)})});have d3:g.length<=k+3:=by{rw[<- bt H.tt,<- br i0,e1,bm e0];omega};have c1:b0&&&gd=gd:=H3 u2 i0 a0 a2 (e1 ▸ x1) hle';have x2:(pz - a.c)&&&gd=gd:=by{rw[y6 f.length (pz - a.c) e2];intro l hl;have y0:=(y6 f.length b0 a2.1).mp c1 l hl;cases c2:s<;>simp only[b0,c2,↓reduceIte,ac] at y0;{exact y0};{have e4:=q9 d2;have zf:=k7 f.length (pz - a.c) a.c e2 e4.1 (fun j hj=>by rw[(n0.2.2 j hj).2];have:=x4 j hj;have:=(e4.2 j hj).1;omega);rw[zf.2 l hl] at y0;omega}};have q0:a8 false g=y:=Et hp a0 (e1 ▸ x1);have k2:lor (lor 0 (a8 false l0)) (a8 false a1)=a8 false r:=by{simp[r,v9]};have xq:⟨z,b0,g⟩ ∈ I1 M y gd (k+3) t.length ls pz t a (lor 0 (a8 false l0)) r a1:=by{unfold I1;simp only[show A5 ls a.tt (xor M a.tt)=true from by simpa[n6,<- z1] using zv,show beq (land (sub pz a.c) gd) gd=true from beq_eq.mpr x2,show q1 M (xor M a.tt) t=true from by simpa[n6,<- z1] using qa,ag,h6,bg];rw[show (⟨xor M a.tt,xor y a.lo,xor y a.hi,a.a0,a.s1,a.s0,a.b,a.a,a.c,a.nc⟩:H)=nw from by simp[nw,z1],show lor (lor (lor 0 (a8 false l0)) (a8 false a1)) a.a0=d8 false nw|||a8 false r from by rw[k2,g2,bd];rfl,show xor M a.tt=z from z1.symm];cases c2:s<;>simp only[g,b0,c2,↓reduceIte,ac] at d3 c1 q0 ⊢;{left;simp[ble_eq.mpr zq,show beq (d8 false nw|||a8 false r) y=true from by simpa[beq_eq,o5] using q0]};{right;have r2:ble (succ t.length) (k+3)=true:=ble_eq.mpr (by simp at d3;omega);have y1:beq (land (sub (sub pz a.c) a.c) gd) gd=true:=beq_eq.mpr c1;have f4:beq (lor (d8 false nw|||a8 false r) a.s0) y=true:=a3 false nw a r q0;simp only[r2,y1,f4,CD,f8,BW];rfl}};have zm:⟨z,b0,g⟩ ∈ n4 M y gd (k+3) t.length ls pz t t [] 0:=by{have zd:⟨z,b0,g⟩ ∈ n4 M y gd (k+3) t.length ls pz t (l0++(a::a1)) [] 0:=dC l0 [] 0 a1 _ (by simpa[r] using xq);rwa [<- b3] at zd};have zk:beq t.length (k+4)=false:=j8 (by omega);exact⟨⟨z,b0,g⟩,false,by simp[zk,zm,y,gd],k3,hle',i0,a0,a2,e1 ▸ h4⟩}}}
+lemma eH {M o:ℕ}{m0:ℕ->ab ℕ}{q:W (ℕ×ℕ)}{f:W (ℕ×ℕ)}(hp:∀ pq ∈ q,M.testBit pq.1=true/\o.testBit pq.1=true/\M.testBit pq.2=true/\o.testBit pq.2=false)(u2:∀ p ∈ f,p.1&&&M=p.1/\o&&&p.1≠0/\o&&&p.1≠p.1/\1<=p.2/\¬ h8 (d6 p.1) (e5 p.1) (o&&&p.1) (p.2 - 1) 1 (m0 p.1)){k ls pz:ℕ}{nb:aa}{zs:W ℕ}{t:W H}(j0:(t.map H.tt).Nodup)(f0:∀ w ∈ t,c9 M q f w)(z2:l7 m0 f (k+3) nb.toNat pz t)(zi:i9 (d6 M) (e5 M) o nb.toNat ls zs (t.map H.tt).toFinset)(xi:zs.length<=k+3)(xr:t.map H.tt≠[o]):∃ (c:g1) (nb':aa),(if !nb||beq t.length (k+4) then a8 false t=2^q.length - 1/\nb'=false/\c ∈ l6 M (2^q.length - 1) (g8 f.length) false (k+3) t.length ls pz t t [] 0 else (nb'=true/\c ∈ l6 M (2^q.length - 1) (g8 f.length) true (k+3) t.length ls pz t t [] 0)\/(nb'=false/\c ∈ n4 M (2^q.length - 1) (g8 f.length) (k+3) t.length ls pz t t [] 0))/\∃ k3,k3.length<=k+2/\(c.ws.map H.tt).Nodup/\(∀ w ∈ c.ws,c9 M q f w)/\l7 m0 f (k+2) nb'.toNat c.pz c.ws/\i9 (d6 M) (e5 M) o nb'.toNat c.ls k3 (c.ws.map H.tt).toFinset:=by have xg:=j7 zi;cases zs with | nil=>obtain⟨x,rfl,hx⟩:=Y8 j0 zi;exact absurd (by simp[hx]) xr | cons z k3 =>{let y:=2^q.length - 1;let gd:=g8 f.length;have x4:∀ l < f.length,32<=c7 pz l:=(y6 f.length pz z2.1).mp (H3 u2 j0 f0 z2 xg xi);have hle':k3.length<=k+2:=by{simp only[aF] at xi;omega};have t3:∀ (nu_c:ℕ) (m:ab ℕ) (l3:f9 (d6 M) (e5 M) o nu_c k3 (insert z m)) (chkT chkS:aa) (cls b0:ℕ) (g:W H),(g.map H.tt).Nodup->(∀ w ∈ g,c9 M q f w)->(g.map H.tt).toFinset=insert z m->(chkT=true->g.length=k+3)->(chkS=true->g.length=k+2)->⟨cls,b0,g⟩ ∈ w7 y chkT chkS cls b0 g:=by{intro _ m l3 chkT chkS cls b0 g r1 a0 e1 hT hS;unfold w7;cases chkT;{simp only[h6];cases chkS;{simp};{simp[Y9 hp r1 a0 (e1 ▸ l3) hle' (hS rfl),y]}};{simp[H0 hp r1 a0 (e1 ▸ l3) hle' (hT rfl),y]}};have a3:∀ d (nw x:H) (r:W H),a8 d (nw::x::r)=y->beq (lor (d8 d nw|||a8 d r) (d8 d x)) y=true:=by{intro d nw x r hc;rw[beq_eq,g2,<- hc,o5,o5];apply ao;intro i;simp only[an];cases (d8 d nw).testBit i<;>cases (a8 d r).testBit i<;>cases (d8 d x).testBit i<;>rfl};rcases zi with ⟨s',⟨⟨A,m,⟨a_tt,b_tt,xb,rfl,hz⟩,c0,u3,hs,rfl⟩,k0⟩ | ⟨xp,⟨A,m,⟨a_tt,rfl,hz⟩,c0,u3,hs,rfl⟩,k0⟩⟩;({have l3:=j7 k0;have e0:z ∉ m:=fun hm=>u3 (hs ▸ bn _ hm);have t2:=l9 l3;rw[bm e0] at t2;have d0:a_tt ∈ t.map H.tt:=au.mp (hs ▸ bo _ (by simp));have xa:b_tt ∈ t.map H.tt:=au.mp (hs ▸ bo _ (by simp));obtain⟨wa,zt,rfl⟩:=ar.mp d0;obtain⟨wb,zr,rfl⟩:=ar.mp xa;have xk:wa≠wb:=fun he=>xb (congrArg H.tt he);(have go:∀ {d:aa} {nu_out:ℕ} {a b:H} {l0 l1 a1:W H},nu_out<=nb.toNat->t=l0++(a::(l1++(b::a1)))->(t.map H.tt).toFinset=({a.tt,b.tt}:ab ℕ) ∪ m->z ∈ d6 M a.tt b.tt->(ls=0\/ls=a.tt\/ls=b.tt\/ls < z)->i9 (d6 M) (e5 M) o nu_out z k3 (insert z m)->(∀ g:W H,(g.map H.tt).Nodup->(∀ w ∈ g,c9 M q f w)->(g.map H.tt).toFinset=insert z m->a8 d g=y)->∃ c ∈ l6 M y gd d (k+3) t.length ls pz t t [] 0,∃ k3,k3.length<=k+2/\(c.ws.map H.tt).Nodup/\(∀ w ∈ c.ws,c9 M q f w)/\l7 m0 f (k+2) nu_out c.pz c.ws/\i9 (d6 M) (e5 M) o nu_out c.ls k3 (c.ws.map H.tt).toFinset:=by{intro d nu_out a b l0 l1 a1 zy b3 ze hz' zh s0 hcut_c;have b2:=j7 s0;let r:=l0++l1++a1;have c3:t.Perm (a::b::r):=by{rw[b3];have p1:(l0++(a::(l1++(b::a1)))).Perm (a::(l0++(l1++(b::a1)))):=BL;have p2:(l0++(l1++(b::a1))).Perm (b::r):=by{simpa[r,ax] using (BL (l₁:=l0++l1) (a:=b) (l₂:=a1))};exact p1.trans (p2.cons a)};have s1:((a::b::r).map H.tt).Nodup:=(c3.map H.tt).nodup_iff.mp j0;have u1:a.tt ∉ r.map H.tt:=fun hm=>(az.mp s1).1 (ca _ hm);have t0:b.tt ∉ r.map H.tt:=(az.mp (az.mp s1).2).1;have r0:(r.map H.tt).Nodup:=(az.mp (az.mp s1).2).2;have hab':a.tt≠b.tt:=fun he=>(az.mp s1).1 (by simp[he]);have zu:t.length=r.length+2:=by{simpa using c3.length_eq};have d2:=f0 a (c3.mem_iff.mpr (by simp));have p0:=f0 b (c3.mem_iff.mpr (by simp));have o1:∀ w ∈ r,c9 M q f w:=fun w hw=>f0 w (c3.mem_iff.mpr (by simp[hw]));have b1:=ba.mp hz';have qa:q1 M z t=true:=Pm b1.2.1 b1.2.2 (fun hm=>u3 (au.mpr hm));have zw:i6 ls a.tt b.tt z=true:=fQ ls a.tt b.tt z zh;obtain⟨e,o0⟩:∃ e:aa,z=if e then a.tt|||b.tt else a.tt&&&b.tt:=by{simp only[aN,bb] at b1;exact b1.1.elim (fun h=>⟨false,h⟩) (fun h=>⟨true,h⟩)};let nw:H:=d7 gd e a b;have v2:nw.tt=z:=by{cases e<;>simp[nw,o0]};(have e3:c9 M q f nw:=by{have xn:shiftRight gd 5=n1 f.length:=cE f.length;cases e<;>(simp only[nw,d7,ac,↓reduceIte,xn] at o0 ⊢;subst o0;first | exact fU d2 p0 | exact gV d2 p0)});have y2:∀ v,v ∈ r.map H.tt<->v ∈ m/\v≠a.tt/\v≠b.tt:=fun v=>by{have m4:(t.map H.tt).toFinset=insert a.tt (insert b.tt (r.map H.tt).toFinset):=by{ext x;simp[(c3.map H.tt).mem_iff]};have he:v ∈ insert a.tt (insert b.tt (r.map H.tt).toFinset)<->v ∈ ({a.tt,b.tt}:ab ℕ) ∪ m:=by{rw[<- m4,<- ze]};simp only[aN,AX,bb,au] at he;constructor;{intro hv;have h1:v≠a.tt:=fun h=>u1 (h ▸ hv);have h2:v≠b.tt:=fun h=>t0 (h ▸ hv);rcases he.mp (inr (inr hv)) with (h | h) | hr;exact absurd h h1;exact absurd h h2;exact⟨hr,h1,h2⟩};{rintro⟨hv,h1,h2⟩;rcases he.mpr (inr hv) with h | h | hr;exact absurd h h1;exact absurd h h2;exact hr}};let s:aa:=decide (a.tt ∈ m);let k1:aa:=decide (b.tt ∈ m);let d1:=(pz+(a.c&&&b.c)) - nw.c;let g:W H:=match s,k1 with | false,false=>nw::r | true,false=>nw::a::r | false,true=>nw::b::r | true,true=>nw::a::b::r;let b0:ℕ:=match s,k1 with | false,false=>d1 | true,false=>d1 - a.c | false,true=>d1 - b.c | true,true=>(d1 - a.c) - b.c;have m1:z ∉ r.map H.tt:=fun hm=>e0 (y2 z |>.mp hm).1;have a4:z≠a.tt:=fun he=>u3 (ze ▸ by simp[he]);have zc:z≠b.tt:=fun he=>u3 (ze ▸ by simp[he]);have r1:(g.map H.tt).Nodup:=by{cases c2:s<;>cases l2:k1<;>simp only[g,c2,l2,bq,az,v2,aw,not_or];{exact⟨m1,r0⟩};{exact⟨⟨zc,m1⟩,t0,r0⟩};{exact⟨⟨a4,m1⟩,u1,r0⟩};{exact⟨⟨a4,zc,m1⟩,⟨hab',u1⟩,t0,r0⟩}};have a0:∀ w ∈ g,c9 M q f w:=by{intro w hw;cases c2:s<;>cases l2:k1<;>simp only[g,c2,l2,aw] at hw;{rcases hw with rfl | hw;exact e3;exact o1 w hw};{rcases hw with rfl | rfl | hw;exact e3;exact p0;exact o1 w hw};{rcases hw with rfl | rfl | hw;exact e3;exact d2;exact o1 w hw};{rcases hw with rfl | rfl | rfl | hw;exact e3;exact d2;exact p0;exact o1 w hw}};(have e1:(g.map H.tt).toFinset=insert z m:=by{ext v;cases c2:s<;>cases l2:k1<;>(have u0:=c2;have hb':=l2;simp only[s,k1,decide_eq_true_eq,decide_eq_false_iff_not] at u0 hb';simp only[g,c2,l2,bq,BV,aN,au,y2,v2];constructor;{rintro (rfl | h);{exact inl rfl};{(try (rcases h with rfl | h;exact inr u0));(try (rcases h with rfl | h;exact inr hb'));exact inr h.1}};{(rintro (rfl | hv);exact inl rfl;by_cases h1:v=a.tt;all_goals try (subst h1;first | exact absurd hv u0 | exact inr (inl rfl)));by_cases h2:v=b.tt;all_goals first | (subst h2;first | exact absurd hv hb' | exact inr (inl rfl) | exact inr (inr (inl rfl))) | exact inr ⟨hv,h1,h2⟩ | exact inr (inr ⟨hv,h1,h2⟩) | exact inr (inr (inr ⟨hv,h1,h2⟩))})});have n0:=aX (nw:=nw) e d2 p0 (v2.trans o0) (by cases e<;>rfl) (v2.symm ▸ hz') c3 (cC z2 zy) x4 s k1;have a2:l7 m0 f (k+2) nu_out b0 g:=n0.1;have e2:=n0.2.1;have d3:g.length<=k+3:=by{rw[<- bt H.tt,<- br r1,e1,bm e0];omega};have c1:b0&&&gd=gd:=H3 u2 r1 a0 a2 (e1 ▸ b2) hle';have x2:d1&&&gd=gd:=by{rw[y6 f.length d1 e2];intro l hl;have y0:=(y6 f.length b0 a2.1).mp c1 l hl;have e4:=q9 d2;have w0:=q9 p0;have xc:∀ j < f.length,31<=c7 d1 j:=fun j hj=>by{have hq:c7 d1 j+c7 nw.c j=c7 pz j+c7 (a.c&&&b.c) j:=(n0.2.2 j hj).2;have h3:=x4 j hj;have hnw1:=((q9 e3).2 j hj).1;omega};have hsub_le:c7 b0 l<=c7 d1 l:=by{cases c2:s<;>cases l2:k1<;>simp only[b0,c2,l2];{exact le_refl _};{rw[(k7 f.length d1 b.c e2 w0.1 (fun j hj=>by have h1:=xc j hj;have h2:=(w0.2 j hj).1;omega)).2 l hl];omega};{rw[(k7 f.length d1 a.c e2 e4.1 (fun j hj=>by have h1:=xc j hj;have h2:=(e4.2 j hj).1;omega)).2 l hl];omega};{have zf:=k7 f.length d1 a.c e2 e4.1 (fun j hj=>by have h1:=xc j hj;have h2:=(e4.2 j hj).1;omega);have xo:=k7 f.length (d1 - a.c) b.c zf.1 w0.1 (fun j hj=>by rw[zf.2 j hj];have h1:=xc j hj;have h2:=(e4.2 j hj).1;have h3:=(w0.2 j hj).1;omega);rw[xo.2 l hl,zf.2 l hl];omega}};omega};have x0:a8 d g=y:=hcut_c g r1 a0 e1;have k2:lor (lor (lor 0 (a8 d l0)) (a8 d l1)) (a8 d a1)=a8 d r:=by{simp[r,v9,bc]};have xf:⟨z,b0,g⟩ ∈ m3 M y gd d (k+3) t.length ls pz t a b (d8 d a) (d8 d b) (lor (lor 0 (a8 d l0)) (a8 d l1)) r a1 e:=by{unfold m3;have hpor':i6 ls a.tt b.tt (if e then lor a.tt b.tt else land a.tt b.tt)=true:=by{cases e<;>simp only[↓reduceIte,ac] at o0 ⊢<;>simpa[f7,g2,<- o0] using zw};have hfr':(if e then I0 M z t else H5 z t)=true:=by{cases e<;>simp only[↓reduceIte,ac];exact bE qa;exact bN qa};have zg:(if e then sub pz (lor (land a.b b.nc) (land b.b a.nc)) else sub pz (lor (land a.a b.nc) (land b.a a.nc)))=d1:=by{have h1:=eD (fun p hp h0=>(u2 p hp).2.1 (by rw[h0,BT])) d2 p0 z2.1 x4 (fun l hl=>(z2.2 l hl).1) e;cases e<;>simpa[d1,nw,d7] using h1};have r5:beq (land d1 gd) gd=true:=beq_eq.mpr x2;simp only[hpor',zg,r5,ag,ac,↓reduceIte];have zx:(⟨if e then lor a.tt b.tt else land a.tt b.tt,if e then lor a.lo b.lo else land a.lo b.lo,if e then lor a.hi b.hi else land a.hi b.hi,land (if e then lor a.lo b.lo else land a.lo b.lo) (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi)),xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi),xor (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi)) (land (if e then lor a.lo b.lo else land a.lo b.lo) (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi))),if e then land a.a b.a else lor a.a b.a,if e then lor a.b b.b else land a.b b.b,lor (if e then land a.a b.a else lor a.a b.a) (if e then lor a.b b.b else land a.b b.b),xor (shiftRight gd 5) (lor (if e then land a.a b.a else lor a.a b.a) (if e then lor a.b b.b else land a.b b.b))⟩:H)=nw:=by{cases e<;>rfl};have za:land (if e then lor a.lo b.lo else land a.lo b.lo) (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi))=nw.s0:=by{cases e<;>rfl};have zb:xor (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi)) (land (if e then lor a.lo b.lo else land a.lo b.lo) (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi)))=nw.a0:=by{cases e<;>rfl};have u:lor (lor (lor (lor 0 (a8 d l0)) (a8 d l1)) (a8 d a1)) (if d then xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi) else land (if e then lor a.lo b.lo else land a.lo b.lo) (xor (if e then lor a.lo b.lo else land a.lo b.lo) (if e then lor a.hi b.hi else land a.hi b.hi)))=d8 d nw|||a8 d r:=by{rw[k2,g2,bd];cases e<;>cases d<;>rfl};rw[zx,show (if e then lor a.tt b.tt else land a.tt b.tt)=z from by cases e<;>simp[o0],u,k2,zb,za];simp only[hfr',ag,h6,bg];have w2:∀ (x:H),g=nw::x::r->b0=d1 - x.c->⟨z,b0,g⟩ ∈ (if ble t.length (k+3)&&beq (land (sub d1 x.c) gd) gd&&(d&&beq t.length (k+3)||beq (lor (d8 d nw|||a8 d r) (d8 d x)) y)&&(!(d&&beq (succ t.length) (k+3))||r8 y (a8 d r) nw.s0 nw.a0 x.s0 x.a0) then w7 y (d&&beq t.length (k+3)) (d&&beq (succ t.length) (k+3)) z (sub d1 x.c) (nw::x::r) else []):=by{intro x v1 z0;rw[v1] at r1 a0 e1 d3 x0;rw[z0] at c1;have r2:ble t.length (k+3)=true:=ble_eq.mpr (by simp at d3;omega);have y1:beq (land (sub d1 x.c) gd) gd=true:=beq_eq.mpr c1;have f4:=a3 d nw x r x0;have xl:(!(d&&beq (succ t.length) (k+3))||r8 y (a8 d r) nw.s0 nw.a0 x.s0 x.a0)=true:=by{cases xj:d&&beq (succ t.length) (k+3);{simp};{simp only[ag,ak];obtain⟨rfl,h1⟩:=ae.mp xj;have:=beq_eq.mp h1;exact cV hp r1 a0 (e1 ▸ b2) hle' (by simp;omega)}};rw[v1,z0];simp only[r2,y1,f4,xl,Bool.or_true,CD,f8];exact t3 nu_out m b2 _ _ z (d1 - x.c) (nw::x::r) r1 a0 e1 (fun h=>by have:=beq_eq.mp (ae.mp h).2;simp;omega) (fun h=>by have:=beq_eq.mp (ae.mp h).2;simp;omega)};cases c2:s<;>cases l2:k1;{have v1:g=nw::r:=by{simp[g,c2,l2]};have z0:b0=d1:=by{simp[b0,c2,l2]};rw[v1] at r1 a0 e1 d3 x0;rw[v1,z0];left;left;left;have r2:ble (sub t.length 1) (k+3)=true:=ble_eq.mpr (by change t.length - 1<=k+3;simp at d3;omega);have f4:beq (d8 d nw|||a8 d r) y=true:=by{simpa[beq_eq,o5] using x0};have xm:(!(d&&beq t.length (k+3))||(beq (lor (a8 d r) nw.s0) y||beq (lor (a8 d r) nw.a0) y))=true:=by{cases xj:d&&beq t.length (k+3);{simp};{simp only[ag,ak];obtain⟨rfl,h0⟩:=ae.mp xj;have:=beq_eq.mp h0;exact cU hp r1 a0 (e1 ▸ b2) hle' (by simp;omega)}};simp only[r2,f4,xm,CD,f8];exact t3 nu_out m b2 false (d&&beq t.length (k+3)) z d1 (nw::r) r1 a0 e1 (by simp) (fun h=>by have:=beq_eq.mp (ae.mp h).2;simp;omega)};{exact inl (inr (w2 b (by simp[g,c2,l2]) (by simp[b0,c2,l2])))};{exact inl (inl (inr (w2 a (by simp[g,c2,l2]) (by simp[b0,c2,l2]))))};{have v1:g=nw::a::b::r:=by{simp[g,c2,l2]};have z0:b0=(d1 - a.c) - b.c:=by{simp[b0,c2,l2]};rw[v1] at r1 a0 e1 d3;rw[z0] at c1;rw[v1,z0];right;have r2:ble (succ t.length) (k+3)=true:=ble_eq.mpr (by simp at d3;omega);have y1:beq (land (sub (sub d1 a.c) b.c) gd) gd=true:=beq_eq.mpr c1;simp only[r2,y1,CD,f8];exact t3 nu_out m b2 _ _ z ((d1 - a.c) - b.c) (nw::a::b::r) r1 a0 e1 (fun h=>by have:=beq_eq.mp (ae.mp h).2;simp;omega) (fun h=>by have:=beq_eq.mp (ae.mp h).2;simp;omega)}};have n:⟨z,b0,g⟩ ∈ l6 M y gd d (k+3) t.length ls pz t t [] 0:=by{have zd:⟨z,b0,g⟩ ∈ l6 M y gd d (k+3) t.length ls pz t (l0++(a::(l1++(b::a1)))) [] 0:=by{apply bP l0 [] 0 l1 a1 ⟨z,b0,g⟩;rw[show b5 (l0.reverse++[]) l1.reverse a1=r from by simp[b5,r]];cases e;exact inl xf;exact inr xf};rwa [<- b3] at zd};exact⟨⟨z,b0,g⟩,n,k3,hle',r1,a0,a2,e1 ▸ s0⟩});have g0:ls=0\/ls=wa.tt\/ls=wb.tt\/ls < z:=by{rcases c0 with h0 | hm | xh;exact inl h0;{simp only[aN,bb] at hm;exact hm.elim (inr ∘ inl) (inr ∘ inr ∘ inl)};{exact inr (inr (inr xh))}};have go2:∀ {d:aa} {nu_out:ℕ},nu_out<=nb.toNat->i9 (d6 M) (e5 M) o nu_out z k3 (insert z m)->(∀ g:W H,(g.map H.tt).Nodup->(∀ w ∈ g,c9 M q f w)->(g.map H.tt).toFinset=insert z m->a8 d g=y)->∃ c ∈ l6 M y gd d (k+3) t.length ls pz t t [] 0,∃ k3,k3.length<=k+2/\(c.ws.map H.tt).Nodup/\(∀ w ∈ c.ws,c9 M q f w)/\l7 m0 f (k+2) nu_out c.pz c.ws/\i9 (d6 M) (e5 M) o nu_out c.ls k3 (c.ws.map H.tt).toFinset:=fun zn xd xe=>by{obtain⟨l0,l1,a1,b3 | b3⟩:=fE zt zr xk;{exact go zn b3 hs hz g0 xd xe};{exact go zn b3 (by rw[hs,Finset.pair_comm]) (eZ M wa.tt wb.tt ▸ hz) (g0.imp_right (fun h=>h.elim (fun z=>inr (inl z)) (fun w=>w.elim inl (fun b=>inr (inr b))))) xd xe}};by_cases x3:(!nb||beq t.length (k+4))=true;{have zo:a8 false t=y:=by{rcases Bool.or_eq_true_iff.mp x3 with zl | b4;{cases nb;exact Et hp f0 xg;simp at zl};{exact H0 hp j0 f0 xg xi (beq_eq.mp b4)}};have h4:i9 (d6 M) (e5 M) o 0 z k3 (insert z m):=by{rcases Bool.or_eq_true_iff.mp x3 with zl | b4;{cases nb;simpa using k0;simp at zl};{have hlen_t:=beq_eq.mp b4;have hwr:t.length<=m.card+2:=by{rw[<- bt H.tt,<- br j0,hs];have:=bx ({wa.tt,wb.tt}:ab ℕ) m;have:=cm wa.tt {wb.tt};simp at this;omega};exact bH k0 (by rw[bm e0];omega)}};obtain⟨c,hc,w1⟩:=go2 (d:=false) (nu_out:=0) (Nat.zero_le _) h4 (fun _ _ a0 e1=>Et hp a0 (e1 ▸ j7 h4));exact⟨c,false,by simp[x3,zo,hc,y,gd],w1⟩};{cases nb with | false=>simp at x3 | true =>{have zj:beq t.length (k+4)=false:=by{cases hb:beq t.length (k+4);rfl;exact (x3 (by simp[hb])).elim};obtain⟨c,hc,w1⟩:=go2 (d:=true) (nu_out:=1) (le_refl _) k0 (fun _ _ a0 e1=>H1 hp a0 (e1 ▸ l3));exact⟨c,true,by simp[zj,hc,y,gd],w1⟩}}});{cases nb with | false=>simp at xp | true =>{have h4:i9 (d6 M) (e5 M) o 0 z k3 (insert z m):=by{simpa using k0};have x1:=j7 h4;have e0:z ∉ m:=fun hm=>u3 (hs ▸ bn _ hm);have t2:=l9 x1;rw[bm e0] at t2;have d0:a_tt ∈ t.map H.tt:=au.mp (hs ▸ bo _ (by simp));obtain⟨a,zp,rfl⟩:=ar.mp d0;have b1:=ba.mp hz;have z1:z=M^^^a.tt:=bb.mp b1.1;have zq:t.length<=k+3:=by{rw[<- bt H.tt,<- br j0,hs];have:=bx ({a.tt}:ab ℕ) m;rw[bv] at this;omega};have qa:q1 M z t=true:=Pm b1.2.1 b1.2.2 (fun hm=>u3 (au.mpr hm));have zv:A5 ls a.tt z=true:=fD ls a.tt z (by rcases c0 with h0 | hm | xh;exact inl h0;exact inr (inl (bb.mp hm));exact inr (inr xh));obtain⟨l0,a1,b3⟩:=BD zp;let r:=l0++a1;have c3:t.Perm (a::r):=by{rw[b3];exact BL};have v0:((a::r).map H.tt).Nodup:=(c3.map H.tt).nodup_iff.mp j0;have u1:a.tt ∉ r.map H.tt:=(az.mp v0).1;have r0:(r.map H.tt).Nodup:=(az.mp v0).2;have zu:t.length=r.length+1:=by{simpa using c3.length_eq};have d2:=f0 a zp;have o1:∀ w ∈ r,c9 M q f w:=fun w hw=>f0 w (c3.mem_iff.mpr (by simp[hw]));let nw:H:=⟨z,y^^^a.lo,y^^^a.hi,a.a0,a.s1,a.s0,a.b,a.a,a.c,a.nc⟩;have e3:c9 M q f nw:=by{subst z1;exact fV (fun pq h=>⟨(hp pq h).1,(hp pq h).2.2.1⟩) (fun p h=>(u2 p h).1) d2};have y2:∀ v,v ∈ r.map H.tt<->v ∈ m/\v≠a.tt:=fun v=>by{have m4:(t.map H.tt).toFinset=insert a.tt (r.map H.tt).toFinset:=by{ext x;simp[(c3.map H.tt).mem_iff]};have he:v ∈ insert a.tt (r.map H.tt).toFinset<->v ∈ ({a.tt}:ab ℕ) ∪ m:=by{rw[<- m4,<- hs]};simp only[aN,AX,bb,au] at he;constructor;{intro hv;have zz:v≠a.tt:=fun h=>u1 (h ▸ hv);exact (he.mp (inr hv)).elim (fun h1=>absurd h1 zz) (fun hr=>⟨hr,zz⟩)};{rintro⟨hv,zz⟩;exact (he.mpr (inr hv)).elim (fun h1=>absurd h1 zz) id}};let s:aa:=decide (a.tt ∈ m);have n0:=bF (nw:=nw) (fun p h=>(u2 p h).1) d2 z1 rfl hz c3 z2 x4 s;have a2:=n0.1;have e2:=n0.2.1;have m1:z ∉ r.map H.tt:=fun hm=>e0 (y2 z |>.mp hm).1;have a4:z≠a.tt:=fun he=>u3 (hs ▸ by simp[he]);let g:=if s then nw::a::r else nw::r;let b0:=if s then (pz - a.c) - a.c else pz - a.c;have i0:(g.map H.tt).Nodup:=by{cases c2:s<;>simp only[g,c2,↓reduceIte,ac];{exact az.mpr ⟨m1,r0⟩};{exact az.mpr ⟨by simp[nw,a4,m1],az.mpr ⟨u1,r0⟩⟩}};have a0:∀ w ∈ g,c9 M q f w:=fun w hw=>by{cases c2:s<;>simp only[g,c2,↓reduceIte,ac,aw] at hw;{rcases hw with rfl | hw;exact e3;exact o1 w hw};{rcases hw with rfl | rfl | hw;exact e3;exact d2;exact o1 w hw}};(have e1:(g.map H.tt).toFinset=insert z m:=by{ext v;cases c2:s<;>(have u0:=c2;simp only[s,decide_eq_true_eq,decide_eq_false_iff_not] at u0;simp only[g,c2,↓reduceIte,ac,bq,BV,aN,au,y2,nw];constructor;({(rintro (rfl | h);exact inl rfl;try rcases h with rfl | h);all_goals first | exact inr u0 | exact inr h.1});{rintro (rfl | hv);exact inl rfl;by_cases h1:v=a.tt;all_goals first | (subst h1;first | exact absurd hv u0 | exact inr (inl rfl)) | exact inr ⟨hv,h1⟩ | exact inr (inr ⟨hv,h1⟩)})});have d3:g.length<=k+3:=by{rw[<- bt H.tt,<- br i0,e1,bm e0];omega};have c1:b0&&&gd=gd:=H3 u2 i0 a0 a2 (e1 ▸ x1) hle';have x2:(pz - a.c)&&&gd=gd:=by{rw[y6 f.length (pz - a.c) e2];intro l hl;have y0:=(y6 f.length b0 a2.1).mp c1 l hl;cases c2:s<;>simp only[b0,c2,↓reduceIte,ac] at y0;{exact y0};{have e4:=q9 d2;have zf:=k7 f.length (pz - a.c) a.c e2 e4.1 (fun j hj=>by rw[(n0.2.2 j hj).2];have:=x4 j hj;have:=(e4.2 j hj).1;omega);rw[zf.2 l hl] at y0;omega}};have q0:a8 false g=y:=Et hp a0 (e1 ▸ x1);have k2:lor (lor 0 (a8 false l0)) (a8 false a1)=a8 false r:=by{simp[r,v9]};have xq:⟨z,b0,g⟩ ∈ I1 M y gd (k+3) t.length ls pz t a (lor 0 (a8 false l0)) r a1:=by{unfold I1;simp only[show A5 ls a.tt (xor M a.tt)=true from by simpa[n6,<- z1] using zv,show beq (land (sub pz a.c) gd) gd=true from beq_eq.mpr x2,show q1 M (xor M a.tt) t=true from by simpa[n6,<- z1] using qa,ag,h6,bg];rw[show (⟨xor M a.tt,xor y a.lo,xor y a.hi,a.a0,a.s1,a.s0,a.b,a.a,a.c,a.nc⟩:H)=nw from by simp[nw,z1],show lor (lor (lor 0 (a8 false l0)) (a8 false a1)) a.a0=d8 false nw|||a8 false r from by rw[k2,g2,bd];rfl,show xor M a.tt=z from z1.symm];cases c2:s<;>simp only[g,b0,c2,↓reduceIte,ac] at d3 c1 q0 ⊢;{left;simp[ble_eq.mpr zq,show beq (d8 false nw|||a8 false r) y=true from by simpa[beq_eq,o5] using q0]};{right;have r2:ble (succ t.length) (k+3)=true:=ble_eq.mpr (by simp at d3;omega);have y1:beq (land (sub (sub pz a.c) a.c) gd) gd=true:=beq_eq.mpr c1;have f4:beq (lor (d8 false nw|||a8 false r) a.s0) y=true:=a3 false nw a r q0;simp only[r2,y1,f4,CD,f8,BW];rfl}};have zm:⟨z,b0,g⟩ ∈ n4 M y gd (k+3) t.length ls pz t t [] 0:=by{have zd:⟨z,b0,g⟩ ∈ n4 M y gd (k+3) t.length ls pz t (l0++(a::a1)) [] 0:=dC l0 [] 0 a1 _ (by simpa[r] using xq);rwa [<- b3] at zd};have zk:beq t.length (k+4)=false:=j8 (by omega);exact⟨⟨z,b0,g⟩,false,by simp[zk,zm,y,gd],k3,hle',i0,a0,a2,e1 ▸ h4⟩}}}
 lemma Ey {M a3:ℕ}{avM_fn:ℕ->ab ℕ}{b3:W (ℕ×ℕ)}{a4:W (ℕ×ℕ)}(c1:a3≠0)(b2:a3≠M)(hp:∀ pq ∈ b3,M.testBit pq.1=true/\a3.testBit pq.1=true/\M.testBit pq.2=true/\a3.testBit pq.2=false)(a0:∀ p ∈ a4,p.1&&&M=p.1/\a3&&&p.1≠0/\a3&&&p.1≠p.1/\1<=p.2/\¬ h8 (d6 p.1) (e5 p.1) (a3&&&p.1) (p.2 - 1) 1 (avM_fn p.1)):∀ (k:ℕ) (r:aa) (ls pz:ℕ) (zs:W ℕ) (i:W H),(i.map H.tt).Nodup->(∀ w ∈ i,c9 M b3 a4 w)->l7 avM_fn a4 k r.toNat pz i->i9 (d6 M) (e5 M) a3 r.toNat ls zs (i.map H.tt).toFinset->zs.length<=k->d4 M a3 (M^^^a3) (2^b3.length - 1) (g8 a4.length) k r ls pz i=true:=by intro k;induction k with | zero =>{intro r ls pz zs i e _ _ d f;have c2:zs=[]:=AI (by omega);subst c2;obtain⟨x,rfl,hx⟩:=Y8 e d;cases r<;>simp[d4,H7,hx]} | succ k ih =>{cases k with | zero =>{intro r ls pz zs i e _ _ d f;cases r;{exact Eu e (j7 d) f};{exact Eu e (j7 d) f}} | succ k =>{cases k with | zero =>{intro r ls pz zs i e o _ d f;cases r;{exact Ow e (fun w hw=>(o w hw).sub) c1 b2 (j7 d) f};{exact Ow e (fun w hw=>(o w hw).sub) c1 b2 (j7 d) f}} | succ k =>{intro r ls pz zs i e o m d f;have s:i.length<=k+4:=by{have hc:=l9 (j7 d);rw[br e,bt] at hc;omega};have q:∀ l < a4.length,32<=c7 pz l:=(y6 a4.length pz m.1).mp (H3 a0 e o m (j7 d) f);apply @dF M a3 b3 a4 (M^^^a3) k r ⟨ls,pz,i⟩ e o m.1 q s;rw[ad];by_cases hg:i.map H.tt=[a3];{left;simp[H7,hg]};{right;obtain⟨c,d1,j,a2,y,b0,t,h,g⟩:=eH hp a0 e o m d f hg;unfold r7;simp only[w8];by_cases v:(!r||beq i.length (k+4))=true;{simp only[v,f8] at j ⊢;obtain⟨z,rfl,b1⟩:=j;have a1:beq (a8 false i) (2^b3.length - 1)=true:=beq_eq.mpr z;simp only[a1,f8,AT,bj,bp];exact⟨c,b1,ih false c.ls c.pz a2 c.ws b0 t h g y⟩};{simp only[v,ac,↓reduceIte,any_append,AT,bj,ad,bp] at j ⊢;rcases j with ⟨rfl,b1⟩ | ⟨rfl,c3⟩;{left;exact⟨c,b1,ih true c.ls c.pz a2 c.ws b0 t h g y⟩};{right;exact⟨c,c3,ih false c.ls c.pz a2 c.ws b0 t h g y⟩}}}}}}
 def z7 (tt:ℕ):W (ℕ×ℕ)->ℕ
  | []=>0
@@ -1406,7 +1373,7 @@ lemma bU (e:ℕ)(c:W (ℕ×ℕ)):T2 (z7 e c) c.length (fun l=>e&&&(c.getD l (0,0
 lemma bV (e:ℕ)(c:W (ℕ×ℕ)):T2 (z8 e c) c.length (fun l=>e&&&(c.getD l (0,0)).1=(c.getD l (0,0)).1):=by induction c with | nil=>exact⟨by simp[z8],fun l g=>by simp at g⟩ | cons p d h =>{unfold z8;have f:(if beq (land e p.1) p.1 then 1 else 0)<=1:=by{split_ifs<;>decide};refine⟨?_,fun l g=>?_⟩;{simp only[aF,cf,cg];have:=h.1;omega};{cases l with | zero =>{rw[m8];simp only[BA];have i:((if beq (land e p.1) p.1 then 1 else 0)+64*z8 e d) % 64=(if beq (land e p.1) p.1 then 1 else 0):=by{omega};rw[i];refine⟨f,fun j=>?_⟩;simpa[beq_eq,f7] using j} | succ l =>{rw[m7];have m:((if beq (land e p.1) p.1 then 1 else 0)+64*z8 e d)/64=z8 e d:=by{omega};rw[m];simpa[BB] using h.2 l (ct g)}}}
 lemma H9 {M:ℕ}{f:W (ℕ×ℕ)}{c:W (ℕ×ℕ)}{g:W H}(p:∀ w ∈ g,c9 M f c w)(h:g.length<=63):e8 g < 64^c.length/\∀ l < c.length,c7 (e8 g) l=g5 g l/\g5 g l<=g.length:=by
  induction g with
- | nil=>exact⟨Nat.pow_pos (by decide : 0 < 64),fun l _=>⟨by simp[e8,g5,Ab],by simp[g5]⟩⟩
+ | nil=>exact⟨Nat.pow_pos (by decide : 0<64),fun l _=>⟨by simp[e8,g5,Ab],by simp[g5]⟩⟩
  | cons w d q =>
   have m:=p w (by simp);have o:∀ x ∈ d,c9 M f c x:=fun x r=>p x (ca _ r);have ⟨n,k⟩:=q o (by simp only[aF] at h;omega);have e:=q9 m
   have j:=Ep c.length w.c (e8 d) e.1 n (fun l i=>by
@@ -1429,20 +1396,6 @@ def d5:W ℕ:=[63,4032,258048,16515072,1056964608,67645734912,1090785345,2181570
 def P8 (M:ℕ):ab ℕ:=(d5.map (·&&&M)).toFinset.filter (fun w=>w≠0/\w≠M)
 def Ac (M k:ℕ):Prop:=¬ h8 (d6 M) (e5 M) (e9&&&M) k 1 (P8 M)
 def I5 (M:ℕ) (e:W (ℕ×ℕ)) (d:W (ℕ×ℕ)) (w:H):aa:=beq (land w.tt M) w.tt&&!beq w.tt 0&&!beq w.tt M&&beq w.lo (o2 e w.tt)&&beq w.hi (n9 e w.tt)&&beq w.s1 (xor w.lo w.hi)&&beq w.s0 (land w.lo w.s1)&&beq w.a0 (xor w.s1 w.s0)&&beq w.a (z7 w.tt d)&&beq w.b (z8 w.tt d)&&beq w.c (lor w.a w.b)&&beq w.nc (xor (n1 d.length) w.c)
-def P9 (e:W (ℕ×ℕ)) (d:W (ℕ×ℕ)) (w:ℕ):H :=
- let lo:=o2 e w
- let hi:=n9 e w
- let s1:=xor lo hi
- let s0:=land lo s1
- let a0:=xor s1 s0
- let a:=z7 w d
- let b:=z8 w d
- let c:=lor a b
- let nc:=xor (n1 d.length) c
- ⟨w,lo,hi,s0,s1,a0,a,b,c,nc⟩
-def r4:W ℕ->W ℕ->W ℕ
- | [],d=>d.reverse
- | x::xs,d=>if d.contains x then r4 xs d else r4 xs (x::d)
 lemma M3 {M:ℕ} {d:W (ℕ×ℕ)} {c:W (ℕ×ℕ)} {w:H} (h:I5 M d c w=true):c9 M d c w:=by
  unfold I5 at h;simp only[af,cc,beq_eq,f7,g2,n6] at h;obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨e,_⟩,_⟩,j⟩,l⟩,f⟩,g⟩,m⟩,q⟩,p⟩,o⟩,i⟩:=h;refine ⟨e,j,l,f,g,m,?_,?_,o,i⟩
  . rw[q];exact bU w.tt c
@@ -1668,7 +1621,6 @@ def E1:W ℕ->ℕ->W ℕ
  | [],_=>[]
  | x::xs,am=>if am % 2=1 then x::E1 xs (am/2) else E1 xs (am/2)
 def N (am:ℕ):W ℕ:=E1 d5 am
-lemma cJ {M k:ℕ} (h:m2 M d5 k):Ac M k:=h
 lemma Fn (L:W ℕ):∀ (d a:ℕ),a ∈ E1 L d->a ∈ L:=by
  induction L with
  | nil=>intro d a c;simp[E1] at c
@@ -1679,322 +1631,13 @@ lemma Fn (L:W ℕ):∀ (d a:ℕ),a ∈ E1 L d->a ∈ L:=by
     . exact aw.mpr (inr (e _ _ f))
   . exact aw.mpr (inr (e _ _ c))
 def O (M:ℕ) (A:W ℕ) (K:ℕ) (d:W ℕ):Prop:=∀ (zs:W ℕ) (S:ab ℕ),zs.length<=K->S ⊆ g3 M A->(∀ r ∈ d,r&&&M ∈ S)->¬ i9 (d6 M) (e5 M) (e9&&&M) 1 0 zs S
-lemma Nn {M K:ℕ} {A:W ℕ} (h:O M A K []):m2 M A K:=by intro g;obtain ⟨e,d,S,i,c⟩:=Oy g;exact h e S d i (fun _ f=>nomatch f) c
-lemma dE (w:ℕ) {M K:ℕ} {A s e:W ℕ} (y:A.all (fun a=>a==w||s.contains a)=true) (h1:O M s K e) (z:O M A K (w::e)):O M A K e:=by
- intro l S h q c d;by_cases o:w&&&M ∈ S
- . refine z l S h q ?_ d;intro r t;rcases aw.mp t with rfl | i
-   . exact o
-   . exact c r i
- . refine h1 l S h ?_ c d;intro x m;have f:=q m;simp only[g3,ba,au,ar] at f ⊢;obtain ⟨⟨a,v,rfl⟩,h0,j⟩:=f;refine ⟨⟨a,?_,rfl⟩,h0,j⟩;have p:=bk.mp y a v;simp only[ad,beq_iff_eq,bl] at p;rcases p with rfl | g
-   . exact absurd m o
-   . exact g
-def A7 (M:ℕ) (d:W ℕ) (l:W H):aa:=d.all (fun r=>(l.map H.tt).contains (land r M))
-def i4 (M d:ℕ) (f:W (ℕ×ℕ)) (A:W ℕ):W H :=
- let e:=n3 M d (AF f6)
- let raw:=(A.map (fun x=>land x M)).filter (fun y=>!beq y 0&&!beq y M)
- (r4 raw []).map (P9 e f)
-def z5 (M d h k i j K:ℕ) (e:W (ℕ×ℕ)) (f:W H)
-  (A:W ℕ):aa :=
- let g:=n3 M d (AF f6)
- beq (land M b6) M &&
- beq d (land e9 M)&&!beq d 0&&!beq d M &&
- beq h (xor M d) &&
- beq k (2^g.length - 1) &&
- beq i (g8 e.length) &&
- beq j (i1 K e) &&
- ble K 15 &&
- e.all (fun p=>beq (land p.1 M) p.1 &&
-  !beq (land e9 p.1) 0&&!beq (land e9 p.1) p.1 &&
-  ble 1 p.2&&ble p.2 (16+K)) &&
- decide (f.map H.tt).Nodup &&
- f.all (I5 M g e) &&
- A.all (fun x=>let y:=land x M;beq y 0||beq y M||(f.map H.tt).contains y) &&
- f.all (fun w=>(A.map (fun x=>land x M)).contains w.tt)
-def p8 (M d g j h i K:ℕ) (e:W (ℕ×ℕ)):aa :=
- let f:=n3 M d (AF f6)
- beq (land M b6) M &&
- beq d (land e9 M)&&!beq d 0&&!beq d M &&
- beq g (xor M d) &&
- beq j (2^f.length - 1) &&
- beq h (g8 e.length) &&
- beq i (i1 K e) &&
- ble K 15 &&
- e.all (fun p=>beq (land p.1 M) p.1 &&
-  !beq (land e9 p.1) 0&&!beq (land e9 p.1) p.1 &&
-  ble 1 p.2&&ble p.2 (16+K))
-lemma cW (M c f i g h K:ℕ) (e:W (ℕ×ℕ)) (d:W H) (A:W ℕ):z5 M c f i g h K e d A=(p8 M c f i g h K e&&decide (d.map H.tt).Nodup&&d.all (I5 M (n3 M c (AF f6)) e)&&A.all (fun x=>let y:=land x M;beq y 0||beq y M||(d.map H.tt).contains y) &&
-   d.all (fun w=>(A.map (fun x=>land x M)).contains w.tt)):=rfl
-lemma Pq:∀ (d c:W ℕ) (y:ℕ),y ∈ r4 d c<->y ∈ d\/y ∈ c:=by
- intro d;induction d with
- | nil=>intro c y;simp[r4]
- | cons x d f =>
-  intro c y;by_cases e:c.contains x=true
-  . have g:x ∈ c:=bl.mp e;rw[r4,ite_eq_left e,f,aw];constructor
-    . rintro (h | h)
-      . exact inl (inr h)
-      . exact inr h
-    . rintro ((rfl | h) | h)
-      . exact inr g
-      . exact inl h
-      . exact inr h
-  . rw[r4,ite_eq_right e,f,aw,aw];tauto
-lemma cX:∀ (d c:W ℕ),c.Nodup->(r4 d c).Nodup:=by
- intro d;induction d with
- | nil=>intro c h;rw[r4];exact List.nodup_reverse.mpr h
- | cons x d f =>
-  intro c h;by_cases e:c.contains x=true
-  . rw[r4,ite_eq_left e];exact f c h
-  . rw[r4,ite_eq_right e];exact f _ (az.mpr ⟨fun g=>e (bl.mpr g),h⟩)
-lemma iF (c d:W (ℕ×ℕ)) (w:ℕ):(P9 c d w).tt=w:=rfl
-lemma eP (c d:W (ℕ×ℕ)):∀ L:W ℕ,(L.map (P9 c d)).map H.tt=L:=by
- intro L;induction L with
- | nil=>rfl
- | cons x L e=>simp only[bq,e,iF]
-lemma Qb (M c:ℕ) (d:W (ℕ×ℕ)) (A:W ℕ):(i4 M c d A).map H.tt=r4 ((A.map (fun x=>land x M)).filter (fun y=>!beq y 0&&!beq y M)) [] :=
- eP _ _ _
-lemma eN {M:ℕ} {c d:W (ℕ×ℕ)} {y:ℕ} (e:land y M=y) (g:beq y 0=false) (f:beq y M=false):I5 M c d (P9 c d y)=true:=by unfold I5 P9;simp only[e,g,f,ah,CF,CC]
-lemma Qa {M c:ℕ} {d:W (ℕ×ℕ)} {A:W ℕ} {w:H} (e:w ∈ i4 M c d A):∃ x ∈ A,w=P9 (n3 M c (AF f6)) d (land x M)/\beq (land x M) 0=false/\beq (land x M) M=false:=by
- simp only[i4,ar] at e;obtain ⟨y,f,rfl⟩:=e;have h:=(Pq _ [] y).mp f
- simp only[List.not_mem_nil,or_false,bs,ar,af,
-  cc] at h
- obtain ⟨⟨x,g,rfl⟩,j,i⟩:=h;exact ⟨x,g,rfl,j,i⟩
-lemma Fe {M c e i f g K:ℕ} {d:W (ℕ×ℕ)} {A:W ℕ} (h:p8 M c e i f g K d=true):z5 M c e i f g K d (i4 M c d A) A=true:=by
- rw[cW,h,ai];simp only[af,decide_eq_true_eq,bk];refine ⟨⟨⟨?_,?_⟩,?_⟩,?_⟩
- . rw[Qb];exact cX _ _ List.nodup_nil
- . intro w l;obtain ⟨x,_,rfl,o,m⟩:=Qa l;exact eN (by rw[f7,f7,be,ce]) o m
- . intro x j
-   show (beq (land x M) 0||beq (land x M) M ||
-    ((i4 M c d A).map H.tt).contains (land x M))=true
-   rw[Qb];cases o:beq (land x M) 0
-   . cases m:beq (land x M) M
-     . simp only[ak];apply bl.mpr;apply (Pq _ _ _).mpr;left;simp only[bs,ar,af,cc];exact ⟨⟨x,j,rfl⟩,o,m⟩
-     . simp
-   . simp
- . intro w l;obtain ⟨x,j,rfl,_,_⟩:=Qa l;exact bl.mpr (ar.mpr ⟨x,j,rfl⟩)
 lemma J {α:Type} {P:α->Prop} {a:α} {l:W α} (d:P a) (c:∀ x ∈ l,P x):∀ x ∈ a::l,P x:=eX d c
-lemma bB {M e d:ℕ} {A:W ℕ} (c:e<=d) (h:m2 M A d):m2 M A e :=
- fun f=>h (L9 f c (le_refl 1))
-lemma bX {M K:ℕ} {A d c:W ℕ} (e:c.all (fun r=>d.contains r)=true) (h:O M A K c):O M A K d :=
- fun j S i m f g =>
-  h j S i m (fun r l=>f r (bl.mp (bk.mp e r l))) g
-lemma aQ {M K:ℕ} {A:W ℕ} (d:W ℕ) (h:m2 M A K):O M A K d:=by intro zs S e f _ c;exact h (R6 (L9 (Nx (j7 c)) e (le_refl 1)) f)
-lemma Po {M c p0 k1 m o K:ℕ} {d:W (ℕ×ℕ)} {z:W H} {A k0:W ℕ} (h2:z5 M c p0 k1 m o K d z A=true) (hL:∀ p ∈ d,m2 p.1 A (p.2 - 1)) (m1:∀ l ∈ z.sublists.filter (fun l=>A7 M k0 l&&o6 k1 m o K l),∀ zs:W ℕ,zs.length<=K->¬ i9 (d6 M) (e5 M) c 1 0 zs (l.map H.tt).toFinset):O M A K k0:=by
- unfold z5 at h2
- simp only[af,cc,beq_eq,ble_eq,f7,n6,
-  decide_eq_true_eq,bk,ad,bl] at h2
- obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨c3,j⟩,r1⟩,r0⟩,x1⟩,o1⟩,l2⟩,l3⟩,hK15⟩,d1⟩,
-  zc⟩,zb⟩,c1⟩,za⟩:=h2
- have z1:c≠0:=fun he=>by simp[he] at r1
- have z0:c≠M:=fun he=>by simp[he] at r0
- let g:=n3 M c (AF f6)
- have v:∀ pq ∈ g,M.testBit pq.1=true/\c.testBit pq.1=true /\
-   M.testBit pq.2=true/\c.testBit pq.2=false:=R8 M c (AF f6)
- have a1:∀ p ∈ d,p.1&&&M=p.1/\c&&&p.1≠0/\c&&&p.1≠p.1 /\
-   1<=p.2/\¬ h8 (d6 p.1) (e5 p.1) (c&&&p.1) (p.2 - 1) 1 (g3 p.1 A):=by
-  intro p hp;obtain ⟨⟨⟨⟨c2,u2⟩,u1⟩,s0⟩,_⟩:=d1 p hp
-  have a2:c&&&p.1=e9&&&p.1:=by
-   rw[j,be,bf M p.1,c2]
-  refine ⟨c2,?_,?_,s0,?_⟩
-  . rw[a2];intro he;simp[he] at u2
-  . rw[a2];intro he;simp[he] at u1
-  . rw[a2];exact hL p hp
- have y:∀ p ∈ d,1<=p.2/\p.2<=16+K:=by
-  intro p hp;have hc:=d1 p hp;exact ⟨hc.1.2,hc.2⟩
- intro zs S t m0 u3 o0;rw[<- j] at o0;let l:=z.filter (fun w=>decide (w.tt ∈ S));have l0:l ∈ z.sublists:=List.mem_sublists.mpr BC
- have b0:(l.map H.tt).Nodup:=by
-  have r2:(l.map H.tt).Sublist (z.map H.tt):=List.Sublist.map H.tt BC;exact zc.sublist r2
- have i:∀ w ∈ l,c9 M g d w:=fun w hw =>
-  M3 (zb w (bs.mp hw).1)
- have e4:(l.map H.tt).toFinset=S:=by
-  ext x;simp only[l,au,ar,bs,decide_eq_true_eq];constructor
-  . rintro ⟨w,⟨_,y1⟩,rfl⟩;exact y1
-  . intro t3;have d2:=m0 t3;simp only[g3,ba,au,ar] at d2;rcases d2 with ⟨⟨u,b2,rfl⟩,x3,x2⟩;rcases c1 u b2 with (h0 | h1) | s
-    . exact absurd h0 x3
-    . exact absurd h1 x2
-    . obtain ⟨w,p1,d3⟩:=ar.mp s;exact ⟨w,⟨p1,d3.symm ▸ t3⟩,d3⟩
- have hpor':i9 (d6 M) (e5 M) c 1 0 zs (l.map H.tt).toFinset:=e4 ▸ o0;have htr':=j7 hpor'
- have h3:l.length<=K+1:=by
-  have:=l9 htr';rw[br b0,bt] at this;omega
- have t2:=L1 K d (by omega)
-  (fun p hp=>⟨(y p hp).1,by have:=(y p hp).2;omega⟩)
- have e2:=H9 i (by omega)
- have b1:=k7 d.length (i1 K d) (e8 l) t2.1 e2.1 (fun f e=>by
-  have s:d.getD f (0,0) ∈ d:=by
-   rw[cn,co e];exact bu e
-  have:=y _ s;rw[t2.2 f e,(e2.2 f e).1];have:=(e2.2 f e).2;omega)
- have l1:l7 (fun M'=>g3 M' A) d K 1 (o - e8 l) l:=by
-  rw[l3];refine ⟨b1.1,fun f e=>?_⟩
-  have s:d.getD f (0,0) ∈ d:=by
-   rw[cn,co e];exact bu e
-  have zj:=a1 _ s;have hlb:=y _ s;rw[b1.2 f e,t2.2 f e,(e2.2 f e).1];have hsl:=(e2.2 f e).2;refine ⟨by omega,0,0,g3 (d.getD f (0,0)).1 A,by omega,cv _,?_,by omega⟩;intro w hw;have e1:w ∈ z:=(bs.mp hw).1;obtain ⟨u,b2,p2⟩:=ar.mp (za w e1)
-  have x4:w.tt&&&(d.getD f (0,0)).1=u&&&(d.getD f (0,0)).1:=by
-   rw[<- p2,be,bf M _,zj.1]
-  rw[x4];by_cases h0:u&&&(d.getD f (0,0)).1=0
-  . exact inl h0
-  . by_cases h1:u&&&(d.getD f (0,0)).1=(d.getD f (0,0)).1
-    . exact inr (inl h1)
-    . exact inr (inr (ba.mpr ⟨au.mpr (ar.mpr ⟨u,b2,rfl⟩),h0,h1⟩))
- have f4:(o - e8 l)&&&m=m:=by
-  rw[l2];exact H3 (avM_fn:=fun M'=>g3 M' A) a1 b0 i l1 htr' t
- have zi:l.isEmpty=false:=by
-  cases hl:l
-  . exfalso;have h1:=H1 v i htr';rw[hl,z6] at h1
-    have k3:0 < g.length:=by
-     have v2:∃ b < f6,M.testBit b=true/\c.testBit b=true:=by
-      by_contra k;push Not at k;apply z1;apply ao;intro b;rw[ch];by_cases h4:b < f6
-      . by_cases a0:M.testBit b=true
-        . exact cw.mpr (k b h4 a0)
-        . have s1:M.testBit b=false:=cw.mpr a0;rw[j,al,s1,bh]
-      . have a0:M.testBit b=false:=by
-         have:=congrArg (fun n=>n.testBit b) c3;rw[al,w4] at this;simp[h4] at this;exact this
-        rw[j,al,a0,bh]
-     have w0:∃ b < f6,M.testBit b=true/\c.testBit b=false:=by
-      by_contra k;push Not at k;apply z0;apply ao;intro b;by_cases h4:b < f6
-      . by_cases a0:M.testBit b=true
-        . have y2:c.testBit b=true:=by
-           cases h:c.testBit b
-           . exact absurd h (k b h4 a0)
-           . rfl
-          rw[y2,a0]
-        . have s1:M.testBit b=false:=cw.mpr a0;rw[j,al,s1,bh]
-      . have a0:M.testBit b=false:=by
-         have:=congrArg (fun n=>n.testBit b) c3;rw[al,w4] at this;simp[h4] at this;exact this
-        rw[j,al,a0,bh]
-     obtain ⟨p,s0,zg,zf⟩:=v2;obtain ⟨q,ze,zd,z2⟩:=w0
-     have s:(p,q) ∈ g:=by
-      simp only[g,Z4,M5,AZ,ar,bs,List.mem_range,
-       af,cc]
-      exact ⟨p,⟨s0,zg,zf⟩,q,⟨ze,zd,z2⟩,rfl⟩
-     exact BH s
-    have hpow:1 < 2^g.length:=Nat.one_lt_pow (Nat.ne_of_gt k3) (by decide);omega
-  . rfl
- have zh:o6 k1 m o K l=true:=by
-  unfold o6;simp only[zi,ah,ai,af,ble_eq,beq_eq,f7];refine ⟨⟨⟨h3,f4⟩,?_⟩,?_⟩
-  . rw[o1];cases w1:beq l.length (K+1)
-    . simp only[ah];exact H1 v i htr'
-    . simp only[ag];exact H0 v b0 i htr' t (beq_eq.mp w1)
-  . split_ifs with h
-    . rw[o1];exact Y9 v b0 i htr' t h
-    . rfl
- have k2:A7 M k0 l=true:=by
-  simp only[A7,bk,f7,bl];intro r hr;have v1:=u3 r hr;rw[<- e4] at v1;exact au.mp v1
- have e3:l ∈ z.sublists.filter (fun l=>A7 M k0 l&&o6 k1 m o K l) :=
-  bs.mpr ⟨l0,by simp[k2,zh]⟩
- exact m1 l e3 zs t hpor'
-lemma bJ {M c b1 e1 m g K:ℕ} {d:W (ℕ×ℕ)} {e:W H} {A:W ℕ} (h4:z5 M c b1 e1 m g K d e A=true) (hL:∀ p ∈ d,m2 p.1 A (p.2 - 1)) (k2:o6 e1 m g K e=true->!d4 M c b1 e1 m K true 0 (sub g (e8 e)) e=true):O M A K A:=by
- unfold z5 at h4
- simp only[af,cc,beq_eq,ble_eq,f7,n6,
-  decide_eq_true_eq,bk,ad,bl] at h4
- obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨d2,s⟩,o0⟩,m1⟩,l0⟩,h3⟩,d1⟩,l1⟩,hK15⟩,d3⟩,
-  k⟩,zc⟩,c1⟩,za⟩:=h4
- have t2:c≠0:=fun he=>by simp[he] at o0
- have f4:c≠M:=fun he=>by simp[he] at m1
- let r:=n3 M c (AF f6)
- have o:∀ pq ∈ r,M.testBit pq.1=true/\c.testBit pq.1=true /\
-   M.testBit pq.2=true/\c.testBit pq.2=false:=R8 M c (AF f6)
- have t:∀ p ∈ d,p.1&&&M=p.1/\c&&&p.1≠0/\c&&&p.1≠p.1 /\
-   1<=p.2/\¬ h8 (d6 p.1) (e5 p.1) (c&&&p.1) (p.2 - 1) 1 (g3 p.1 A):=by
-  intro p hp;obtain ⟨⟨⟨⟨c2,s1⟩,s0⟩,o1⟩,_⟩:=d3 p hp
-  have a2:c&&&p.1=e9&&&p.1:=by
-   rw[s,be,bf M p.1,c2]
-  refine ⟨c2,?_,?_,o1,?_⟩
-  . rw[a2];intro he;simp[he] at s1
-  . rw[a2];intro he;simp[he] at s0
-  . rw[a2];exact hL p hp
- have z:∀ p ∈ d,1<=p.2/\p.2<=16+K:=by
-  intro p hp;have hc:=d3 p hp;exact ⟨hc.1.2,hc.2⟩
- intro zs S y l2 u1 l3;rw[<- s] at l3;let l:=e.filter (fun w=>decide (w.tt ∈ S))
- have p2:l=e:=by
-  apply List.filter_eq_self.mpr;intro w hw;obtain ⟨u,a0,b2⟩:=ar.mp (za w hw);have t3:=u1 u a0;rw[b2] at t3;exact decide_eq_true t3
- have j:∀ w ∈ e,c9 M r d w:=fun w hw=>M3 (zc w hw)
- have p1:(e.map H.tt).toFinset=S:=by
-  rw[<- p2];ext x;simp only[l,au,ar,bs,decide_eq_true_eq];constructor
-  . rintro ⟨w,⟨_,x2⟩,rfl⟩;exact x2
-  . intro r2;have e2:=l2 r2;simp only[g3,ba,au,ar] at e2;rcases e2 with ⟨⟨u,a0,rfl⟩,w1,w0⟩;rcases c1 u a0 with (h0 | h1) | v
-    . exact absurd h0 w1
-    . exact absurd h1 w0
-    . obtain ⟨w,m0,e3⟩:=ar.mp v;exact ⟨w,⟨m0,e3.symm ▸ r2⟩,e3⟩
- have hpor':i9 (d6 M) (e5 M) c 1 0 zs (e.map H.tt).toFinset:=p1 ▸ l3;have htr':=j7 hpor'
- have k0:e.length<=K+1:=by
-  have:=l9 htr';rw[br k,bt] at this;omega
- have r1:=L1 K d (by omega)
-  (fun p hp=>⟨(z p hp).1,by have:=(z p hp).2;omega⟩)
- have e4:=H9 j (by omega)
- have b0:=k7 d.length (i1 K d) (e8 e) r1.1 e4.1 (fun i f=>by
-  have v:d.getD i (0,0) ∈ d:=by
-   rw[cn,co f];exact bu f
-  have:=z _ v;rw[r1.2 i f,(e4.2 i f).1];have:=(e4.2 i f).2;omega)
- have c3:l7 (fun v2=>g3 v2 A) d K 1 (g - e8 e) e:=by
-  rw[l1];refine ⟨b0.1,fun i f=>?_⟩
-  have v:d.getD i (0,0) ∈ d:=by
-   rw[cn,co f];exact bu f
-  have ze:=t _ v;have hlb:=z _ v;rw[b0.2 i f,r1.2 i f,(e4.2 i f).1];have hsl:=(e4.2 i f).2;refine ⟨by omega,0,0,g3 (d.getD i (0,0)).1 A,by omega,cv _,?_,by omega⟩;intro w hw;obtain ⟨u,a0,b2⟩:=ar.mp (za w hw)
-  have x1:w.tt&&&(d.getD i (0,0)).1=u&&&(d.getD i (0,0)).1:=by
-   rw[<- b2,be,bf M _,ze.1]
-  rw[x1];by_cases h0:u&&&(d.getD i (0,0)).1=0
-  . exact inl h0
-  . by_cases h1:u&&&(d.getD i (0,0)).1=(d.getD i (0,0)).1
-    . exact inr (inl h1)
-    . exact inr (inr (ba.mpr ⟨au.mpr (ar.mpr ⟨u,a0,rfl⟩),h0,h1⟩))
- have r0:(g - e8 e)&&&m=m:=by
-  rw[d1];exact H3 (avM_fn:=fun v2=>g3 v2 A) t k j c3 htr' y
- have zd:e.isEmpty=false:=by
-  cases hl:e
-  . exfalso;have h1:=H1 o j htr';rw[hl,z6] at h1
-    have k3:0 < r.length:=by
-     have u2:∃ b < f6,M.testBit b=true/\c.testBit b=true:=by
-      by_contra zb;push Not at zb;apply t2;apply ao;intro b;rw[ch];by_cases k1:b < f6
-      . by_cases a1:M.testBit b=true
-        . exact cw.mpr (zb b k1 a1)
-        . have p0:M.testBit b=false:=cw.mpr a1;rw[s,al,p0,bh]
-      . have a1:M.testBit b=false:=by
-         have:=congrArg (fun n=>n.testBit b) d2;rw[al,w4] at this;simp[k1] at this;exact this
-        rw[s,al,a1,bh]
-     have u3:∃ b < f6,M.testBit b=true/\c.testBit b=false:=by
-      by_contra zb;push Not at zb;apply f4;apply ao;intro b;by_cases k1:b < f6
-      . by_cases a1:M.testBit b=true
-        . have x3:c.testBit b=true:=by
-           cases h:c.testBit b
-           . exact absurd h (zb b k1 a1)
-           . rfl
-          rw[x3,a1]
-        . have p0:M.testBit b=false:=cw.mpr a1;rw[s,al,p0,bh]
-      . have a1:M.testBit b=false:=by
-         have:=congrArg (fun n=>n.testBit b) d2;rw[al,w4] at this;simp[k1] at this;exact this
-        rw[s,al,a1,bh]
-     obtain ⟨p,o1,z1,z0⟩:=u2;obtain ⟨q,y2,y1,x4⟩:=u3
-     have v:(p,q) ∈ r:=by
-      simp only[r,Z4,M5,AZ,ar,bs,List.mem_range,
-       af,cc]
-      exact ⟨p,⟨o1,z1,z0⟩,q,⟨y2,y1,x4⟩,rfl⟩
-     exact BH v
-    have hpow:1 < 2^r.length:=Nat.one_lt_pow (Nat.ne_of_gt k3) (by decide);omega
-  . rfl
- have z2:o6 e1 m g K e=true:=by
-  unfold o6;simp only[zd,ah,ai,af,ble_eq,beq_eq,f7];refine ⟨⟨⟨k0,r0⟩,?_⟩,?_⟩
-  . rw[h3];cases v1:beq e.length (K+1)
-    . simp only[ah];exact H1 o j htr'
-    . simp only[ag];exact H0 o k j htr' y (beq_eq.mp v1)
-  . split_ifs with h
-    . rw[h3];exact Y9 o k j htr' y h
-    . rfl
- have h1:=Ey (avM_fn:=fun v2=>g3 v2 A) t2 f4 o t K true 0
-  (g - e8 e) zs e k j c3 hpor' y
- rw[<- l0,<- h3,<- d1] at h1;have h2:=k2 z2;change !d4 M c b1 e1 m K true 0 (g - e8 e) e=true at h2;rw[h1] at h2;exact BM h2
-lemma bA {M c e i f g K:ℕ} {d:W (ℕ×ℕ)} {A:W ℕ} (j:p8 M c e i f g K d=true) (l:∀ p ∈ d,m2 p.1 A (p.2 - 1)) (h:([⟨0,sub g (e8 (i4 M c d A)),i4 M c d A⟩]:W g1).all (fun s=>!d4 M c e i f K true s.ls s.pz s.ws)=true):O M A K A :=
- bJ (Fe j) l (fun _=>by simpa using h)
 lemma bM {K m:ℕ} (d:d5.all (fun x=>(land x b6==x)&&(x != 0)&&(x != b6))=true) (h:O b6 (N m) K (N m)) (g:W ℕ) (l:g.length<=K):¬ i9 (d6 b6) (e5 b6) e9 1 0 g (N m).toFinset:=by
  have c {x:ℕ} (e:x ∈ N m):x&&&b6=x/\x≠0/\x≠b6:=by
   have f:=bk.mp d x (Fn d5 m x e);simpa[af,f7,and_assoc] using f
  have j:e9&&&b6=e9:=Fb.2.2;rw[<- j];apply h g (N m).toFinset l
  . intro x e;have i:=au.mp e;have f:=c i;exact ba.mpr ⟨au.mpr (ar.mpr ⟨x,i,f.1⟩),f.2⟩
  . intro x e;rw[(c e).1];exact au.mpr e
-lemma Nk {M e d:ℕ} {A:W ℕ} (c:e<=d) (h:m2 M A d):m2 M A e:=bB c h
-lemma C0 {M k:ℕ} (h:m2 M d5 k):Ac M k:=h
-lemma q28 (w:ℕ) {M K:ℕ} {A d c:W ℕ} (e:A.all (fun a=>a==w||d.contains a)=true) (g:O M d K c) (f:O M A K (w::c)):O M A K c:=dE w e g f
-lemma q27 {M K:ℕ} {A d c:W ℕ} (e:c.all (fun r=>d.contains r)=true) (h:O M A K c):O M A K d:=bX e h
-lemma e6 {M K:ℕ} {A:W ℕ} (c:W ℕ) (h:m2 M A K):O M A K c:=aQ c h
-lemma h9 {M K:ℕ} {A:W ℕ} (h:O M A K []):m2 M A K:=Nn h
 def Ao (M:ℕ) (A:W ℕ):W ℕ:=(A.map (fun a=>land a M)).filter (fun y=>!beq y 0&&!beq y M)
 lemma Nq {M:ℕ} {A:W ℕ} {x:ℕ}:x ∈ Ao M A<->x ∈ g3 M A:=by
  simp only[Ao,g3,bs,ar,ba,au,
@@ -2040,442 +1683,9 @@ lemma aP {M_sub K_sub K m:ℕ} (s:d5.all (fun x=>(land x b6==x)&&(x != 0)&&(x !=
   rw[f,br (v.filter _)]
  have d:mc<=K_sub:=by omega
  exact hL (L9 d1 d (le_refl 1))
-def M4 (e d K:ℕ) (g:W ℕ) (M:ℕ) :
-  W H->W ℕ->ℕ->ℕ->ℕ->W H->W g1
- | [],_,len,pz,cut1,f =>
-   AA (motive:=fun _=>W g1) []
-    (let l:=f.reverse
-     AA (motive:=fun _=>W g1) [] [⟨0,pz,l⟩]
-      (AA
-       (AA true (h7 e l) (beq len K))
-       (beq (a8 false l) e)
-       (beq len (K+1))))
-    (!f.isEmpty&&beq cut1 e)
- | w::ws,sufs,len,pz,cut1,f =>
-   AG (motive:=fun _=>W g1) []
-    (fun h sufsTl _ =>
-     let om :=
-      AA (motive:=fun _=>W g1)
-       (AA (motive:=fun _=>W g1) []
-        (M4 e d K g M ws sufsTl len pz cut1 f)
-        (beq (lor cut1 h) e))
-       []
-       (g.any (fun r=>beq (land r M) w.tt))
-     let incl :=
-      AA (motive:=fun _=>W g1) []
-       (Y2 (sub pz w.c) fun pz' =>
-        AA (motive:=fun _=>W g1) []
-         (Y2 (lor cut1 w.s1) fun cut1' =>
-          AA (motive:=fun _=>W g1) []
-           (M4 e d K g M ws sufsTl (succ len) pz' cut1' (w::f))
-           (beq (lor cut1' h) e))
-         (beq (land pz' d) d))
-       (ble (succ len) (K+1))
-     om++incl)
-    sufs
-def k8 (h e f K:ℕ) (g:W ℕ) (M:ℕ) (d:W H):W g1:=M4 h e K g M d (N2 true d) 0 f 0 []
-lemma eI (d c:W H):e8 (d++c)=e8 d+e8 c:=by
- induction d with
- | nil=>simp[e8]
- | cons w e ih=>change w.c+e8 (e++c)=(w.c+e8 e)+e8 c;omega
-lemma Em {M:ℕ} {c:W (ℕ×ℕ)} {e:W (ℕ×ℕ)} {d:aa} {g:W H} (f:∀ w ∈ g,c9 M c e w) (r:ℕ) (j:c.length<=r):(a8 d g).testBit r=false:=by
- rw[j3];simp only[BG];intro w h;have i:=Qe (f w h) r j;cases d
- . change ¬ (w.s0.testBit r=true);rw[(f w h).hs0,al,i,bh];decide
- . change ¬ (w.s1.testBit r=true);rw[i];decide
-lemma Ny {M:ℕ} {c:W (ℕ×ℕ)} {e:W (ℕ×ℕ)} {g:W H} (f:∀ w ∈ g,c9 M c e w) (h:a8 false g=2^c.length - 1):a8 true g=2^c.length - 1:=by
- apply ao;intro r;by_cases l:r < c.length
- . have m:(2^c.length - 1).testBit r=true:=by rw[ap];simpa using l
-   rw[m];have o:=congrArg (fun x=>x.testBit r) h;rw[m,j3,bp] at o;obtain ⟨w,j,d⟩:=o;rw[j3,bp];refine ⟨w,j,?_⟩;change w.s0.testBit r=true at d;rw[(f w j).hs0,al,af] at d;exact d.2
- . have i:c.length<=r:=by omega
-   rw[Em f r i,ap];simp[l]
-lemma No {M:ℕ} {c:W (ℕ×ℕ)} {d:W (ℕ×ℕ)} {l p f:W H} (i:p.Sublist f) (h:∀ w ∈ l,c9 M c d w) (g:∀ w ∈ f,c9 M c d w) (e:a8 true (l++p)=2^c.length - 1):lor (a8 true l) (a8 true f)=2^c.length - 1:=by
- apply ao;intro r;change ((a8 true l)|||(a8 true f)).testBit r=_;rw[an];by_cases q:r < c.length
- . have s:(2^c.length - 1).testBit r=true:=by rw[ap];simpa using q
-   rw[s];have t:=congrArg (fun x=>x.testBit r) e;rw[s,v9,an,ad] at t;rcases t with z | v
-   . rw[z,aj]
-   . rw[j3,bp] at v;obtain ⟨w,y,o⟩:=v
-     have m:(a8 true f).testBit r=true:=by
-      rw[j3,bp];exact ⟨w,i.subset y,o⟩
-     rw[m,Bool.or_true]
- . have j:c.length<=r:=by omega
-   rw[Em h r j,Em g r j,ap];simp[q]
-lemma bT {M K:ℕ} {l:W (ℕ×ℕ)} {c:W (ℕ×ℕ)} (a0:K<=15) (g:∀ p ∈ c,1<=p.2/\p.2<=16+K) {p q:W H} (m:∀ w ∈ p,c9 M l c w) (s:∀ w ∈ q,c9 M l c w) (v:(p++q).length<=K+1) (hg:(i1 K c - e8 (p++q))&&&g8 c.length=g8 c.length):(i1 K c - e8 p)&&&g8 c.length=g8 c.length:=by
- have y:=L1 K c (by omega)
-  (fun r hr=>⟨(g r hr).1,by have:=(g r hr).2;omega⟩)
- have o:∀ w ∈ p++q,c9 M l c w:=fun w hw=>by
-  rcases bg.mp hw with hp | hq
-  . exact m w hp
-  . exact s w hq
- have f:=H9 o (by omega);have i:=H9 m (by simp at v;omega)
- have h:=k7 c.length (i1 K c) (e8 (p++q)) y.1 f.1 (fun e d=>by
-  have t:c.getD e (0,0) ∈ c:=by
-   rw[cn,co d];exact bu d
-  have:=g _ t;rw[y.2 e d,(f.2 e d).1];have:=(f.2 e d).2;omega)
- have j:=k7 c.length (i1 K c) (e8 p) y.1 i.1 (fun e d=>by
-  have t:c.getD e (0,0) ∈ c:=by
-   rw[cn,co d];exact bu d
-  have:=g _ t;rw[y.2 e d,(i.2 e d).1];have:=(i.2 e d).2;simp at v;omega)
- rw[y6 c.length _ h.1] at hg;rw[y6 c.length _ j.1];intro e d;have h1:=hg e d;rw[h.2 e d,(f.2 e d).1] at h1;rw[j.2 e d,(i.2 e d).1]
- have z:g5 p e<=g5 (p++q) e:=by
-  clear h1 h j f i y hg o m s v;induction p with
-  | nil=>simp[g5]
-  | cons w ws ih=>simp only[cb,g5];exact Nat.add_le_add_left ih _
- omega
-lemma Ek {M K:ℕ} {d:W (ℕ×ℕ)} {lanes:W (ℕ×ℕ)} {c3:W ℕ} (o0:K<=15) (h3:∀ p ∈ lanes,1<=p.2/\p.2<=16+K):∀ (s c l2:W H),l2.Sublist s->((c.reverse++s).map H.tt).Nodup->(∀ w ∈ c.reverse++s,c9 M d lanes w)->A7 M c3 (c.reverse++l2)=true->o6 (2^d.length - 1) (g8 lanes.length) (i1 K lanes) K (c.reverse++l2)=true->(⟨0,i1 K lanes - e8 (c.reverse++l2),c.reverse++l2⟩:g1) ∈ M4 (2^d.length - 1) (g8 lanes.length) K c3 M s (N2 true s) c.length (i1 K lanes - e8 c.reverse) (a8 true c.reverse) c:=by
- intro s;induction s with
- | nil =>
-  intro c l2 z _ t _ v;cases z;simp only[AE] at t v ⊢;unfold o6 at v;simp only[af,cc,ble_eq,beq_eq,f7] at v;obtain ⟨⟨⟨⟨p0,p2⟩,hgd⟩,l⟩,m0⟩:=v
-  have c1:(!c.isEmpty)=true:=by
-   cases c with
-   | nil=>simp at p0
-   | cons _ _=>rfl
-  have l1:a8 true c.reverse=2^d.length - 1:=by
-   cases e:c.length.beq (K+1)
-   . simp[e] at l;exact l
-   . simp[e] at l;exact Ny t l
-  unfold M4
-  have h0:(!c.isEmpty&&beq (a8 true c.reverse) (2^d.length - 1))=true:=by
-   simp[c1,l1]
-  have e4:AA
-    (AA true (h7 (2^d.length - 1) c.reverse) (beq c.length K))
-    (beq (a8 false c.reverse) (2^d.length - 1))
-    (beq c.length (K+1))=true:=by
-   cases h1:c.length.beq (K+1)
-   . simp only[k5];cases h2:c.length.beq K
-     . rfl
-     . simp only[↓reduceIte];have m1:c.length=K:=beq_eq.mp h2;simp[m1] at m0;exact m0
-   . simp[h1] at l;exact beq_eq.mpr l
-  rw[h0]
-  change (⟨0,i1 K lanes - e8 c.reverse,c.reverse⟩:g1) ∈
-   AA (motive:=fun _=>W g1) [] [⟨0,i1 K lanes - e8 c.reverse,c.reverse⟩]
-    (AA
-     (AA true (h7 (2^d.length - 1) c.reverse) (beq c.length K))
-     (beq (a8 false c.reverse) (2^d.length - 1))
-     (beq c.length (K+1)))
-  rw[e4];exact List.mem_singleton_self _
- | cons w s ih =>
-  intro c l2 z e3 t b2 v;have g:∀ x ∈ c.reverse,c9 M d lanes x:=fun x hx=>t x (List.mem_append_left _ hx);have k0:c9 M d lanes w:=t w (BJ _ (List.mem_cons_self));have i:∀ x ∈ s,c9 M d lanes x:=fun x hx=>t x (BJ _ (ca _ hx))
-  have k1:∀ x ∈ c.reverse++l2,c9 M d lanes x:=fun x hx=>by
-   rcases bg.mp hx with ha | hl
-   . exact g x ha
-   . exact t x (BJ _ (z.subset hl))
-  have h:=v;unfold o6 at h;simp only[af,cc,ble_eq,beq_eq,f7] at h
-  have m:a8 true (c.reverse++l2)=2^d.length - 1:=by
-   have l:=h.1.2;cases e:(c.length+l2.length).beq (K+1)
-   . simp[e] at l;exact l
-   . simp[e] at l;exact Ny k1 l
-  rw[eF true (w::s)];unfold M4;simp only[bg];cases z with
-  | cons _ hsub' =>
-   left
-   have a1:c3.any (fun r=>beq (land r M) w.tt)=false:=by
-    cases e1:c3.any (fun r=>beq (land r M) w.tt)
-    . rfl
-    . exfalso;obtain ⟨r,k2,k3⟩:=bp.mp e1;have f:=bk.mp b2 r k2;rw[bl] at f;have d2:land r M=w.tt:=beq_eq.mp k3;rw[d2] at f;rw[AL,List.nodup_append] at e3;obtain ⟨p1,h4,l0⟩:=e3;rw[bq,az] at h4;rw[AL,bg] at f;rcases f with b1 | c2
-      . exact l0 w.tt b1 w.tt (List.mem_cons_self) rfl
-      . exact h4.1 ((List.Sublist.map H.tt hsub').subset c2)
-   have j:lor (a8 true c.reverse) (a8 true s)=2^d.length - 1 :=
-    No hsub' g i m
-   simp only[a1,j,CF]
-   have hnd':((c.reverse++s).map H.tt).Nodup:=by
-    have a0:(c.reverse++s).Sublist (c.reverse++(w::s)) :=
-     List.Sublist.append (List.Sublist.refl _) (List.sublist_cons_self w s)
-    exact e3.sublist (a0.map H.tt)
-   have hwf':∀ x ∈ c.reverse++s,c9 M d lanes x:=fun x hx=>by
-    rcases bg.mp hx with ha | o1
-    . exact g x ha
-    . exact i x o1
-   exact ih c l2 hsub' hnd' hwf' b2 v
-  | cons_cons _ hsub' =>
-   rename_i d1
-   right
-   have y:ble (succ c.length) (K+1)=true:=by
-    apply ble_eq.mpr;have hl:=h.1.1.1.2;simp only[length_append,List.length_reverse,aF] at hl;omega
-   have q:(w::c).reverse++d1=c.reverse++(w::d1):=by simp
-   have d3:e8 (w::c).reverse=e8 c.reverse+w.c:=by
-    rw[ay,eI];change e8 c.reverse+(w.c+0)=_;omega
-   have e2:sub (i1 K lanes - e8 c.reverse) w.c =
-     i1 K lanes - e8 (w::c).reverse:=by
-    rw[d3];exact Nat.sub_sub _ _ _
-   have o:∀ x ∈ (w::c).reverse,c9 M d lanes x:=fun x hx=>by
-    rw[ay,bg,BW] at hx;rcases hx with ha | rfl
-    . exact g x ha
-    . exact k0
-   have hwf_l2':∀ x ∈ d1,c9 M d lanes x:=fun x hx=>i x (hsub'.subset hx)
-   have a2:(i1 K lanes - e8 (w::c).reverse)&&&g8 lanes.length =
-     g8 lanes.length:=by
-    apply bT o0 h3 o hwf_l2'
-    . rw[q];exact h.1.1.1.2
-    . rw[q];exact h.1.1.2
-   have b0:lor (a8 true c.reverse) w.s1=a8 true (w::c).reverse:=by
-    rw[ay,v9];change (a8 true c.reverse)|||w.s1=(a8 true c.reverse)|||(w.s1|||0);simp
-   have j:lor (a8 true (w::c).reverse) (a8 true s)=2^d.length - 1:=by
-    apply No hsub' o i;rw[q];exact m
-   simp only[y,k5,↓reduceIte,Gx,e2,f7,a2,CF,b0,j]
-   have hnd':(((w::c).reverse++s).map H.tt).Nodup:=by
-    simpa[ay,ax] using e3
-   have hwf':∀ x ∈ (w::c).reverse++s,c9 M d lanes x:=by
-    simpa[ay,ax] using t
-   have l3:=ih (w::c) d1 hsub' hnd' hwf' (by rw[q];exact b2) (by rw[q];exact v);simpa[q] using l3
-lemma cS {M d a2 c2 j f K:ℕ} {c:W (ℕ×ℕ)} {m:W H} {A k2:W ℕ} (b2:z5 M d a2 c2 j f K c m A=true) (hL:∀ p ∈ c,m2 p.1 A (p.2 - 1)) (k1:(k8 c2 j f K k2 M m).all (fun s=>!d4 M d a2 c2 j K true s.ls s.pz s.ws)=true):O M A K k2:=by
- have m1:=b2;unfold z5 at b2
- simp only[af,cc,beq_eq,ble_eq,f7,n6,
-  decide_eq_true_eq,bk,ad,bl] at b2
- obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨r0,l1⟩,l3⟩,l2⟩,h4⟩,d3⟩,r⟩,t⟩,p2⟩,v⟩,
-  k⟩,x⟩,hcov_inpw⟩,n⟩:=b2
- have s0:d≠0:=fun he=>by simp[he] at l3
- have r2:d≠M:=fun he=>by simp[he] at l2
- let a1:=n3 M d (AF f6)
- have h3:∀ pq ∈ a1,M.testBit pq.1=true/\d.testBit pq.1=true /\
-   M.testBit pq.2=true/\d.testBit pq.2=false:=R8 M d (AF f6)
- have o:∀ p ∈ c,p.1&&&M=p.1/\d&&&p.1≠0/\d&&&p.1≠p.1 /\
-   1<=p.2/\¬ h8 (d6 p.1) (e5 p.1) (d&&&p.1) (p.2 - 1) 1 (g3 p.1 A):=by
-  intro p hp;obtain ⟨⟨⟨⟨b0,p0⟩,o1⟩,s1⟩,_⟩:=v p hp
-  have q:d&&&p.1=e9&&&p.1:=by
-   rw[l1,be,bf M p.1,b0]
-  refine ⟨b0,?_,?_,s1,?_⟩
-  . rw[q];intro he;simp[he] at p0
-  . rw[q];intro he;simp[he] at o1
-  . rw[q];exact hL p hp
- have h:∀ p ∈ c,1<=p.2/\p.2<=16+K:=fun p hp=>⟨(v p hp).1.2,(v p hp).2⟩;have y:∀ w ∈ m,c9 M a1 c w:=fun w hw=>M3 (x w hw);apply Po m1 hL;intro l hl zs e3 d2;obtain ⟨a0,e2⟩:=bs.mp hl;have i:l.Sublist m:=List.mem_sublists.mp a0;obtain ⟨e4,m0⟩:=af _ _ ▸ e2
- have c1:(⟨0,f - e8 l,l⟩:g1) ∈ k8 c2 j f K k2 M m:=by
-  unfold k8;rw[d3,r,t]
-  have h1:=Ek p2 h m [] l i
-   (by simpa using k) (by simpa using y)
-   (by simpa using e4) (by simpa[d3,r,t] using m0)
-  simpa[e8,a8] using h1
- have c3:∀ w ∈ l,c9 M a1 c w:=fun w hw=>y w (i.subset hw);have e1:(l.map H.tt).Nodup:=k.sublist (i.map H.tt);have htr':=j7 d2
- have p1:l.length<=K+1:=by
-  have:=l9 htr';rw[br e1,bt] at this;omega
- have o0:=L1 K c (by omega)
-  (fun p hp=>⟨(h p hp).1,by have:=(h p hp).2;omega⟩)
- have d1:=H9 c3 (by omega)
- have z:=k7 c.length (i1 K c) (e8 l) o0.1 d1.1 (fun g e=>by
-  have b1:c.getD g (0,0) ∈ c:=by
-   rw[cn,co e];exact bu e
-  have:=h _ b1;rw[o0.2 g e,(d1.2 g e).1];have:=(d1.2 g e).2;omega)
- have k0:l7 (fun t2=>g3 t2 A) c K 1 (f - e8 l) l:=by
-  rw[t];refine ⟨z.1,fun g e=>?_⟩
-  have b1:c.getD g (0,0) ∈ c:=by
-   rw[cn,co e];exact bu e
-  have f4:=o _ b1;have hlb:=h _ b1;rw[z.2 g e,o0.2 g e,(d1.2 g e).1];have hsl:=(d1.2 g e).2;refine ⟨by omega,0,0,g3 (c.getD g (0,0)).1 A,by omega,cv _,?_,by omega⟩;intro w hw;obtain ⟨u,k3,l0⟩:=ar.mp (n w (i.subset hw))
-  have r1:w.tt&&&(c.getD g (0,0)).1=u&&&(c.getD g (0,0)).1:=by
-   rw[<- l0,be,bf M _,f4.1]
-  rw[r1];by_cases h0:u&&&(c.getD g (0,0)).1=0
-  . exact inl h0
-  . by_cases h1:u&&&(c.getD g (0,0)).1=(c.getD g (0,0)).1
-    . exact inr (inl h1)
-    . exact inr (inr (ba.mpr ⟨au.mpr (ar.mpr ⟨u,k3,rfl⟩),h0,h1⟩))
- have h1:=Ey (avM_fn:=fun t2=>g3 t2 A) s0 r2 h3 o K true 0
-  (f - e8 l) zs l e1 c3 k0 d2 e3
- rw[<- h4,<- d3,<- r] at h1;have h2:=bk.mp k1 ⟨0,f - e8 l,l⟩ c1;change !d4 M d a2 c2 j K true 0 (f - e8 l) l=true at h2;rw[h1] at h2;exact BM h2
-lemma Z3 {M c f i e g K:ℕ} {d:W (ℕ×ℕ)} {A j:W ℕ} (l:p8 M c f i e g K d=true) (m:∀ p ∈ d,m2 p.1 A (p.2 - 1)) (h:(k8 i e g K j M (i4 M c d A)).all (fun s=>!d4 M c f i e K true s.ls s.pz s.ws)=true):O M A K j :=
- cS (Fe l) m h
-lemma On {M c f j e g K:ℕ} {d:W (ℕ×ℕ)} {A l:W ℕ} {i:W H} (q:i=i4 M c d A) (m:p8 M c f j e g K d=true) (o:∀ p ∈ d,m2 p.1 A (p.2 - 1)) (h:(k8 j e g K l M i).all (fun s=>!d4 M c f j e K true s.ls s.pz s.ws)=true):O M A K l:=by subst q;exact Z3 m o h
-abbrev Ar (cell target ngoal m60 guard k:ℕ) (s:g1):aa :=
- !d4 cell target ngoal m60 guard k true s.ls s.pz s.ws
-abbrev Al (cell target ngoal m60 guard k:ℕ) (q:aa×g1):aa :=
- !d4 cell target ngoal m60 guard k q.1 q.2.ls q.2.pz q.2.ws
-lemma eB {K v t:ℕ} {g:W ℕ} (b0:p8 b6 e9 t v 0 0 K []=true) (y:d5.all (fun x=>(land x b6==x)&&(x != 0)&&(x != b6))=true) (a2:(k8 v 0 0 K [] b6 (i4 b6 e9 [] d5)).all (fun s=>g.any (fun m=>s.ws.map H.tt==N m))=true) (a1:∀ m ∈ g,O b6 (N m) K (N m)):Ac b6 K:=by
- have c:=Fe (A:=d5) b0;have a0:=c;unfold z5 at c
- simp only[af,cc,beq_eq,ble_eq,f7,n6,
-  decide_eq_true_eq,bk,ad,bl] at c
- obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨_,_⟩,_⟩,_⟩,_⟩,q⟩,b2⟩,c1⟩,b1⟩,_⟩,
-  n⟩,k⟩,_⟩,_⟩:=c
- let r:=n3 b6 e9 (AF f6)
- have i:∀ w ∈ i4 b6 e9 [] d5,c9 b6 r [] w :=
-  fun w hw=>M3 (k w hw)
- apply cJ;apply Nn;apply Po a0 g6;intro l hl zs hz hp;obtain ⟨d,j⟩:=bs.mp hl;have p:l.Sublist (i4 b6 e9 [] d5):=List.mem_sublists.mp d;obtain ⟨o,z⟩:=af _ _ ▸ j
- have f:(⟨0,0 - e8 l,l⟩:g1) ∈
-   k8 v 0 0 K [] b6 (i4 b6 e9 [] d5):=by
-  unfold k8
-  have h1:=Ek (lanes:=[]) b1 (fun _ h=>by cases h)
-   (i4 b6 e9 [] d5) [] l p
-   (by simpa using n) (by simpa using i)
-   (by simpa using o) (by simpa[q,g8,i1] using z)
-  rw[q];simpa[e8,a8,g8,i1] using h1
- have h:=bk.mp a2 ⟨0,0 - e8 l,l⟩ f;obtain ⟨m,hm,he⟩:=bp.mp h;have e:=beq_iff_eq.mp he;rw[e] at hp;exact bM y (a1 m hm) zs hz hp
 lemma Pa:d5.all (fun x=>(Nat.land x b6==x)&&(x != 0)&&(x != b6))=true:=by decide +kernel
 lemma dB:d5.Nodup:=by decide +kernel
 def c5 (Q M:Nat) (A:W Nat) (k:Nat):=¬ h8 (d6 M) (e5 M) (Q&&&M) k 1 (g3 M A)
-def I4 (Q:Nat) (M d h k i j K:ℕ) (e:W (ℕ×ℕ)) (f:W H)
-  (A:W ℕ):aa :=
- let g:=n3 M d (AF f6)
- beq (land M b6) M &&
- beq d (land Q M)&&!beq d 0&&!beq d M &&
- beq h (xor M d) &&
- beq k (2^g.length - 1) &&
- beq i (g8 e.length) &&
- beq j (i1 K e) &&
- ble K 15 &&
- e.all (fun p=>beq (land p.1 M) p.1 &&
-  !beq (land Q p.1) 0&&!beq (land Q p.1) p.1 &&
-  ble 1 p.2&&ble p.2 (16+K)) &&
- decide (f.map H.tt).Nodup &&
- f.all (I5 M g e) &&
- A.all (fun x=>let y:=land x M;beq y 0||beq y M||(f.map H.tt).contains y) &&
- f.all (fun w=>(A.map (fun x=>land x M)).contains w.tt)
-def Qn (Q:Nat) (M:ℕ) (A:W ℕ) (K:ℕ) (d:W ℕ):Prop:=∀ (zs:W ℕ) (S:ab ℕ),zs.length<=K->S ⊆ g3 M A->(∀ r ∈ d,r&&&M ∈ S)->¬ i9 (d6 M) (e5 M) (Q&&&M) 1 0 zs S
-lemma dI {Q:Nat} {M c p0 k1 m o K:ℕ} {d:W (ℕ×ℕ)} {z:W H} {A k0:W ℕ} (h2:I4 Q M c p0 k1 m o K d z A=true) (hL:∀ p ∈ d,c5 Q p.1 A (p.2 - 1)) (m1:∀ l ∈ z.sublists.filter (fun l=>A7 M k0 l&&o6 k1 m o K l),∀ zs:W ℕ,zs.length<=K->¬ i9 (d6 M) (e5 M) c 1 0 zs (l.map H.tt).toFinset):Qn Q M A K k0:=by
- unfold I4 at h2
- simp only[af,cc,beq_eq,ble_eq,f7,n6,
-  decide_eq_true_eq,bk,ad,bl] at h2
- obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨c3,j⟩,r1⟩,r0⟩,x1⟩,o1⟩,l2⟩,l3⟩,hK15⟩,d1⟩,
-  zc⟩,zb⟩,c1⟩,za⟩:=h2
- have z1:c≠0:=fun he=>by simp[he] at r1
- have z0:c≠M:=fun he=>by simp[he] at r0
- let g:=n3 M c (AF f6)
- have v:∀ pq ∈ g,M.testBit pq.1=true/\c.testBit pq.1=true /\
-   M.testBit pq.2=true/\c.testBit pq.2=false:=R8 M c (AF f6)
- have a1:∀ p ∈ d,p.1&&&M=p.1/\c&&&p.1≠0/\c&&&p.1≠p.1 /\
-   1<=p.2/\¬ h8 (d6 p.1) (e5 p.1) (c&&&p.1) (p.2 - 1) 1 (g3 p.1 A):=by
-  intro p hp;obtain ⟨⟨⟨⟨c2,u2⟩,u1⟩,s0⟩,_⟩:=d1 p hp
-  have a2:c&&&p.1=Q&&&p.1:=by
-   rw[j,be,bf M p.1,c2]
-  refine ⟨c2,?_,?_,s0,?_⟩
-  . rw[a2];intro he;simp[he] at u2
-  . rw[a2];intro he;simp[he] at u1
-  . rw[a2];exact hL p hp
- have y:∀ p ∈ d,1<=p.2/\p.2<=16+K:=by
-  intro p hp;have hc:=d1 p hp;exact ⟨hc.1.2,hc.2⟩
- intro zs S t m0 u3 o0;rw[<- j] at o0;let l:=z.filter (fun w=>decide (w.tt ∈ S));have l0:l ∈ z.sublists:=List.mem_sublists.mpr BC
- have b0:(l.map H.tt).Nodup:=by
-  have r2:(l.map H.tt).Sublist (z.map H.tt):=List.Sublist.map H.tt BC;exact zc.sublist r2
- have i:∀ w ∈ l,c9 M g d w:=fun w hw =>
-  M3 (zb w (bs.mp hw).1)
- have e4:(l.map H.tt).toFinset=S:=by
-  ext x;simp only[l,au,ar,bs,decide_eq_true_eq];constructor
-  . rintro ⟨w,⟨_,y1⟩,rfl⟩;exact y1
-  . intro t3;have d2:=m0 t3;simp only[g3,ba,au,ar] at d2;rcases d2 with ⟨⟨u,b2,rfl⟩,x3,x2⟩;rcases c1 u b2 with (h0 | h1) | s
-    . exact absurd h0 x3
-    . exact absurd h1 x2
-    . obtain ⟨w,p1,d3⟩:=ar.mp s;exact ⟨w,⟨p1,d3.symm ▸ t3⟩,d3⟩
- have hpor':i9 (d6 M) (e5 M) c 1 0 zs (l.map H.tt).toFinset:=e4 ▸ o0;have htr':=j7 hpor'
- have h3:l.length<=K+1:=by
-  have:=l9 htr';rw[br b0,bt] at this;omega
- have t2:=L1 K d (by omega)
-  (fun p hp=>⟨(y p hp).1,by have:=(y p hp).2;omega⟩)
- have e2:=H9 i (by omega)
- have b1:=k7 d.length (i1 K d) (e8 l) t2.1 e2.1 (fun f e=>by
-  have s:d.getD f (0,0) ∈ d:=by
-   rw[cn,co e];exact bu e
-  have:=y _ s;rw[t2.2 f e,(e2.2 f e).1];have:=(e2.2 f e).2;omega)
- have l1:l7 (fun M'=>g3 M' A) d K 1 (o - e8 l) l:=by
-  rw[l3];refine ⟨b1.1,fun f e=>?_⟩
-  have s:d.getD f (0,0) ∈ d:=by
-   rw[cn,co e];exact bu e
-  have zj:=a1 _ s;have hlb:=y _ s;rw[b1.2 f e,t2.2 f e,(e2.2 f e).1];have hsl:=(e2.2 f e).2;refine ⟨by omega,0,0,g3 (d.getD f (0,0)).1 A,by omega,cv _,?_,by omega⟩;intro w hw;have e1:w ∈ z:=(bs.mp hw).1;obtain ⟨u,b2,p2⟩:=ar.mp (za w e1)
-  have x4:w.tt&&&(d.getD f (0,0)).1=u&&&(d.getD f (0,0)).1:=by
-   rw[<- p2,be,bf M _,zj.1]
-  rw[x4];by_cases h0:u&&&(d.getD f (0,0)).1=0
-  . exact inl h0
-  . by_cases h1:u&&&(d.getD f (0,0)).1=(d.getD f (0,0)).1
-    . exact inr (inl h1)
-    . exact inr (inr (ba.mpr ⟨au.mpr (ar.mpr ⟨u,b2,rfl⟩),h0,h1⟩))
- have f4:(o - e8 l)&&&m=m:=by
-  rw[l2];exact H3 (avM_fn:=fun M'=>g3 M' A) a1 b0 i l1 htr' t
- have zi:l.isEmpty=false:=by
-  cases hl:l
-  . exfalso;have h1:=H1 v i htr';rw[hl,z6] at h1
-    have k3:0 < g.length:=by
-     have v2:∃ b < f6,M.testBit b=true/\c.testBit b=true:=by
-      by_contra k;push Not at k;apply z1;apply ao;intro b;rw[ch];by_cases h4:b < f6
-      . by_cases a0:M.testBit b=true
-        . exact cw.mpr (k b h4 a0)
-        . have s1:M.testBit b=false:=cw.mpr a0;rw[j,al,s1,bh]
-      . have a0:M.testBit b=false:=by
-         have:=congrArg (fun n=>n.testBit b) c3;rw[al,w4] at this;simp[h4] at this;exact this
-        rw[j,al,a0,bh]
-     have w0:∃ b < f6,M.testBit b=true/\c.testBit b=false:=by
-      by_contra k;push Not at k;apply z0;apply ao;intro b;by_cases h4:b < f6
-      . by_cases a0:M.testBit b=true
-        . have y2:c.testBit b=true:=by
-           cases h:c.testBit b
-           . exact absurd h (k b h4 a0)
-           . rfl
-          rw[y2,a0]
-        . have s1:M.testBit b=false:=cw.mpr a0;rw[j,al,s1,bh]
-      . have a0:M.testBit b=false:=by
-         have:=congrArg (fun n=>n.testBit b) c3;rw[al,w4] at this;simp[h4] at this;exact this
-        rw[j,al,a0,bh]
-     obtain ⟨p,s0,zg,zf⟩:=v2;obtain ⟨q,ze,zd,z2⟩:=w0
-     have s:(p,q) ∈ g:=by
-      simp only[g,Z4,M5,AZ,ar,bs,List.mem_range,
-       af,cc]
-      exact ⟨p,⟨s0,zg,zf⟩,q,⟨ze,zd,z2⟩,rfl⟩
-     exact BH s
-    have hpow:1 < 2^g.length:=Nat.one_lt_pow (Nat.ne_of_gt k3) (by decide);omega
-  . rfl
- have zh:o6 k1 m o K l=true:=by
-  unfold o6;simp only[zi,ah,ai,af,ble_eq,beq_eq,f7];refine ⟨⟨⟨h3,f4⟩,?_⟩,?_⟩
-  . rw[o1];cases w1:beq l.length (K+1)
-    . simp only[ah];exact H1 v i htr'
-    . simp only[ag];exact H0 v b0 i htr' t (beq_eq.mp w1)
-  . split_ifs with h
-    . rw[o1];exact Y9 v b0 i htr' t h
-    . rfl
- have k2:A7 M k0 l=true:=by
-  simp only[A7,bk,f7,bl];intro r hr;have v1:=u3 r hr;rw[<- e4] at v1;exact au.mp v1
- have e3:l ∈ z.sublists.filter (fun l=>A7 M k0 l&&o6 k1 m o K l) :=
-  bs.mpr ⟨l0,by simp[k2,zh]⟩
- exact m1 l e3 zs t hpor'
-lemma gK {Q:Nat} {M d a2 c2 j f K:ℕ} {c:W (ℕ×ℕ)} {m:W H} {A k2:W ℕ} (b2:I4 Q M d a2 c2 j f K c m A=true) (hL:∀ p ∈ c,c5 Q p.1 A (p.2 - 1)) (k1:(k8 c2 j f K k2 M m).all (fun s=>!d4 M d a2 c2 j K true s.ls s.pz s.ws)=true):Qn Q M A K k2:=by
- have m1:=b2;unfold I4 at b2
- simp only[af,cc,beq_eq,ble_eq,f7,n6,
-  decide_eq_true_eq,bk,ad,bl] at b2
- obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨r0,l1⟩,l3⟩,l2⟩,h4⟩,d3⟩,r⟩,t⟩,p2⟩,v⟩,
-  k⟩,x⟩,hcov_inpw⟩,n⟩:=b2
- have s0:d≠0:=fun he=>by simp[he] at l3
- have r2:d≠M:=fun he=>by simp[he] at l2
- let a1:=n3 M d (AF f6)
- have h3:∀ pq ∈ a1,M.testBit pq.1=true/\d.testBit pq.1=true /\
-   M.testBit pq.2=true/\d.testBit pq.2=false:=R8 M d (AF f6)
- have o:∀ p ∈ c,p.1&&&M=p.1/\d&&&p.1≠0/\d&&&p.1≠p.1 /\
-   1<=p.2/\¬ h8 (d6 p.1) (e5 p.1) (d&&&p.1) (p.2 - 1) 1 (g3 p.1 A):=by
-  intro p hp;obtain ⟨⟨⟨⟨b0,p0⟩,o1⟩,s1⟩,_⟩:=v p hp
-  have q:d&&&p.1=Q&&&p.1:=by
-   rw[l1,be,bf M p.1,b0]
-  refine ⟨b0,?_,?_,s1,?_⟩
-  . rw[q];intro he;simp[he] at p0
-  . rw[q];intro he;simp[he] at o1
-  . rw[q];exact hL p hp
- have h:∀ p ∈ c,1<=p.2/\p.2<=16+K:=fun p hp=>⟨(v p hp).1.2,(v p hp).2⟩;have y:∀ w ∈ m,c9 M a1 c w:=fun w hw=>M3 (x w hw);apply dI m1 hL;intro l hl zs e3 d2;obtain ⟨a0,e2⟩:=bs.mp hl;have i:l.Sublist m:=List.mem_sublists.mp a0;obtain ⟨e4,m0⟩:=af _ _ ▸ e2
- have c1:(⟨0,f - e8 l,l⟩:g1) ∈ k8 c2 j f K k2 M m:=by
-  unfold k8;rw[d3,r,t]
-  have h1:=Ek p2 h m [] l i
-   (by simpa using k) (by simpa using y)
-   (by simpa using e4) (by simpa[d3,r,t] using m0)
-  simpa[e8,a8] using h1
- have c3:∀ w ∈ l,c9 M a1 c w:=fun w hw=>y w (i.subset hw);have e1:(l.map H.tt).Nodup:=k.sublist (i.map H.tt);have htr':=j7 d2
- have p1:l.length<=K+1:=by
-  have:=l9 htr';rw[br e1,bt] at this;omega
- have o0:=L1 K c (by omega)
-  (fun p hp=>⟨(h p hp).1,by have:=(h p hp).2;omega⟩)
- have d1:=H9 c3 (by omega)
- have z:=k7 c.length (i1 K c) (e8 l) o0.1 d1.1 (fun g e=>by
-  have b1:c.getD g (0,0) ∈ c:=by
-   rw[cn,co e];exact bu e
-  have:=h _ b1;rw[o0.2 g e,(d1.2 g e).1];have:=(d1.2 g e).2;omega)
- have k0:l7 (fun t2=>g3 t2 A) c K 1 (f - e8 l) l:=by
-  rw[t];refine ⟨z.1,fun g e=>?_⟩
-  have b1:c.getD g (0,0) ∈ c:=by
-   rw[cn,co e];exact bu e
-  have f4:=o _ b1;have hlb:=h _ b1;rw[z.2 g e,o0.2 g e,(d1.2 g e).1];have hsl:=(d1.2 g e).2;refine ⟨by omega,0,0,g3 (c.getD g (0,0)).1 A,by omega,cv _,?_,by omega⟩;intro w hw;obtain ⟨u,k3,l0⟩:=ar.mp (n w (i.subset hw))
-  have r1:w.tt&&&(c.getD g (0,0)).1=u&&&(c.getD g (0,0)).1:=by
-   rw[<- l0,be,bf M _,f4.1]
-  rw[r1];by_cases h0:u&&&(c.getD g (0,0)).1=0
-  . exact inl h0
-  . by_cases h1:u&&&(c.getD g (0,0)).1=(c.getD g (0,0)).1
-    . exact inr (inl h1)
-    . exact inr (inr (ba.mpr ⟨au.mpr (ar.mpr ⟨u,k3,rfl⟩),h0,h1⟩))
- have h1:=Ey (avM_fn:=fun t2=>g3 t2 A) s0 r2 h3 o K true 0
-  (f - e8 l) zs l e1 c3 k0 d2 e3
- rw[<- h4,<- d3,<- r] at h1;have h2:=bk.mp k1 ⟨0,f - e8 l,l⟩ c1;change !d4 M d a2 c2 j K true 0 (f - e8 l) l=true at h2;rw[h1] at h2;exact BM h2
-lemma Qp {M T ng d gd bi k:Nat} {A:W Nat} {ds:W (Nat×Nat)}
- (h:I4 T M T ng d gd bi k ds (i4 M T ds A) A=true)
- (hs:∀ p ∈ ds,c5 T p.1 A (p.2-1))
- (hd:(k8 d gd bi k [] M (i4 M T ds A)).all
- (fun s=>!d4 M T ng d gd k true s.ls s.pz s.ws)=true):c5 T M A k:=by
- have e:=gK h hs hd;intro hb;obtain ⟨zs,hl,S,hS,f⟩:=Oy hb;exact e zs S hl hS (fun _ hh=>nomatch hh) f
 lemma eV {M E z:Nat} {A:ab Nat}
   (sub:M&&&E=M) (b:aa)
   (h:An (d6 M) (e5 M) b A z) (f:Nat->Nat)
@@ -2596,17 +1806,6 @@ lemma q24 (code:Nat) {M M' T T' k:Nat} {A A':W Nat}
  unfold At at ok;dsimp only at ok;simp only[af,beq_iff_eq,bk,bl] at ok;obtain ⟨⟨hm,ht⟩,coverage⟩:=ok;intro b;have on:=Oa (Gm 64 code) M (T&&&M) k 1 (g3 M A) b;rw[hm,ht] at on;apply h;apply R6 on;intro y hy;obtain ⟨x,hx,rfl⟩:=Finset.mem_image.mp hy;exact Nq.mp (coverage x (Nq.mpr hx))
 lemma F (code:Nat) {M M' T T' k:Nat} {A A':W Nat}
  (p:c5 T' M' A' k) (ok:At code M M' T T' A A'=true:=by decide +kernel):c5 T M A k:=q24 code ok p
-lemma c8 {M T k:Nat} {A:W Nat} (d:Nat)
- (h:I4 T M T (M^^^T) d 0 0 k [] (i4 M T [] A) A=true:=by decide +kernel)
- (hd:(k8 d 0 0 k [] M (i4 M T [] A)).all
- (fun s=>!d4 M T (M^^^T) d 0 k true s.ls s.pz s.ws)=true:=by decide +kernel):c5 T M A k :=
- Qp h g6 hd
-lemma a7 {M T k:Nat} {A:W Nat} {ds:W (Nat×Nat)} (d gd bi:Nat)
- (hs:∀ p ∈ ds,c5 T p.1 A (p.2-1))
- (h:I4 T M T (M^^^T) d gd bi k ds (i4 M T ds A) A=true:=by decide +kernel)
- (hd:(k8 d gd bi k [] M (i4 M T ds A)).all
- (fun s=>!d4 M T (M^^^T) d gd k true s.ls s.pz s.ws)=true:=by decide +kernel):c5 T M A k :=
- Qp h hs hd
 lemma x6 (a d K:Nat) (U':W Nat) (f:Nat->Nat)
  (all:∀ j ∈ AF (2^d),Ai d j K U')
  (sub:b6&&&x7 d=b6:=by decide +kernel)
@@ -2614,535 +1813,899 @@ lemma x6 (a d K:Nat) (U':W Nat) (f:Nat->Nat)
  (eq:(g3 b6 (N a)).image f=U'.toFinset:=by decide +kernel):O b6 (N a) K (N a) :=
  dZ a d K U' f sub ok eq all
 abbrev I (M a k:Nat):=c5 e9 M (N a) k
-abbrev N3 (a:Nat) (ds:W (Nat×Nat)):=∀ p ∈ ds,I p.1 a (p.2-1)
-lemma V {a:Nat}:N3 a []:=g6
-lemma B {M a k:Nat} {ds:W (Nat×Nat)} (p:I M a k) (q:N3 a ds):N3 a ((M,k+1)::ds) :=
- J (P:=fun x:Nat×Nat=>I x.1 a (x.2-1)) p q
-lemma G {M a b k:Nat} (p:I M b k)
- (ok:At 0 M M e9 e9 (N a) (N b)=true:=by decide +kernel):I M a k :=
- F 0 p ok
-lemma a9 {T a:Nat} {ds:W (Nat×Nat)} (p:N3 a ds)
- (ok:ds.all (fun x=>(T&&&x.1)==(e9&&&x.1))=true:=by decide +kernel) :
- ∀ x ∈ ds,c5 T x.1 (N a) (x.2-1):=by
- intro x hx;have e:=beq_iff_eq.mp (bk.mp ok x hx);simpa only[c5,e] using p x hx
-lemma a5 {M a k:Nat} (p:c5 (e9&&&M) M (N a) k):I M a k:=by
- simpa only[I,c5,be,ce] using p
-lemma c4 {M a k:Nat} {e:W Nat} {ds:W (Nat×Nat)}
- (d gd bi:Nat) (p:N3 a ds)
- (ok:p8 M (e9&&&M) (M^^^(e9&&&M)) d gd bi k ds=true:=by decide +kernel)
- (hd:(k8 d gd bi k e M (i4 M (e9&&&M) ds (N a))).all
- (fun s=>!d4 M (e9&&&M) (M^^^(e9&&&M)) d gd k true s.ls s.pz s.ws)=true:=by decide +kernel) :
- O M (N a) k e:=Z3 ok p hd
-lemma T4 {M a k:Nat} {ds:W (Nat×Nat)} (d gd bi:Nat) (p:N3 a ds)
- (ok:p8 M (e9&&&M) (M^^^(e9&&&M)) d gd bi k ds=true:=by decide +kernel)
- (hd:([⟨0,Nat.sub bi (e8 (i4 M (e9&&&M) ds (N a))),i4 M (e9&&&M) ds (N a)⟩]:W g1).all
- (fun s=>!d4 M (e9&&&M) (M^^^(e9&&&M)) d gd k true s.ls s.pz s.ws)=true:=by decide +kernel) :
- O M (N a) k (N a):=bA ok p hd
-lemma b7 (w:ℕ) {M K:ℕ} {A d c:W ℕ}
- (g:O M d K c) (f:O M A K (w::c))
- (e:A.all (fun a=>a==w||d.contains a)=true:=by decide +kernel):O M A K c:=q28 w e g f
-lemma b8 {M K:ℕ} {A d c:W ℕ} (h:O M A K c)
- (e:c.all (fun r=>d.contains r)=true:=by decide +kernel):O M A K d:=q27 e h
 lemma N1 {M_sub K_sub K m:ℕ} (p:m2 M_sub (N m) K_sub)
  (h:Ew M_sub K_sub K (N m)=true:=by decide +kernel):O b6 (N m) K (N m) :=
  aP Pa dB h p
-abbrev hV:=1048575
-abbrev hW:=65535
-abbrev hX:=17476
-abbrev hY:=34952
-abbrev hZ:=0x7fffffffffffffff
-abbrev h0:=34359738367
-abbrev h1:=31744
-abbrev h2:=45243
-abbrev h3:=47883
-abbrev h4:=53469
-abbrev ia:=8521760
-abbrev ib:=33825
-abbrev ic:=67650
-abbrev id:=135300
-abbrev ie:=270600
-abbrev ig:=30576
-abbrev ih:=0xa04b08d0ce1011421831cf204208
-abbrev ii:=0x4d0820c310414f1851c6210
-abbrev ij:=133152
-abbrev ik:=28791
-abbrev il:=30471
-abbrev im:=32767
-abbrev io:=0x8d0c310414518e1c62101c7
-abbrev ip:=0x8a0c310c14d18e1d0204205206207208
-abbrev iq:=60942
-abbrev ir:=0xffffffffffffffff
-abbrev it:=30583
-abbrev iu:=1015808
-abbrev iv:=777975
-abbrev iw:=61440
-abbrev ix:=262143
-abbrev iy:=0x820820820820
-abbrev iz:=65520
-abbrev iA:=0xd04e08f0d01011421831c42052462872c8
-abbrev iB:=0xa0410820c310b14c18e1cf210
-abbrev iC:=980925
-abbrev iD:=0x4b0820c310c14d18f1d0204205206207208
-abbrev iE:=34905131040
-abbrev iH:=1014750
-abbrev iI:=913275
-abbrev iJ:=0xb04c08d0cf1011501821c32041861c7208
-abbrev iK:=642067
-abbrev iL:=541200
-abbrev iM:=0xffffffffffffff
-abbrev iO:=0xe0410850c908f1421861ca0d01c32872cb2c4
-abbrev iP:=10383399
-abbrev iT:=0xa0410820c310b1441851c620c1c7
-abbrev iU:=0xa04b08c0ce10f1411821c32101441851c61c7
-abbrev iV:=0xa04c08d0ce1011421901c32041c7208
-abbrev iW:=494143325
-abbrev iX:=0xca10b14d18e1cf204205206207208
-abbrev iY:=0xffffffffffffffffffffffff
-abbrev iZ:=0x450890cd18a1ce2cf
-abbrev i0:=0x8a0c310414518c1c6207
-abbrev i5:=0x4b0820c310414c1851c6207208
-abbrev ja:=0x404508600d0410821831ce20f
-abbrev jb:=0xe0410820c310f1441851c62101c7
-abbrev jc:=0x7ffffffffffffffffffffffff
-abbrev jd:=0x110410850c908d1521821c60ca0ce2932c32c70cb3d42c4
-abbrev je:=0x520850c908d1421931c60ca0ce2832d42870cb3c43cc
-abbrev jf:=0xcd1041451861ce20f
-abbrev jg:=31138514781
-abbrev jh:=7518056903
-abbrev ji:=4294967295
-abbrev jj:=0x4408a04b1071421cc20f088143
-abbrev jk:=0x4a08b10714210e1cf205148206
-abbrev jl:=0x4508d0c918e1ca0c31c72902cb
-abbrev jm:=0x200a0850cb08814118d08420f147
-abbrev jn:=0x404508600a04b08d18e1cf201202203207208
-abbrev jo:=0x208a0c310c14d18e1d0205206208
-abbrev jp:=0x200608a0cd10300700b1ce2012cf
-abbrev jq:=0xa04b08e0cf1101411931d4204147085208
-abbrev jr:=0xa0410911071531021d4205208
-abbrev js:=0x4d0850c908214f1861ca0c31d02872cb2c8
-abbrev jt:=0xa04c08e0cf1111531811d4202183204185206208
-abbrev ju:=0x4a0901071421131d4205148206
-abbrev jv:=0x820820820820820
-abbrev jw:=0xa04d08110714e10f1c2205088
-abbrev jx:=0xfffffffffffffff
-abbrev jy:=0xcd10414f1901d12122542852c62872c82892ca
-abbrev jz:=0x4408b04c10714f1101d12140460491021c5
-abbrev jA:=0x304104e0c210414f1901d12132542872c52c62c82c92ca
-abbrev jB:=0x208a0c310c14d18e1d02080c7109145
-abbrev jC:=0xfffffffffffffffffffffffff
-abbrev jD:=0x20820820820820820820820820
-abbrev jE:=0xb04c0890ca10d1431841c114218e1c7148
-abbrev jF:=0x304110b14918a1cc147145
-abbrev jG:=0x4d0850c908214f1861ca1d0288
-abbrev jH:=0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-abbrev jI:=0x40040000000000000000
-abbrev jJ:=0x40000000040040000001000
-abbrev jK:=0x41001041000000000040000040
-abbrev jL:=0x40001001000000041041000
-abbrev jM:=0x40040000041001000041
-abbrev jN:=0x41001001000001001000040001
-abbrev jO:=0x1040000001040040000001000
-abbrev jP:=0x40040040000000000041000000
-abbrev jQ:=0x1000000001000040000
-abbrev jR:=0x1000000001001000041001
-abbrev jS:=0x1001000040000040001000041
-abbrev jT:=0x40001041001041000040000040
+private def planeWire (w lo hi : Nat) : H :=
+ let sep := lo ^^^ hi
+ let pos := lo &&& sep
+ ⟨w,lo,hi,pos,sep,sep ^^^ pos,0,0,0,0⟩
+private def pairAudit (M T : Nat) (P : List (Nat × Nat)) : Bool :=
+ P.all (fun q=>M.testBit q.1 && T.testBit q.1 && M.testBit q.2 && !T.testBit q.2)
+private theorem checkedPairs {M T : Nat} {P : List (Nat × Nat)} (v : pairAudit M T P=true) :
+ ∀ q ∈ P,M.testBit q.1=true ∧ T.testBit q.1=true ∧ M.testBit q.2=true ∧ T.testBit q.2=false := by
+ intro q h
+ have p := List.all_eq_true.mp v q h
+ simp only [Bool.and_eq_true,Bool.not_eq_true'] at p
+ exact ⟨p.1.1.1,p.1.1.2,p.1.2,p.2⟩
+private abbrev FrameOK (P : List (Nat × Nat)) (M T d : Nat) (A : List Nat) (ds : List (Nat × Nat)) (D : List H) :=
+ T&&&M=T ∧ T≠0 ∧ T≠M ∧ d=2^P.length-1 ∧
+ (D.map H.tt).toFinset=g3 M A ∧ (D.map H.tt).Nodup ∧ pairAudit M T P=true ∧ D.all (I5 M P ds)=true
+private def fitsStock (d K : Nat) (ws : List H) : Bool :=
+ (a8 true ws == d) && decide (ws.length ≤ K+1) &&
+ (if ws.length=K+1 then a8 false ws == d else true) &&
+ (if ws.length=K then h7 d ws else true)
+private def stockWalk {α : Type} (cut fit visit : List α → Bool) : List α → List α → Bool
+ | [],p => if fit p then visit p else true
+ | x::xs,p => if cut (p++x::xs) then stockWalk cut fit visit xs p && stockWalk cut fit visit xs (p++[x]) else true
+private theorem stockWalkMem {α : Type} {cut fit visit : List α → Bool}
+ (upper : ∀ {l r}, l.Sublist r → fit l=true → cut r=true) {xs ys : List α} (s : xs.Sublist ys) :
+ ∀ p, fit (p++xs)=true → stockWalk cut fit visit ys p=true → visit (p++xs)=true := by
+ induction s with
+ | slnil =>
+   intro p h v
+   simp only [List.append_nil] at h ⊢
+   simpa only [stockWalk,h,ite_true] using v
+ | @cons xs ys x s ih =>
+   intro p h v
+   have c := upper ((s.cons x).append_left p) h
+   rw [stockWalk,ite_eq_left c] at v
+   exact ih p h (Bool.and_eq_true_iff.mp v).1
+ | @cons_cons xs ys x s ih =>
+   intro p h v
+   have c := upper ((s.cons_cons x).append_left p) h
+   rw [stockWalk,ite_eq_left c] at v
+   simpa only [List.append_assoc,List.singleton_append] using
+     ih (p++[x]) (by simpa only [List.append_assoc,List.singleton_append] using h)
+       (Bool.and_eq_true_iff.mp v).2
+private def upperBits (d : Nat) (ws : List H) := (d &&& a8 true ws) == d
+private theorem stockBound {d K : Nat} {l r : List H} (s : l.Sublist r) (h : fitsStock d K l=true) :
+ upperBits d r=true := by
+ have sep := beq_iff_eq.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).1).1).1
+ apply beq_iff_eq.mpr
+ rw [←sep]
+ apply Nat.eq_of_testBit_eq
+ intro b
+ simp only [Nat.testBit_and,j3]
+ cases c : l.any (fun w => (d8 true w).testBit b) with
+ | false => rfl
+ | true =>
+   obtain ⟨w,hw,e⟩ := List.any_eq_true.mp c
+   rw [List.any_eq_true.mpr ⟨w,s.subset hw,e⟩]
+   rfl
+private def allStocks (d K : Nat) (D : List H) (accept : List H → Bool) :=
+ stockWalk (upperBits d) (fitsStock d K) accept D []
+private theorem stockPass {d K : Nat} {D ws : List H} {accept : List H → Bool}
+ (a : allStocks d K D accept = true) (s : ws.Sublist D) (e : fitsStock d K ws = true) :
+ accept ws = true := by
+ exact stockWalkMem stockBound s [] e a
+private theorem traceStock {M T d K : Nat} {A : List Nat} {ds : List (Nat × Nat)} {D : List H}
+ {P : List (Nat × Nat)} (f : FrameOK P M T d A ds D) {S : Finset Nat} (sub : S ⊆ g3 M A) {zs : List Nat}
+ (tr : i9 (d6 M) (e5 M) T 1 0 zs S) (len : zs.length ≤ K) :
+ ∃ ws : List H, ws.Sublist D ∧ (ws.map H.tt).toFinset=S ∧ (ws.map H.tt).Nodup ∧
+ (∀ w ∈ ws,c9 M P ds w) ∧ fitsStock d K ws = true := by
+ obtain ⟨_,_,_,rfl,pins,nd,apairs,wf⟩ := f
+ let ws := D.filter (fun w => decide (w.tt ∈ S))
+ have sl : ws.Sublist D := List.filter_sublist
+ have eqS : (ws.map H.tt).toFinset = S := by
+   ext x
+   simp only [ws,List.mem_toFinset,List.mem_map,List.mem_filter,decide_eq_true_eq]
+   constructor
+   · rintro ⟨w,⟨_,hw⟩,rfl⟩; exact hw
+   · intro hx
+     have mem : x ∈ (D.map H.tt).toFinset := pins.symm ▸ sub hx
+     obtain ⟨w,hw,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp mem)
+     exact ⟨w,⟨hw,hx⟩,rfl⟩
+ rw [←eqS] at tr
+ have nd' := nd.sublist (sl.map H.tt)
+ have wf' : ∀ w ∈ ws,c9 M P ds w :=
+   fun w hw => M3 (List.all_eq_true.mp wf w (sl.subset hw))
+ have ftrace := j7 tr
+ have hp := checkedPairs apairs
+ have cnt := l9 ftrace
+ rw [List.toFinset_card_of_nodup nd',List.length_map] at cnt
+ refine ⟨ws,sl,eqS,nd',wf',?_⟩
+ simp only [fitsStock,Bool.and_eq_true_iff]
+ refine ⟨⟨⟨beq_iff_eq.mpr (H1 hp wf' ftrace),decide_eq_true (by omega)⟩,?_⟩,?_⟩
+ · split
+   next h => exact beq_iff_eq.mpr (H0 hp nd' wf' ftrace len h)
+   next => rfl
+ · split
+   next h => exact Y9 hp nd' wf' ftrace len h
+   next => rfl
+private theorem bareMinor {M T k : Nat} {A : List Nat} (P : List (Nat × Nat)) (D : List H) (d : Nat)
+ (frame : FrameOK P M T d A [] D := by decide +kernel)
+ (audit : allStocks d k D (fun ws => !d4 M T (M^^^T) d 0 k true 0 0 ws) = true := by decide +kernel) :
+ c5 T M A k := by
+ intro bad
+ obtain ⟨zs,len,S,sub,tr⟩ := Oy bad
+ rw [frame.1] at tr
+ obtain ⟨ws,sl,eqS,nd,wf,fit⟩ := traceStock frame sub tr len
+ rw [←eqS] at tr
+ have inv : l7 (fun _ => ∅) [] k 1 0 ws := ⟨by decide,by simp⟩
+ have found := Ey frame.2.1 frame.2.2.1 (checkedPairs frame.2.2.2.2.2.2.1)
+   (a4:=[]) (fun _ h => nomatch h) k true 0 0 zs ws nd wf inv tr len
+ have rejected := stockPass audit sl fit
+ rw [frame.2.2.2.1] at rejected
+ change d4 M T (M^^^T) (2^P.length-1) 0 k true 0 0 ws = true at found
+ simp only [found,Bool.not_true,Bool.false_eq_true] at rejected
+private abbrev SeedLayout (A : List Nat) (ds : List (Nat × Nat))
+ (K bi : Nat) (D : List H) :=
+ K ≤ 30 ∧ bi < 64^ds.length ∧ ∀ i : Fin ds.length,
+ let lane := ds.getD i.val (0,0)
+ K+1 ≤ c7 bi i.val ∧ c7 bi i.val ≤ 62 ∧ c7 bi i.val + lane.2 = 32+K ∧
+ ∀ w ∈ D, w.tt&&&lane.1=0 ∨ w.tt&&&lane.1=lane.1 ∨ w.tt&&&lane.1 ∈ g3 lane.1 A
+private theorem seedInvariant {M A ds K bi D P ws} (h : SeedLayout A ds K bi D)
+ (sl : ws.Sublist D) (wf : ∀ w ∈ ws,c9 M P ds w) (n : ws.length ≤ K+1) :
+ l7 (fun f => g3 f A) ds K 1 (bi-e8 ws) ws := by
+ obtain ⟨limit,width,each⟩ := h
+ have pack := H9 wf (by omega)
+ have le : ∀ i < ds.length,c7 (e8 ws) i ≤ c7 bi i := by
+   intro i hi
+   have col := pack.2 i hi
+   rw [col.1]
+   exact col.2.trans (n.trans (each ⟨i,hi⟩).1)
+ have diff := k7 ds.length bi (e8 ws) width pack.1 le
+ refine ⟨diff.1,?_⟩
+ intro i hi
+ obtain ⟨low,high,total,pins⟩ := each ⟨i,hi⟩
+ have col := pack.2 i hi
+ dsimp only at low high total pins ⊢
+ rw [diff.2 i hi,col.1]
+ refine ⟨by omega,0,0,_,by decide,Finset.Subset.refl _,fun w hw => pins w (sl.subset hw),?_⟩
+ omega
+private def liveSeed (M T d K bi : Nat) (ds : List (Nat × Nat)) (ws : List H) :=
+ let pz := bi - e8 ws
+ let guardBits := g8 ds.length
+ (pz &&& guardBits != guardBits) || !d4 M T (M^^^T) d guardBits K true 0 pz ws
+private theorem seededMinor {M T K : Nat} {A : List Nat} (P ds : List (Nat × Nat))
+ (D : List H) (d bi : Nat) (facts : ∀ p ∈ ds,c5 T p.1 A (p.2-1))
+ (frame : FrameOK P M T d A ds D := by decide +kernel)
+ (bounds : ∀ p ∈ ds,p.1&&&M=p.1 ∧ T&&&p.1≠0 ∧ T&&&p.1≠p.1 ∧ 1≤p.2 := by decide +kernel)
+ (layout : SeedLayout A ds K bi D := by decide +kernel)
+ (audit : allStocks d K D (liveSeed M T d K bi ds) = true := by decide +kernel) :
+ c5 T M A K := by
+ intro bad
+ obtain ⟨zs,len,S,sub,tr⟩ := Oy bad
+ rw [frame.1] at tr
+ obtain ⟨ws,sl,eqS,nd,wf,fit⟩ := traceStock frame sub tr len
+ rw [←eqS] at tr
+ have laws : ∀ p ∈ ds,p.1&&&M=p.1 ∧ T&&&p.1≠0 ∧ T&&&p.1≠p.1 ∧ 1≤p.2 ∧
+   ¬ h8 (d6 p.1) (e5 p.1) (T&&&p.1) (p.2-1) 1 (g3 p.1 A) := by
+   intro p hp
+   obtain ⟨x,y,z,v⟩ := bounds p hp
+   exact ⟨x,y,z,v,facts p hp⟩
+ have dead := stockPass audit sl fit
+ unfold liveSeed at dead
+ have n := of_decide_eq_true (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp fit).1).1).2
+ have inv := seedInvariant layout sl wf n
+ have keep := H3 laws nd wf inv (j7 tr) len
+ have hit := Ey frame.2.1 frame.2.2.1 (checkedPairs frame.2.2.2.2.2.2.1) laws K true 0 (bi-e8 ws) zs ws nd wf inv tr len
+ rw [frame.2.2.2.1] at dead
+ simp [keep,hit] at dead
+def rootBits (xs : List Nat) := xs.foldl (fun a x =>
+  Nat.lor a (Nat.shiftLeft 1 (Nat.land (Nat.shiftRight 0x4000600037a2000195080b0 (Nat.mul 4 (Nat.mod x 23))) 15))) 0
+def rootHit (g xs : List Nat) :=
+  let m := rootBits xs
+  g.contains m && (xs == N m)
+private theorem bareCover {K d : Nat} (P : List (Nat × Nat)) (D : List H) (ms : List Nat)
+ (frame : FrameOK P b6 e9 d d5 [] D)
+ (hits : allStocks d K D (fun ws => rootHit ms (ws.map H.tt)) = true)
+ (roster : ∀ m ∈ ms,O b6 (N m) K (N m)) : Ac b6 K := by
+ intro bad
+ obtain ⟨zs,len,S,sub,tr⟩ := Oy bad
+ rw [frame.1] at tr
+ obtain ⟨ws,sl,eqS,_,_,fit⟩ := traceStock frame sub tr len
+ have ok := Bool.and_eq_true_iff.mp (stockPass hits sl fit)
+ have key := List.contains_iff_mem.mp ok.1
+ have eq := beq_iff_eq.mp ok.2
+ rw [←eqS,eq] at tr
+ exact bM Pa (roster _ key) zs len tr
+
+abbrev gz:=1048575
+abbrev gA:=65535
+abbrev gB:=17476
+abbrev gE:=135300
+abbrev gF:=270600
+abbrev gI:=0x820c32042852c63073883c9
+abbrev gJ:=1712164
+abbrev gL:=12884902469
+abbrev gM:=0x1411821c32442852c63473883c9
+abbrev gN:=0x821031441c52463c74484c9
+abbrev gR:=77309411904
+abbrev gS:=146028896256
+abbrev gT:=2542630756390
+abbrev gU:=0x66130c000000
+abbrev gX:=0xc31041451c63073483c9
+abbrev gY:=0x410821032c43053864074484c9
+abbrev gZ:=0xc21031442052463c74884c9
+abbrev g0:=0x850c90821861ca0c32872cb3043883cc
+abbrev ha:=0x481582604705909a03a46ac7bc8
+abbrev hb:=0x1c12c43424459099879c8b03c06
+abbrev hc:=0x6816c4802845909a47a88b43b86
+abbrev hd:=0x21851c4909943986ac8b07
+private def unitsam:List H:=[planeWire 7 63 12483,planeWire 56 4032 49932,planeWire 73 258048 20805,planeWire 146 4032 74898]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma am:c5 84 511 [7,56,73,146] 7:=bareMinor (Gm 64 0x189188186184182181109108106104102101089088086084082081) unitsam 262143
+private def unitsav:List H:=[planeWire 3 3 5,planeWire 5 12 5]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma av:c5 6 15 [3,5] 3:=bareMinor (Gm 64 0x84081044041) unitsav 15
+private def unitsaA:List H:=[⟨7,255,69905,238,70126,69888,1,0,1,64⟩,⟨56,3840,419430,2304,420198,417894,64,0,64,1⟩,⟨73,61455,139810,53261,184877,131616,64,0,64,1⟩,⟨146,983040,349525,655360,677205,21845,1,0,1,64⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma aA:c5 229 511 [7,56,73,146] 7:=seededMinor (Gm 64 0x1c91c51c41c2189185184182149145144142089085084082009005004002) [(360,4),(390,4)] unitsaA 1048575 2275 (J (F 0xc1142183204 av) (J (F 4468948873732 av) g6))
+private def unitsaB:List H:=[⟨15,67108863,9024825867895297,66846206,9024825934478846,9024825867632640,65,0,65,4096⟩,⟨240,34292629504,0x1c0e07038381c0e,33353105408,0x1c0e077c4381c0e,0x1c0e07000381c0e,0,0,0,4161⟩,⟨3840,0xff800000000,0xe070381c0c0e070,0xc7800000000,0xe070c79c0c0e070,0xe070001c0c0e070,4096,0,4096,65⟩,⟨4369,8989607068697087,0x241209048082412,8672947719897581,0x25ed090480825ed,0x240009048082400,64,0,64,4097⟩,⟨8738,0x3fe0000000000000,0x4a2512894544a25,0x3b40000000000000,0x3b42512894544a25,652184682514981,1,0,1,4160⟩,⟨17476,0xff80003fe00,0x1108844221211088,0xbb80002ee00,0x11088bba2122ee88,0x1108800221200088,4096,0,4096,65⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma aB:c5 13453 gA [15,240,3840,4369,8738,gB] 10:=seededMinor (Gm 64 0x35034f34c34a34934734634534231030f30c30a30930730630530229028f28c28a2892872862852821d01cf1cc1ca1c91c71c61c51c20d00cf0cc0ca0c70c60c50c209008f08c08a08908708608508201000f00c00a009007006005002) [(56784,8),(61152,8),(45243,8)] unitsaB 0x3fffffffffffffff 141474 (J (F 0x1011821c32042852c63073883c9 am) (J (F gM am) (J (F gX aA) g6)))
+lemma aC:I 65431388220 2015 10:=F 0x810c21031443853c64074486896ca70b74c80d84e88f8d0 aB
+lemma aD:O b6 (N 2015) 14 (N 2015):=N1 aC
+private def unitsaE:List H:=[planeWire 15 65535 50529027,planeWire 240 16711680 471604252,planeWire 273 4278190080 84215045,planeWire 546 16711935 538976288,planeWire 1092 65280 1212696648]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma aE:c5 294 4095 [15,240,273,546,1092] 6:=bareMinor (Gm 64 0x20c20b20a20820720520420114c14b14a14814714514414108c08b08a08808708508408104c04b04a048047045044041) unitsaE 4294967295
+private def unitsaG:List H:=[⟨53504,0xffe00000000,0x640c8190320640,3839700762624,0x64037f90320640,0x64000190320640,64,0,64,17043457⟩,⟨645,8589932544,88003900876805,8568950784,88012448845829,88003879895045,262144,0,262144,16781377⟩,⟨3112,2047,6899505828741512,1655,6899505828742775,6899505828741120,16781312,0,16781312,262209⟩,⟨40972,0x7ff00000000000,0x40c8190320640c,0x3f300000000000,0x3f38190320640c,8903519659020,1,0,1,17043520⟩,⟨16930,8585742335,9046801010135554,6429869565,9046805284132349,9046798854262784,16777216,0,16777216,266305⟩,⟨2448,4192256,5913862138921296,3504128,5913862141737296,5913862138233168,266240,0,266240,16777281⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma aG:c5 12960 gA [53504,645,3112,40972,16930,2448] 10:=seededMinor (Gm 64 0x35034f34c34b34934734534434334234131030f30c30b30930730530430330230125024f24c24b2492472452442432422411d01cf1cc1cb1c91c71c51c41c31c21c115014f14c14b149147145144143142141) [(24563,7),(12031,7),(62023,8),(62570,8),(45525,8)] unitsaG 0x7fffffffffffff 579479779 (J (F 0xa04410814318c106205002309381 aE) (J (F 0x404a08108508b18c1c3349 aE) (J (F 0x60480841892453033473823c1 am) (J (F 0x481451892863033473823c1 am) (J (F 0x60841081891823033473c1 am) g6)))))
+lemma aH:I 62159822400 2031 10:=F 0x1882832c13093cf41044d6056c270e74778c8468848cb aG
+lemma aI:O b6 (N 2031) 14 (N 2031):=N1 aH
+private def unitsaJ:List H:=[⟨31,1023,0x38180c08203c0f,1008,0x38180c08203ff0,0x38180c08203c00,0,0,0,4161⟩,⟨992,134216704,0x1c0603010404030,130006016,0x1c0603017bfbc30,0x1c0603010000030,64,0,64,4097⟩,⟨31744,8795958804480,0xe0180c0e18380c0,7967566987264,0xe01873f198380c0,0xe018000018380c0,4097,0,4097,64⟩,⟨33825,0x7f803f8000000,0x48280400000411,0x7d003f8000000,0x4fd007f8000411,0x48000400000411,64,0,64,4097⟩,⟨67650,0x3ff8000000000000,0x290805030808802,0x3d68000000000000,0x3d68805030808802,0x805030808802,4097,0,4097,64⟩,⟨135300,8778915249152,0x1022010008041104,7679403355136,0x102206fc081bed04,0x1022000008000104,4096,0,4096,65⟩,⟨270600,132120576,0x2401128943292048,79691776,0x2401128944c92048,0x2401128940092048,65,0,65,4096⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma aJ:c5 103824 gz [31,992,31744,33825,67650,gE,gF] 11:=seededMinor (Gm 64 0x41341240f40e40c40a4074064034024013d43d23ce3cc3ca3c63c43c131431331230e30c30a30730430129429328f28e28c28728321421320e20c20a2041d41d31d21cf1ce1cc1ca1c41c31c21c111411210f10e10a106104103102101) [(688821,8),(743446,8),(820025,8)] unitsaJ 0x3fffffffffffffff 145635 (J (F gN am) (J (F gY am) (J (F gZ am) g6)))
+lemma aK:I 65514495808 2039 11:=F 0x1891862482872ca3043813c34024455105525915d478e80b84d88c8cf aJ
+lemma aL:O b6 (N 2039) 14 (N 2039):=N1 aK
+private def unitsaM:List H:=[planeWire 3 3 5,planeWire 5 3 10]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma aM:c5 9 15 [3,5] 3:=bareMinor (Gm 64 0xc30c2003002) unitsaM 15
+private def unitsa0:List H:=[⟨7,1023,33825,990,34782,33792,64,0,64,1⟩,⟨56,31744,202950,25600,222406,196806,1,0,1,64⟩,⟨73,31775,270600,23575,285975,262400,0,0,0,65⟩,⟨146,992,608850,416,608690,608274,65,0,65,0⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma a0:c5 267 511 [7,56,73,146] 7:=seededMinor (Gm 64 0x2082072062052030c80c70c60c50c3048047046045043008007006005003) [(325,4),(360,4)] unitsa0 1048575 2275 (J (F 2182623748 aM) (J (F 0xc1142183204 aM) g6))
+private def unitsa1:List H:=[⟨15,4095,3272356035,3900,3272359740,3272355840,1,0,1,0⟩,⟨240,16773120,13089424140,13578240,13099807500,13086229260,0,0,0,1⟩,⟨273,1057222656,1090785345,1040441344,2114445377,1074004033,1,0,1,0⟩,⟨546,16515072,19634136210,11796480,19641214098,19629417618,0,0,0,1⟩,⟨1092,63,39268272420,27,39268272411,39268272384,1,0,1,0⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma a1:c5 2364 4095 [15,240,273,546,1092] 8:=seededMinor (Gm 64 0x2cb2ca2c82c72c22c120b20a20820720220114b14a14814714214110b10a1081071021010cb0ca0c80c70c20c108b08a088087082081) [(2720,4)] unitsa1 68719476735 36 (J (F 22066504151748 aM) g6)
+private def unitsa2:List H:=[planeWire 7 255 69905,planeWire 56 3840 419430,planeWire 73 65280 69905,planeWire 146 15 699050]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma a2:c5 334 511 [7,56,73,146] 6:=bareMinor (Gm 64 0x2082062052011881861851810c80c60c50c1088086085081048046045041) unitsa2 1048575
+private def unitsa3:List H:=[⟨15,1048575,0xc0300c0300c03,1045500,0xc0300c03ff3fc,0xc0300c0300000,1,0,1,64⟩,⟨240,1072693248,0x701c0701c0701c,1043333120,0x701c073e30701c,0x701c070000701c,64,0,64,1⟩,⟨3840,0xffc0000000,0x380e0380e0380e0,857919717376,0x380e0c7ce0380e0,0x380e0000e0380e0,1,0,1,64⟩,⟨4369,0x3ffffc0000000,5635002466309125,0x3fafe80000000,6749895445713925,5629499539461125,1,0,1,64⟩,⟨8738,1072693248,0x489224892248922,768606208,0x4892248add48922,0x489224880048922,64,0,64,1⟩,⟨17476,1023,0x922489224892248,439,0x9224892248921b7,0x922489224892000,1,0,1,64⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma a3:c5 37164 gA [15,240,3840,4369,8738,gB] 9:=seededMinor (Gm 64 0x3cf3ce3cc3cb3ca3c83c73c53c23c130f30e30c30b30a30830730530230120f20e20c20b20a20820720520220114f14e14c14b14a1481471451421410cf0ce0cc0cb0ca0c80c70c50c20c108f08e08c08b08a088087085082081) [(41120,4),(56589,7)] unitsa3 0xfffffffffffffff 2213 (J (F 22066505200580 aM) (J (F gI a2) g6))
+private def unitsa4:List H:=[⟨5266,2147450880,0x20844a28a428a41,1975320576,0x20844a2f5bd0a41,0x20844a280000a41,266305,0,266305,1090519040⟩,⟨18501,547608330303,0x91880410910086,530428461113,0x91887b909100b9,0x91880010910080,16777280,0,16777280,1074008065⟩,⟨688168,0x3f80000000007fc0,0x1920114121203118,0x2680000000004ec0,0x26a0114121204ed8,9026170681032728,4097,0,4097,1090781248⟩,⟨548866,0x3f803f8000000000,4583316641579073,0x3f80370000000000,0x3f90770090508041,4573970792742977,266305,0,266305,1090519040⟩,⟨6688,547608362944,0x40c06300c080c00,341449929664,0x40c064f8c0873c0,0x40c06000c080000,1073745920,0,1073745920,17039425⟩,⟨393233,63,0x3260304242026230,15,0x326030424202620f,0x3260304242026200,16777281,0,16777281,1074008064⟩,⟨33156,4161536,0x882800820a5108a,1736704,0x8828008209a908a,0x88280082080108a,266305,0,266305,1090519040⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma a4:c5 601249 gz [5266,18501,688168,548866,6688,393233,33156] 11:=seededMinor (Gm 64 0x4d34d24d04ca4c54c44c341341240f40d40a40940740340235335234f34d34a3443422d22cd2ca2c92c72c52c42c229329028f28d28a2852842832821d01cf1ca1c91c51c31c215315215014d14a145144143142013012010007003002) [(68160,4),(66088,4),(327745,4),(461417,8),(636842,9),(1041887,10)] unitsa4 0x3fffffffffffffff 36013242855 (J (F 26535434916868 aM) (J (F 0xc2141243404 aM) (J (F 6480217219 aM) (J (F 0x20c61832472c1409445488 a0) (J (F 0x410c80c320b2043023493c740c4c5 a1) (J (F 0x60410870cc10208820f28434d2053cb41044a48e4c9 a3) g6))))))
+lemma bi:I 46182349547 2043 11:=F 0x140cf14e1861cd24c1c418b3c74514900085435c97927c58418d3 a4
+lemma bD:O b6 (N 2043) 14 (N 2043):=N1 bi
+lemma b0:I 903306560 2045 10:=F 0x18e2052822c731038940f44d48350858a5c160468c70674b aG
+lemma b1:O b6 (N 2045) 14 (N 2045):=N1 b0
+private def unitsb2:List H:=[planeWire 7 15 85,planeWire 9 48 85,planeWire 18 3 170]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma b2:c5 46 63 [7,9,18] 4:=bareMinor (Gm 64 0x1451410c50c1085081045041) unitsb2 255
+private def unitsb3:List H:=[planeWire 7 255 69905,planeWire 56 65280 139810,planeWire 73 3855 279620,planeWire 146 61440 629145]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma b3:c5 285 511 [7,56,73,146] 6:=bareMinor (Gm 64 0x2082072062021081071061020c80c70c60c2088087086082008007006002) unitsb3 1048575
+private def unitsb4:List H:=[⟨404,32537600,9975407913,23091200,9989052713,9965961513,0,0,0,65⟩,⟨1128,1041203200,6650271942,839680000,7288428742,6448748742,0,0,0,65⟩,⟨37,1015839,1108378657,983070,1109328958,1108345888,64,0,64,1⟩,⟨26,32736,2216757314,30624,2216785826,2216755202,1,0,1,64⟩,⟨1792,1072693248,17734058512,519045120,17699455504,17180410384,0,0,0,65⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma b4:c5 3379 4095 [404,1128,37,26,1792] 8:=seededMinor (Gm 64 0x2ca2c82c72c42c328a28828728428320a20820720420314a14814714414310a10810710410304a04804704404300a008007004003) [(4069,7),(4058,7)] unitsb4 34359738367 2145 (J (F 0x30021412052462842c9 b3) (J (F 0x430c21011882042462852c9 b3) g6))
+private def unitscx:List H:=[⟨31,65535,0x60430c01830307,64760,0x60430c0183fcf8,0x60430c01830000,16777216,0,16777216,69793484865⟩,⟨992,1073676288,0x3818c10420c1c08,1039335424,0x3818c107df31c08,0x3818c1040001c08,1073745921,0,1073745921,68736516160⟩,⟨31744,0xffc0000000,0xc0610608c302070,683973541888,0xc06109f4c302070,0xc0610000c302070,68719738944,0,68719738944,1090523137⟩,⟨33825,69285338677248,0xa0050442850501,63786706796544,0xa03a0782850501,0xa0000402850501,68719738944,0,68719738944,1090523137⟩,⟨67650,8936830518886400,0x402522801122212,8303511820107776,0x41d9228016d2212,0x400122801002212,1073745921,0,1073745921,68736516160⟩,⟨135300,0xfc3f800000,0x1048208110004004,533372862464,0x1048207d2f804004,0x1048200100004004,266305,0,266305,69809995776⟩,⟨270600,255,0x21148852244088a8,87,0x2114885224408857,0x2114885224408800,16777281,0,16777281,69793484800⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma cx:c5 627928 gz [31,992,31744,33825,67650,gE,gF] 11:=seededMinor (Gm 64 0x4d34d24cf4cc4ca4c94c64c34c141341240e40c40a4094023d23cc3c93c63c23c131230e30c30930230129329228f2861d31d21cf1ce1c61c21c119318f18c18a18618218111311210c10a1091061021010d30cf0ce0cc0c90c30c20c1) [(574481,5),(590418,5),(844825,7),(852826,7),(777952,9),(979997,9),(984030,9)] unitscx 0x3fffffffffffffff 2373549443494 (J (F 73227626969052358 b2) (J (F 0x411041822454034c6 b2) (J (F 0xc21032843453863c74884c9 a2) (J (F 0x410c21031842052464074884c9 a2) (J (F 0x1431851c92482862c430b3873c140244a4cc b4) (J (F 0x820c31042853063473883c944a48b4cc a1) (J (F 0x410820c31041851c620724840944a48b4cc a1) g6)))))))
+lemma cy:I 50466061295 2046 11:=F 0x110530900d21541c91c62482ca30234438134578c7ce80b84d8cf cx
+lemma cz:O b6 (N 2046) 14 (N 2046):=N1 cy
+private def unitscF:List H:=[planeWire 1068 67645738944 13089424140,planeWire 323 1057222656 3272356035,planeWire 196 16773120 4363141380,planeWire 49 4095 1090785345,planeWire 1792 68702699520 17452565520]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma cF:c5 1520 4095 [1068,323,196,49,1792] 8:=bareMinor (Gm 64 0x28c28a28428328228120c20a2042032022011cc1ca1c41c31c21c118c18a18418318218114c14a14414314214110c10a104103102101) unitscF 68719476735
+private def unitsc0:List H:=[⟨15,4095,3272356035,3900,3272359740,3272355840,1,0,1,64⟩,⟨240,16773120,13089424140,13578240,13099807500,13086229260,64,0,64,1⟩,⟨273,1056964608,5453926725,973078528,6343119173,5370040645,0,0,0,65⟩,⟨546,258048,19634136210,184320,19634246802,19634062482,64,0,64,1⟩,⟨1092,63,43631413800,23,43631413783,43631413760,1,0,1,64⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma c0:c5 2476 4095 [15,240,273,546,1092] 8:=seededMinor (Gm 64 0x2cb2ca2c72c52c22c120b20a2072052022011cb1ca1c71c51c21c114b14a1471451421410cb0ca0c70c50c20c108b08a087085082081) [(2992,5),(3341,5)] unitsc0 68719476735 2275 (J (F 0x1011421c32042452c6 b2) (J (F 0x820c32042852c6 b2) g6))
+private def unitsc1:List H:=[planeWire 7 63 37449,planeWire 56 4032 74898,planeWire 73 29120 37449,planeWire 146 3591 149796]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma c1:c5 350 511 [7,56,73,146] 7:=bareMinor (Gm 64 0x2082062011881861811081061010c80c60c1088086081048046041) unitsc1 262143
+abbrev c3:W Nat:=[63,4032,258048,16515072,1056964608,67645734912,138529738817,277059477634,554118955268,1108237910536,2216475821072]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma c2:O b6 (N 2047) 14 (N 2047):=x6 2047 6 14 c3 (fun w:Nat=>if w=1090785345 then 138529738817 else if w=2181570690 then 277059477634 else if w=4363141380 then 554118955268 else if w=8726282760 then 1108237910536 else if w=17452565520 then 2216475821072 else w) (v7 (L:=[(893363314726,gJ,8),(755924097344,755915423808,8),(481045514467,343597908065,8),(1717998455596,1168232153636,8),(1765231561472,81604379136,7),(1443109183530,1374389674016,7),(1305670225961,1236950712353,7),(1443109014186,274877907488,7),(755914398016,549755945024,7),(893363314688,618477002752,7),(1717987101440,549755945472,7)]) (by decide +kernel) (J (F 0x430471483463814454cb5095ca90c9849c2 cF) (J (F 0x1832072cb3013854494825065ca90c9449c8 c0) (J (F 0x50411491861c22ca4874c35cb90c948984 a1) (J (F 0x850c11491472432cb5065425ca90c9c8a04 a1) (J (F 0x2052442c68028418c39099c8a07 a0) (J (F 0x440453413c2443909987a08 aA) (J (F 0xc21433043c5446909947a08 aA) (J (F 0x410c21431c42452c6909987a08 am) (J (F 0x1852042c63023814439099489c7 am) (J (F 0x3423814434c55045c69099889c7 c1) (J (F 0x2042452c63813c24439099c7a08 am) g6))))))))))))
+lemma da:I 65431388220 3039 10:=F 0x810c21041433893ca40c44b6856c670874780d84e8908cf aB
+lemma db:O b6 (N 3039) 14 (N 3039):=N1 da
+lemma dc:I 29444126427 3055 11:=F 0x140cf10e1861cd24c28a1d010810340960464b6c77117927c5841893 a4
+lemma dd:O b6 (N 3055) 14 (N 3055):=N1 dc
+lemma de:I 28998219483 3063 11:=F 0x140cf10e1861cd24c28a1d010810340948400b5475917927c5841893 a4
+lemma df:O b6 (N 3063) 14 (N 3063):=N1 de
+lemma dg:I 65447120640 3067 11:=F 0x20e2492932c43ca41444550b5465905c168c6c771174280d8488928c3 aJ
+lemma dh:O b6 (N 3067) 14 (N 3067):=N1 dg
+lemma di:I 15179385 3069 10:=F 0xc210414318d24e2902cf18928a40c44b4855465885c7 aB
+lemma dj:O b6 (N 3069) 14 (N 3069):=N1 di
+lemma dk:I 33806092255 3070 11:=F 0x110530900d21141c91c624828a6026446816c370578c7ce80b84d88f cx
+lemma dl:O b6 (N 3070) 14 (N 3070):=N1 dk
+abbrev dn:W Nat:=[63,4032,258048,16515072,1056964608,67645734912,138529738817,277059477634,554118955268,1108237910536,2233928386592]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma dm:O b6 (N 3071) 14 (N 3071):=x6 3071 6 14 dn (fun w:Nat=>if w=1090785345 then 138529738817 else if w=2181570690 then 277059477634 else if w=4363141380 then 554118955268 else if w=8726282760 then 1108237910536 else if w=34905131040 then 2233928386592 else w) (v7 (L:=[(2542633951282,4857904,8),(2405194734656,2405186011200,8),(2542633951282,68724334640,8),(1332513605184,gR,7),(1443115827226,1374394253328,7),(2542620844082,343597522992,7),(1443109013146,274877907472,7),(1305670059609,1168231105105,7),(3367269043712,2199027450368,7),(1443109117978,1099511635984,7)]) (by decide +kernel) (J (F 0x4310814734b40a4494c65855c190c984a42 cF) (J (F 0x1832c730240a4464815895c590c944a48 c0) (J (F 0x4310134940a44b4c55825c490c988a47 b4) (J (F 0x182241283785844886909948a07 a0) (J (F 0x440450464c1542583909987a08 aA) (J (F 0x41103142344406445909987a48 c1) (J (F 0x410c21031c4245286909987a08 am) (J (F 0x20c1103185244286909948a07 c1) (J (F 0x2452862c45425835c1909a08a47 am) (J (F 0xc11033453c4406909988a07 am) g6)))))))))))
+lemma dp:I 50478382016 3551 11:=F 0x18818d20224b2c518334c3c74414904c65145445d27897ca80e8518d3 a4
+lemma dq:O b6 (N 3551) 14 (N 3551):=N1 dp
+private def unitsdr:List H:=[⟨31,255,0xf010e1e063070f,240,0xf010e1e06307f0,0xf010e1e0630700,0,0,0,4161⟩,⟨992,536870656,72093903716882448,511436544,72093904202884880,72093903691448336,64,0,64,4097⟩,⟨31744,0xfffe0000000,0xe01ce0806082060,2164126646272,0xe01c1f7e6082060,0xe01c00006082060,4097,0,4097,64⟩,⟨33825,0xff01fe0000000,4504845715573009,0xff01dc0000000,8990971805370641,4504836588767505,64,0,64,4097⟩,⟨67650,0x3ff000000000ff00,0x220424842002022,0x3dd000000000df00,0x3dd042484200df22,72878112374818,4097,0,4097,64⟩,⟨135300,0xfe0001f0000,0x42008088524284,0xf60000d0000,0x420f60884d4284,0x42000088404284,4096,0,4096,65⟩,⟨270600,534773760,0x1484940100000448,534773760,0x148494011fe00448,0x1484940100000448,65,0,65,4096⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma dr:c5 103888 gz [31,992,31744,33825,67650,gE,gF] 11:=seededMinor (Gm 64 0x41441340f40e40c40a4044034024013d43d33d23cf3ce3cc3ca3c430f30e30c30630330230129428c28a28628428328228121421220f20c20a2062032011d21cf1c61c31c119419218c18a18618418318111210e10c106104103102101) [(688821,8),(743446,8),(820025,8)] unitsdr 0x3fffffffffffffff 145635 (J (F gN am) (J (F gY am) (J (F gZ am) g6)))
+lemma ds:I 1040445374 3567 11:=F 0x460890ca1070480410840852822c334b38e3cf40c44d6506936d4711752 dr
+lemma dt:O b6 (N 3567) 14 (N 3567):=N1 ds
+lemma du:I 49404185518 3575 10:=F 0x470cf14b1c620224e2ca4c85045505cc7c580184d8c9 aB
+lemma dv:O b6 (N 3575) 14 (N 3575):=N1 du
+lemma dw:I 1040445374 3579 11:=F 0x460890ca1080471010840852832c235039335441264b68e6cf70d74c dr
+lemma dx:O b6 (N 3579) 14 (N 3579):=N1 dw
+private def unitsdy:List H:=[⟨31,65535,0x30e020863070703,63740,0x30e02086307f8fc,0x30e020863070000,262209,0,262209,4096⟩,⟨992,2199023190016,0x400041084080800,2128088596480,0x40005ef7bf70800,0x400040000000800,64,0,64,266241⟩,⟨31744,560750930165760,0x81038610870303c,499178279010304,0x811c6610870303c,0x81000610870303c,4097,0,4097,262208⟩,⟨33825,0xfe000000ff0000,77124144173482245,0xec000000ee0000,0x1ec000021ee0105,72057594591576325,262209,0,262209,4096⟩,⟨67650,560751450259456,0x1224428210820240,488183414390784,0x1225bc820f820240,0x1224008200820240,4096,0,4096,262209⟩,⟨135300,33822867711,0x840880408005088,16642998391,0x8408803e8005077,0x840880008005000,262209,0,262209,4096⟩,⟨270600,2164663517184,0x208911294224a412,893353197568,0x208910d14224a412,0x208910014224a412,4161,0,4161,262144⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma dy:c5 559604 gz [31,992,31744,33825,67650,gE,gF] 11:=seededMinor (Gm 64 0x4d34d14cd4ca4c24c13d33d23d13cb3c43c23c12d32d22d12cf2ce2cd2ca2c221321120f20e20a2041d21d11ce1ca1c41c119118d18a18418115114f14e14b14a14414214111311210e10d10a10410210109209108f08e08d08b084081) [(590400,4),(608256,4),(688821,8),(879424,8)] unitsdy 0x3fffffffffffffff 9320935 (J (F 26466699982020 aM) (J (F 48462301246660 aM) (J (F gN c1) (J (F 0x1812022432c43453864074884c9 a0) g6))))
+lemma dz:I 65498505085 3581 11:=F 0x60880ca1090070101120d42932d130b38d00f2ce10c7818038458848c2 dy
+lemma dA:O b6 (N 3581) 14 (N 3581):=N1 dz
+lemma dO:I 49404185518 3582 10:=F 0x4c08409014814a20214e2064cb50354f5c77c980184d8c5 aB
+lemma d0:O b6 (N 3582) 14 (N 3582):=N1 dO
+abbrev d2:W Nat:=[63,4032,258048,16515072,1056964608,67645734912,138529738817,277059477634,554118955268,1116964193296,2233928386592]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma d1:O b6 (N 3583) 14 (N 3583):=x6 3583 6 14 d2 (fun w:Nat=>if w=1090785345 then 138529738817 else if w=2181570690 then 277059477634 else if w=4363141380 then 554118955268 else if w=17452565520 then 1116964193296 else if w=34905131040 then 2233928386592 else w) (v7 (L:=[(769872888653,gL,8),(0xf0003c000f,412318433285,8),(2817510263552,2817499726336,8),(492847542283,489626279937,8),(481036382923,343597392449,8),(2864754900992,2280628813824,8),(2542620811306,68719616032,7),(1748051691264,1662152344064,7),(1718456682240,550024249856,7),(492847542272,gS,7)]) (by decide +kernel) (J (F 0xb0890ca1860810c578380784890c9449c2 cF) (J (F 0x604304b4814c750954290c9459889ca cF) (J (F 0x2012492c53823ca44650354b5c790c9c4a48 c0) (J (F 0x30470cb3023463ca7817c584990c944988 c0) (J (F 0x60ca1851c10c93073433cb90c948984 a1) (J (F 0x3873cb44350654a5c28058498c190c9c8a44 a1) (J (F 0x450c63423c3441909988a47 a0) (J (F 0x2042462858018438829099c7a08 aA) (J (F 0x2012432826846c67059099c7a08 am) (J (F 0x3043453c67817c2843909947988 am) g6)))))))))))
+lemma d3:I 32715696030 3807 11:=F 0x4f08e0c21141c32482902410d328541264c68a6cd7067c781184b884 a4
+lemma ea:O b6 (N 3807) 14 (N 3807):=N1 d3
+lemma eb:I 25081939415 3823 10:=F 0x300410118b1ca20c18960f64e69070d7877c6808885 aB
+lemma ec:O b6 (N 3823) 14 (N 3823):=N1 eb
+lemma ed:I 16110121935 3831 11:=F 0x70910cc00800321224d2493443933ce38a4c551454f7867c181084b cx
+lemma ee:O b6 (N 3831) 14 (N 3831):=N1 ed
+lemma ef:I 41876093415 3835 10:=F 0x300414118b1ca20c30f31044d7877c68088c5 aB
+lemma eg:O b6 (N 3835) 14 (N 3835):=N1 ef
+lemma eh:I 11983725 3837 10:=F 0x8408214318d21024e2cf18918a44b4855085465c7 aB
+lemma ei:O b6 (N 3837) 14 (N 3837):=N1 eh
+lemma ej:I 67612434494 3838 11:=F 0x520940d311015134838a10904764d68f6ce70b74c7c38058448818c2 cx
+lemma ek:O b6 (N 3838) 14 (N 3838):=N1 ej
+abbrev em:W Nat:=[63,4032,258048,16515072,1056964608,67645734912,138529738817,277059477634,558482096648,1116964193296,2233928386592]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma el:O b6 (N 3839) 14 (N 3839):=x6 3839 6 14 em (fun w:Nat=>if w=1090785345 then 138529738817 else if w=2181570690 then 277059477634 else if w=8726282760 then 558482096648 else if w=17452565520 then 1116964193296 else if w=34905131040 then 2233928386592 else w) (v7 (L:=[(gT,gJ,8),(893353255822,893353206276,8),(908385641344,356482294272,8),(gT,68721188900,8),(893356867598,824635293700,7),(893353198478,274877907460,7),(2542630756352,2267744444416,7),(2584060362752,2203351777280,7)]) (by decide +kernel) (J (F 0x4304814734b38a4494c65055c190c984a42 cF) (J (F 0x410890c51c208a08634338b3c790c9849c8 c0) (J (F 0x1c220a20634338b3c77c180984590c9849c8 a1) (J (F 0x4304134938a44b4c55025c490c988a47 b4) (J (F 0x440860454c15035429099879c8 aA) (J (F 0x410c21c42062459099879c8 am) (J (F 0x3453864444c25035c1909988a47 c1) (J (F 0x6456867447c28038c1909988a47 am) g6)))))))))
+lemma en:I 16110120975 3935 10:=F 0xb04f0c730a3c64894cd50154578c7d0804848 aB
+lemma eo:O b6 (N 3935) 14 (N 3935):=N1 en
+lemma ep:I 922975735 3951 11:=F 0x704a08910610800c10f08e00d002085084401443611654693710752 dy
+lemma eq:O b6 (N 3951) 14 (N 3951):=N1 ep
+lemma er:I 50478382016 3959 11:=F 0x1811c720f24c24330534b2023cd4484d150e54a5c97927c48148468d0 a4
+lemma es:O b6 (N 3959) 14 (N 3959):=N1 er
+lemma et:I 922975735 3963 11:=F 0x704a08910800c10f08e28d00b011094113012010602645684703741 dy
+lemma eu:O b6 (N 3963) 14 (N 3963):=N1 et
+lemma ev:I 33286125535 3965 11:=F 0x704a0880c610901109411205029330234538330130478c7cf80d84b88e dr
+lemma ew:O b6 (N 3965) 14 (N 3965):=N1 ev
+lemma ex:I 16110120975 3966 10:=F 0x805008408c30638238a4854cd5015497877cf80384b aB
+lemma ey:O b6 (N 3966) 14 (N 3966):=N1 ex
+abbrev e0:W Nat:=[63,4032,258048,16515072,1056964608,67645734912,138529738817,279241048324,558482096648,1116964193296,2233928386592]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma am:c5 84 511 [7,56,73,146] 7:=c8 ix
-lemma av:c5 102 511 [7,56,73,146] 6:=c8 hV
-lemma aA:c5 86 511 [7,56,73,146] 6:=c8 hV
-lemma aB:c5 94 511 [7,56,73,146] 5:=c8 hV
+lemma ez:O b6 (N 3967) 14 (N 3967):=x6 3967 6 14 e0 (fun w:Nat=>if w=1090785345 then 138529738817 else if w=4363141380 then 279241048324 else if w=8726282760 then 558482096648 else if w=17452565520 then 1116964193296 else if w=34905131040 then 2233928386592 else w) (v7 (L:=[(gT,gJ,8),(488552559040,485331312704,8),(0xf0000003cf,893353198149,8),(481036337607,68719476805,7),(755914244811,68719477313,7),(481038200832,412318441472,7),(481036366272,274877915200,7),(2584060362752,2203351777280,7),(481038172167,206160003077,7)]) (by decide +kernel) (J (F 0x4a08b1493483834474c55065c190c984a42 cF) (J (F 0x1831cb2073013493857827ca80690c944988 c0) (J (F 0x90480850c318b04700424690c94a9829c1 b4) (J (F 0x431841c6205909947988 a0) (J (F 0x40460051811c32429099479c8 a0) (J (F 0x3053463844824c3501909948987 aA) (J (F 0x1851c6204302343381909948987 am) (J (F 0x6436827417c68058c4909988a47 am) (J (F 0x40460854814c3502909947988 c1) g6))))))))))
+lemma e1:I 25082033600 3999 10:=F 0x18d1cf21028918b3461c440c60164a6837087877c280e885 aG
+lemma e2:O b6 (N 3999) 14 (N 3999):=N1 e1
+lemma e3:I 25081939415 4015 10:=F 0x410118818620728561064e68f70d78c7ca80b889 aB
+lemma e4:O b6 (N 4015) 14 (N 4015):=N1 e3
+private def unitsfa:List H:=[planeWire 7 1023 33825,planeWire 56 31744 202950,planeWire 73 1015808 101475,planeWire 146 31775 270600]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma aC:c5 3508 im [31,992,1057,2114,4228,8456] 10:=a7 (ds:=[(27482,8),(20083,7),(23254,7),(26425,7),(22197,6)]) iM 545392672 613300450 (J (F 0xa04108c0c210314e1841cf205186207208 am) (J (F jj av) (J (F 0xa0410820cc10314d1841c520f1c6 aA) (J (F jk aA) (J (F 0x4a0820cb10314418d1c520f1c61c7 aB) g6)))))
-lemma aD:I 66588499968 2015 10:=F 0x100510920d41151561971d82202612a22e332434338138238434538834634734938a34d38b38c38e aC
-lemma aE:O b6 (N 2015) 14 (N 2015):=N1 aD
+lemma fa:c5 86 511 [7,56,73,146] 6:=bareMinor (Gm 64 0x189188186184181109108106104101089088086084081049048046044041) unitsfa 1048575
+private def unitsfb:List H:=[⟨15,262143,0x603030180c0603,260604,0x603030180ff9fc,0x603030180c0000,64,0,64,4097⟩,⟨240,68719214592,0x180c0c06030180c,67105456128,0x180c0cf9fcc180c,0x180c0c00000180c,1,0,1,4160⟩,⟨3840,0xff000000000,0xe07070381c0e070,9826885173248,0xe0708f381c0e070,0xe07000381c0e070,4096,0,4096,65⟩,⟨4369,8989607202652160,0x221111088442211,8690540035440640,0x23ee1108fb82211,0x220011088002211,64,0,64,4097⟩,⟨8738,0x3fe0000000000000,0x4c2626130984c26,0x3b20000000000000,0x3b22626130984c26,671119520058406,1,0,1,4160⟩,⟨17476,0xff0000001ff,0x1108808442211088,0xf7000000177,0x11088f7442211177,0x1108800442211000,4096,0,4096,65⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma aG:c5 858 4095 [15,240,273,546,1092] 8:=c8 b6
+lemma fb:c5 13468 gA [15,240,3840,4369,8738,gB] 10:=seededMinor (Gm 64 0x35034f34c34a34934734634234131030f30c30a30930730630230129028c28a2892872862822811d01cf1cc1ca1c91c71c61c21c111010f10c10a1091071061021010d00cf0cc0ca0c90c70c60c20c109008f08c08a089087086082081) [(56589,7),(61152,8),(45243,8)] unitsfb 0x3fffffffffffffff 141475 (J (F gI fa) (J (F gM am) (J (F 0x40450060411c33073483c9 aA) g6)))
+lemma fc:I 28998108891 4023 10:=F 0x80460c70022432814904ce54f58d78c7ca84b889 fb
+lemma fd:O b6 (N 4023) 14 (N 4023):=N1 fc
+lemma fe:I 41876093415 4027 10:=F 0x41411881862072c531044d78c7ca80b8c9 aB
+lemma ff:O b6 (N 4027) 14 (N 4027):=N1 fe
+lemma fg:I 28998219483 4029 11:=F 0xe04f0c21141911c724b2443133c51d230a3cc54d5867897c3848890 a4
+lemma fh:O b6 (N 4029) 14 (N 4029):=N1 fg
+lemma fi:I 12516335 4030 11:=F 0x140520900d31511851c32012442c230a3483863492c730f34d50b54e5cc cx
+lemma fj:O b6 (N 4030) 14 (N 4030):=N1 fi
+abbrev fl:W Nat:=[63,4032,258048,16515072,1056964608,67645734912,139620524162,279241048324,558482096648,1116964193296,2233928386592]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma aH:c5 837 4095 [15,240,273,546,1092] 7:=c8 h0
-lemma aI:c5 110 511 [7,56,73,146] 5:=c8 hV
+lemma fk:O b6 (N 4031) 14 (N 4031):=x6 4031 6 14 fl (fun w:Nat=>if w=2181570690 then 139620524162 else if w=4363141380 then 279241048324 else if w=8726282760 then 558482096648 else if w=17452565520 then 1116964193296 else if w=34905131040 then 2233928386592 else w) (v7 (L:=[(907311842125,gL,8),(3092388436800,2267743912512,9),(2542630492480,2542621818944,8),(2405191004160,68720140288,7),(481036337607,412316860485,7),(755914244811,687194767937,7),(481036366272,274877915200,7),(755914289163,549755822081,7),(907311841293,631360192517,7),(2405181829155,206158569505,7)]) (by decide +kernel) (J (F 0x50860c118820324778a80b84990c9849c2 cF) (J (F 0x1842022432c130c38a3cb4494885065475c591098e9cfa4d a3) (J (F 0x1891812c530a38244648b5035c790c984a48 c0) (J (F 0x3033414424864c45c5909947a48 a0) (J (F 0x31861c5204909948987 aA) (J (F 0x60451831c22419099489c7 aA) (J (F 0x1831c2201306345384909948987 am) (J (F 0x30c13063453c49099489c7 am) (J (F 0x30020c17868058449099889c7 c1) (J (F 0x3041142306344445909947a48 c1) g6)))))))))))
+abbrev fn:W Nat:=[137438953535,274877910976,549756071936,1099528142848,2200080220160,1090785345,2181570690,4363141380,8726282760,17452565520,34905131040]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma aJ:c5 5786 hW [15,240,3840,4369,8738,hX] 10:=a7 (ds:=[(56589,8),(48059,9),(61166,8),(h2,6)]) hZ ia 9578594 (J (F iD am) (J (F jl aG) (J (F iO aH) (J (F io aI) g6))))
-lemma aK:I 721599211 2031 10:=F 0x20920c311914418a1c91da18b19c30634539e3c73083cf aJ
-lemma aL:O b6 (N 2031) 14 (N 2031):=N1 aK
+lemma fm:O b6 (N 4063) 14 (N 4063):=x6 4063 6 14 fn (fun w:Nat=>if w=63 then 137438953535 else if w=4032 then 274877910976 else if w=258048 then 549756071936 else if w=16515072 then 1099528142848 else if w=1056964608 then 2200080220160 else w) (v7 (L:=[(494994981709,gL,8),(1317484101643,1314260516865,8),(1737319063552,68724203520,7),(2423720509457,68987912209,7),(768799195148,700079669252,7),(766651703306,gS,7),(2549163753856,279206428672,7),(1724430966784,622771838976,7),(2426992066580,2272306135060,7),(2414996357129,2207613190145,7)]) (by decide +kernel) (J (F 0xb0860c318918124778a80584890c944982 cF) (J (F 0x30c14874c654578b7ca84990c944a08 c0) (J (F 0x3444054c15827c78889099c6a03 a0) (J (F 0x2101605704788887909943a46 a0) (J (F 0x810c23843c58078489099439c6 aA) (J (F 0xc13453c47c88479099439c6 am) (J (F 0x1c22016456847c8807909983a46 am) (J (F 0x3423814c55047c88079099c3a06 c1) (J (F 0x84681702807888909946a43 c1) (J (F 0x56026c1788847909946a43 am) g6)))))))))))
+abbrev fp:W Nat:=[137438953535,274877910976,549756071936,1099528142848,2266668990464,1090785345,2181570690,4363141380,8726282760,17452565520,34905131040]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma aM:c5 1818 4095 [15,240,273,546,1092] 8:=c8 b6
+lemma fo:O b6 (N 4079) 14 (N 4079):=x6 4079 6 14 fp (fun w:Nat=>if w=63 then 137438953535 else if w=4032 then 274877910976 else if w=258048 then 549756071936 else if w=16515072 then 1099528142848 else if w=67645734912 then 2266668990464 else w) (v7 (L:=[(756753309746,302129200,8),(2417177395211,2413805174785,8),(894175484992,893621764160,8),(893940545728,343631077440,8),(2552435311168,gR,7),(481120223557,68719476805,7),(481338328210,412618850320,7),(481204109962,137472508416,7),(893638480960,550024249408,7),(481137000838,274911461380,7)]) (by decide +kernel) (J (F 0x4310610b34740144964870574a90c9449c2 cF) (J (F 0x30410c260b6496ca7877c584690c944a48 c0) (J (F 0x1832812c230740544660b70974a90c9849c8 c0) (J (F 0x1831c12c230734544660b64974a90c9849c8 a1) (J (F 0x1822416086c7785844909983a46 a0) (J (F 0x82184205607688909943986 a0) (J (F 0x1011c5284648707909943986 aA) (J (F 0x410c21c42456476c8909943986 am) (J (F 0x1852843024016087079099869c3 am) (J (F 0x440851c1202647688909946983 am) g6)))))))))))
+abbrev fr:W Nat:=[137438953535,274877910976,549756071936,1100568592384,2266668990464,1090785345,2181570690,4363141380,8726282760,17452565520,34905131040]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma a0:c5 7474 im [31,992,1057,2114,4228,8456] 10:=a7 (ds:=[(29596,8),(24311,9),(28539,9)]) iM ij 137314 (J (F 0xa04d0810c210314e18f1c42052061c7208 am) (J (F 0xcd1041451861c720f2482892ca2cb aM) (J (F 0x8e0c31041451861cf2072482892ca aG) g6)))
-lemma a1:I 66588499968 2039 10:=F 0x100510920d41151561971d82202612a22e332434238138434334538c34b14e18d1cf207246249 a0
-lemma a2:O b6 (N 2039) 14 (N 2039):=N1 a1
+lemma fq:O b6 (N 4087) 14 (N 4087):=x6 4087 6 14 fr (fun w:Nat=>if w=63 then 137438953535 else if w=4032 then 274877910976 else if w=258048 then 549756071936 else if w=1056964608 then 1100568592384 else if w=67645734912 then 2266668990464 else w) (v7 (L:=[(755924361254,gJ,8),(0xf000861861,824633852001,8),(2877642997760,2826092806144,8),(2864754900992,631361372160,8),(755923030049,68719607841,7),(2424513757202,2336466927632,7),(2415921725450,146029412352,7),(755923296290,206159093792,7),(893354529088,549756862528,7)]) (by decide +kernel) (J (F 0x4304604b3473814494c85055ca90c9449c2 cF) (J (F 0xb1491862c13034474845c290c94a9859c8 cF) (J (F 0x3c240144354a5895cb8468858c790c9c4a48 c0) (J (F 0x3813c244350954a5cb8058468c790c9c4a48 a1) (J (F 0x21413054444885c79099439c6 a0) (J (F 0x1014c85877c5884909943a46 aA) (J (F 0x410c24c75487c4845909943a46 am) (J (F 0x411423444454c75c89099439c6 c1) (J (F 0x1852043023814885079099869c3 am) g6))))))))))
+abbrev ft:W Nat:=[137438953535,274877910976,549772328960,1100568592384,2266668990464,1090785345,2181570690,4363141380,8726282760,17452565520,34905131040]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma a3:c5 350 511 [7,56,73,146] 7:=c8 ix
-lemma a4:c5 334 511 [7,56,73,146] 6:=c8 hV
+lemma fs:O b6 (N 4091) 14 (N 4091):=x6 4091 6 14 ft (fun w:Nat=>if w=63 then 137438953535 else if w=4032 then 274877910976 else if w=16515072 then 549772328960 else if w=1056964608 then 1100568592384 else if w=67645734912 then 2266668990464 else w) (v7 (L:=[(1306509123634,302129200,8),(3423961563136,3371817893888,8),(893363050816,893354377280,8),(3391245869056,2272339697664,8),(3103116534400,352187851264,8),(2552284353088,gR,7),(2441689047074,2336462348320,7),(2415919144970,gS,7),(1443662796864,1099511758912,7),(481036362118,274877915140,7)]) (by decide +kernel) (J (F 0x4310b34840a44564770974190c944a02 cF) (J (F 0x38a40b4496827037418068878c590ca04a48 c0) (J (F 0x1832022c130b38a4494875065c590c9849c8 c0) (J (F 0x34938b40a6456877067c180388290ca08a44 a1) (J (F 0x1c12453443c84c35477c284690c9899cba4a a1) (J (F 0x1822413083c7785844909983a46 a0) (J (F 0x1413484477c58c4909943a46 aA) (J (F 0x410c23473c87c4845909943a46 am) (J (F 0x1852c4308447602741909986a03 am) (J (F 0x440851c1202347388909946983 am) g6)))))))))))
+abbrev fv:W Nat:=[137438953535,274878164992,549772328960,1100568592384,2266668990464,1090785345,2181570690,4363141380,8726282760,17452565520,34905131040]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma bi:c5 2366 4095 [15,240,273,546,1092] 9:=a7 (ds:=[(3003,8),(3549,7)]) h0 2080 2209 (J (F i0 a3) (J (F i5 a4) g6))
-lemma bD:I iP 2043 9:=F 0x30410cd10e14418f1d22132542952d814b10918a1cc107 bi
-lemma b0:O b6 (N 2043) 14 (N 2043):=N1 bD
-lemma b1:I 47256357676 2045 10:=F 0x100520860c111508b1961d820a2050a12cf3223642c70c20cc1ce088303 aC
-lemma b2:O b6 (N 2045) 14 (N 2045):=N1 b1
-lemma b3:c5 342 511 [7,56,73,146] 6:=c8 hV
+lemma fu:O b6 (N 4093) 14 (N 4093):=x6 4093 6 14 fv (fun w:Nat=>if w=63 then 137438953535 else if w=258048 then 274878164992 else if w=16515072 then 549772328960 else if w=1056964608 then 1100568592384 else if w=67645734912 then 2266668990464 else w) (v7 (L:=[(2419140330317,gL,8),(755925256874,755914768928,8),(2550136861120,2546915614784,8),(2557653083008,356482294272,8),(893354795392,68721057792,7),(481036374601,412316860993,7),(481036378762,137438962176,7),(2545841877184,2199023263808,7),(755915555141,618476339269,7),(481036387084,274877907460,7)]) (by decide +kernel) (J (F 0x608b0c318520a20878180984790c944a42 cF) (J (F 0xc11431ca1c92cb4c65455c790c9449c8 c0) (J (F 0x1891cb18a3013433827857c780690c984a48 c0) (J (F 0x1cb20a3433823c17c780684590c984a48 a1) (J (F 0x1c72083443854c15029099869c3 a0) (J (F 0xc22483043c5909943986 aA) (J (F 0xc12473453c4909943986 am) (J (F 0x3043457817c2909986a43 am) (J (F 0x40852084815029099469c3 c1) (J (F 0x852082473823c1909946983 am) g6)))))))))))
+abbrev fx:W Nat:=[137438957504,274878164992,549772328960,1100568592384,2266668990464,1090785345,2181570690,4363141380,8726282760,17452565520,34905131040]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma b4:c5 2908 4095 [15,240,273,546,1092] 9:=a7 (ds:=[(3549,8),(3822,7)]) h0 2080 2209 (J (F i5 a3) (J (F iT b3) g6))
-lemma cx:I iP 2046 9:=F 0xa04b0890cd10e14c18f1d20930140551580c21031811c41061c5 b4
-lemma cy:O b6 (N 2046) 14 (N 2046):=N1 cx
-lemma cz:c5 229 511 [7,56,73,146,292] 6:=c8 hV
+lemma fw:O b6 (N 4094) 14 (N 4094):=x6 4094 6 14 fx (fun w:Nat=>if w=4032 then 137438957504 else if w=258048 then 274878164992 else if w=16515072 then 549772328960 else if w=1056964608 then 1100568592384 else if w=67645734912 then 2266668990464 else w) (v7 (L:=[(1443948077106,302129200,8),(2554431844363,2551210582017,8),(2587717967914,2276332806176,8),(2419140330317,81604379205,8),(2547989368837,2478196129797,7),(2418066588428,219043332612,7),(2552284352521,283467841537,7),(1305871385356,1099511628292,7),(481036362118,137438961668,7)]) (by decide +kernel) (J (F 0x4a10814534b40344664970774190c984a02 cF) (J (F 0x904b0ca3013433c27857c784690c984a48 c0) (J (F 0x4a0cb1493463c74457c28438c190c988a44 a1) (J (F 0x20810ca1852030c978480684b90c948a47 b4) (J (F 0x8087305384782801909986a43 aA) (J (F 0x870c8201242804845909943a46 c1) (J (F 0x70c83013c2784845909983a46 am) (J (F 0x870c82042456816c2909946a03 am) (J (F 0x48087201345384909943986 am) g6))))))))))
+private def unitsfy:List H:=[planeWire 15 1048575 0xc0300c0300c03,planeWire 240 0xfffff00000 0x300c0300c0300c,planeWire 3840 0xfffff0000000000 0xc0300c0300c030,planeWire 4369 0x3ff003ff00000 73255032062018625,planeWire 8738 0xffc0000000003ff 0x210842108421084,planeWire 17476 0xffc00ffc00 0x441104411044110]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma cF:c5 428 4095 [15,240,3840,273,546,1092] 7:=c8 h0
-lemma c0:c5 206 511 [7,56,73,146,292] 5:=c8 hV
+lemma fy:c5 854 gA [15,240,3840,4369,8738,gB] 6:=bareMinor (Gm 64 0x25024f24e24d24c24b24824624424121020f20e20d20c20b20820620420119018f18e18d18c18b18818618418111010f10e10d10c10b10810610410109008f08e08d08c08b08808608408105004f04e04d04c04b048046044041) unitsfy 0xfffffffffffffff
+private def unitsfz:List H:=[planeWire 7 4095 4161,planeWire 56 258048 24966,planeWire 73 258111 33288,planeWire 146 4032 74898]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma c1:c5 3737 im [31,992,h1,1057,2114,4228,8456] 9:=a7 (ds:=[(20083,7),(31710,8),(22197,6)]) iM ij 145506 (J (F jj cz) (J (F 0xd0410820c310414e1851c620724828f2c92ca2cb cF) (J (F jm c0) g6)))
+lemma fz:c5 11 511 [7,56,73,146] 3:=bareMinor (Gm 64 0xc90c80c70c60c50c3049048047046045043009008007006005003) unitsfz 262143
+private def unitsfA:List H:=[⟨15,4194303,52802340526083,4188156,52802344708092,52802340519936,0,0,0,1⟩,⟨240,0xfffffc00000,0xc0180300600c,0xfe7fcc00000,0xcfe7fcc0600c,0xc0000000600c,0,0,0,1⟩,⟨3840,0x7ff00000000000,0x700e01c038070,0x78f00000000000,0x78f0e01c038070,962542665840,1,0,1,0⟩,⟨4369,0x7ff001ffc00000,0x8110220440881,0x77e001df800000,0x77e103df840881,1108101826689,0,0,0,1⟩,⟨8738,0xffe000007ff,4787412207698192,0xdde000006ef,4800322879391471,4785075745488896,0,0,0,1⟩,⟨17476,4192256,9645227536097828,3069952,9645227538045476,9645227534975524,1,0,1,0⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma c2:c5 837 4095 [15,240,273,546,1092,2184] 7:=c8 h0
-lemma c3:c5 205 511 [7,56,73,146,292] 5:=c8 hV
-lemma da:c5 84 511 [7,56,73,146,292] 5:=c8 ix
-lemma db:c5 204 511 [7,56,73,146,292] 5:=c8 hV
-lemma dc:c5 197 511 [7,56,73,146,292] 5:=c8 hV
+lemma fA:c5 310 gA [15,240,3840,4369,8738,gB] 6:=seededMinor (Gm 64 0x21020f20e20d20c20b20a20820720420115014f14e14d14c14b14a14814714414111010f10e10d10c10b10a10810710410109008f08e08d08c08b08a08808708408105004f04e04d04c04b04a048047044041) [(45243,4)] unitsfA 0x7fffffffffffff 34 (J (F 0x50440460021c33083473c9 fz) g6)
+private def unitsfO:List H:=[⟨15,8589934591,17600780175361,8585738238,17609361717246,17600775979008,0,0,0,65⟩,⟨240,0xffe00000000,0xe01c0380700e,0xfe200000000,0xefe20380700e,0xe0000380700e,64,0,64,1⟩,⟨3840,0x7ff00000000000,0x700e01c038070,0x78f00000000000,0x78f0e01c038070,962542665840,1,0,1,64⟩,⟨4369,0x7ff000000007ff,0x8210420841082,0x77d0000000077d,0x77d1042084177d,1117237022720,0,0,0,65⟩,⟨8738,0xffe003ff800,4787412207698192,0xdde00377800,4800322882468112,4785075744932112,0,0,0,65⟩,⟨17476,8585740288,9645227536097828,6287261696,9645231524880932,9645225237619236,65,0,65,0⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma dd:c5 13401 hW [15,240,3840,4369,8738,hX,hY] 9:=a7 (ds:=[(ig,7),(iz,8),(ik,6),(h2,6),(57582,6),(il,6),(h3,6),(iq,6)]) hZ iy 0x8e38e38e3862 (J (F ih cz) (J (F iA c2) (J (F ja c3) (J (F io c3) (J (F jb da) (J (F jn db) (J (F ip dc) (J (F iB da) g6))))))))
+lemma fO:c5 295 gA [15,240,3840,4369,8738,gB] 6:=seededMinor (Gm 64 0x21020f20e20d20c20b20a20820720520415014f14e14d14c14b14a14814714514409008f08e08d08c08b08a08808708508405004f04e04d04c04b04a04804704504401000f00e00d00c00b00a008007005004) [(45243,4),(47883,4)] unitsfO 0x7fffffffffffff 2210 (J (F 0x20c31441c63083473c9 fz) (J (F 0xc32042452c63073483c9 fz) g6))
+private def unitsf0:List H:=[planeWire 7 1023 33825,planeWire 56 1047552 67650,planeWire 73 31775 135300,planeWire 146 1015808 304425,planeWire 292 992 608850]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma de:c5 858 4095 [15,240,273,546,1092,2184] 7:=c8 b6
-lemma df:c5 238 511 [7,56,73,146,292] 5:=c8 ix
-lemma dg:c5 85 511 [7,56,73,146,292] 5:=c8 hV
+lemma f0:c5 29 511 [7,56,73,146,292] 4:=bareMinor (Gm 64 0x1091081071061020c90c80c70c60c2089088087086082009008007006002) unitsf0 1048575
+private def unitsf4:List H:=[planeWire 15 65535 50529027,planeWire 240 16711680 471604252,planeWire 3840 4278190080 3772834016,planeWire 273 4278190335 67372036,planeWire 546 16711680 555819297,planeWire 1092 65280 1212696648]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma dh:c5 13673 hW [15,240,3840,4369,8738,hX,hY] 9:=a7 (ds:=[(61695,8),(ig,6),(iq,6),(ik,6),(h2,6),(h4,6),(57582,6),(il,6)]) ir iy 0x8e38e38e38e1 (J (F 0x210620d24e28f2d020a de) (J (F ih df) (J (F iB da) (J (F ja c0) (J (F 0x208d0c314418e1c6210 c0) (J (F ii dg) (J (F 0xe04408604504f0811831c22101c9 dg) (J (F jn c3) g6))))))))
+lemma f4:c5 293 4095 [15,240,3840,273,546,1092] 5:=bareMinor (Gm 64 0x20c20b20a20820720520420214c14b14a14814714514414208c08b08a08808708508408200c00b00a008007005004002) unitsf4 4294967295
+private def unitsga:List H:=[planeWire 15 4095 3272356035,planeWire 240 16773120 13089424140,planeWire 3840 68702699520 52357696560,planeWire 273 1057222656 1090785345,planeWire 546 67645734975 4363141380,planeWire 1092 16519104 17452565520]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma di:c5 13402 hW [15,240,3840,4369,8738,hX,hY] 9:=a7 (ds:=[(ig,7),(iz,8),(61695,8),(h3,6),(56589,6),(iq,6)]) hZ iE 38177478754 (J (F ih cz) (J (F iA c2) (J (F 36087626527440 de) (J (F jo dc) (J (F iD da) (J (F iB dg) g6))))))
+lemma ga:c5 854 4095 [15,240,3840,273,546,1092] 6:=bareMinor (Gm 64 0x24c24b24824624424120c20b20820620420118c18b18818618418110c10b10810610410108c08b08808608408104c04b048046044041) unitsga 68719476735
+private def unitsgb:List H:=[planeWire 2352 34091319168 19479536712,planeWire 1158 266338431 9198670114,planeWire 585 2080768 5681531541,planeWire 548 2080895 2164392968,planeWire 1041 266354560 270549121,planeWire 2184 34091302912 9739768356]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma dj:c5 13466 hW [15,240,3840,4369,8738,hX,hY] 9:=a7 (ds:=[(it,8),(61152,6),(h2,6),(48048,6),(h3,6),(56589,6)]) hZ iE 38177487073 (J (F jp cF) (J (F iU da) (J (F io df) (J (F iV dc) (J (F jo dc) (J (F iD da) g6))))))
+lemma gb:c5 3604 4095 [2352,1158,585,548,1041,2184] 6:=bareMinor (Gm 64 0x2c92c82c72c62c42c22c1289288287286284282281249248247246244242241109108107106104102101089088087086084082081) unitsgb 34359738367
+private def unitsgc:List H:=[⟨66849,8388480,0x2082108010cb2091,3464960,0x2082108010b4df11,0x2082108010800011,1073745985,0,1073745985,0x41041001040000⟩,⟨541194,0x3f0000000000007f,0x960a128a0304142,0x360000000000003d,0x3660a128a030413d,0x60a128a0304100,0,0,0,0x41041041041041⟩,⟨266448,0xfc00007f800000,0x6180c060e041c08,0xe4000071800000,0x6e40c0671841c08,0x6000c0600041c08,0x41000001000000,0,0x41000001000000,4467839995969⟩,⟨174084,0x3ffff80000000,0x1005425141008224,771507122864128,0x1006bdaec1008224,0x1004000041008224,4466766249984,0,4466766249984,0x41000041001041⟩,⟨287744,0xfc007f807e0000,0x840802000200040,0xbc005f805e0000,0x8bc805f805e0040,0x800800000000040,4096,0,4096,0x41041041040041⟩,⟨655489,0x3f03ff8000000000,0x400088408861089,0x3b03f70000000000,0x3b03f70408861089,17322872969,4398063288384,0,4398063288384,0x41001040041001⟩,⟨4364,2139095167,0x4120111082214,1853882475,0x412016e88226b,0x4120100082200,0x40000000040001,0,0x40000000040001,285942833221696⟩,⟨2608,130944,0x22864186210c420,80768,0x228641862113ba0,0x228641862100020,281544769933377,0,281544769933377,0x40040001040000⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma dk:c5 111158 hV [31,992,h1,iu,ib,ic,id,ie] 11:=a7 (ds:=[(im,10),(iH,10),(iv,10),(iC,10),(iI,10),(28539,8),(845600,6),(878618,6),(852826,6)]) jc 9150170671482912 0x259658e1861861 (J (F 0x304414818928d2ce c1) (J (F jd dd) (J (F 0x50490810d108d18a1c21d218e28808419439038708b dh) (J (F je di) (J (F 0x450910c904d1421861d30ca0ce2832c72d40cb3c43c83cc dj) (J (F 0x200300e0c11041cf20524828a2cb cF) (J (F jq dg) (J (F 0xc04108e10714f1111d3214085148 dg) (J (F jr dc) g6)))))))))
-lemma dl:I 12516335 2047 11:=F 0x304111514518d1cb20c24e1d620f1882462073c941844a4924d04914d3 dk
-lemma dm:O b6 (N 2047) 14 (N 2047):=N1 dl
+lemma gc:c5 930856 gz [66849,541194,266448,174084,287744,655489,4364,2608] 9:=seededMinor (Gm 64 0x4d14d04cf4c84c54c249148f48a48748548345145044f44c44a44944844544344244135034f34c34a34834734334230c30a30930830730530330129128f28a28928828115114c14a1491481471451431421410cf0cc0c90c80c30c20c1) [(975042,5),(323662,5),(692430,5),(870131,6),(126766,6),(979150,7),(873931,7),(350074,7),(779535,7),(781859,7)] unitsgc 0x3fffffffffffffff 0x8a28a28a38e4924 (J (F 0x481890463413823c74444834c5 f0) (J (F 0x480860c53043433823c9481 f0) (J (F 0x470860483053c94434c1 f0) (J (F 0x200810b14318c00a0071013854044894c6 f4) (J (F 0x4808a0c60c32020c72812cb3493853cc404 f4) (J (F 0x4408b0431881863073493813cc44a4854c2 ga) (J (F 0x404900518218128a30b3864074834cc gb) (J (F 0x470ca10814c20628530338140948b gb) (J (F 0x490880cc04428a3433863c240744b4c5 gb) (J (F 0x604700c24428500834b3813c24094434ca gb) g6))))))))))
+private def unitsgd:List H:=[⟨37648203840,0x7fffffc00000000000000000000000000000000000000000000000003fffffe000000,0x45020022810011408008a040045020022810011408008a04004502002281001140800,0x3afdffc00000000000000000000000000000000000000000000000001d7effe000000,0x3afdffe2810011408008a040045020022810011408008a04004502001d7efff140800,0x22810011408008a040045020022810011408008a04004502000000001140800,0x40040041001040040000040001,0,0x40040041001040040000040001,0x41001001000040001001041001040⟩,⟨349200,0x1ffffffffffff8000000000000000000,0x5220002910001488000a440005220002910001488000a440005220002910001488,0x1ffeb77fff5bb8000000000000000000,0x5220002910001488000a440005220002911ffeb77fff5bb8005220002910001488,0x5220002910001488000a4400052200029100000000000000005220002910001488,0x1000000000000001001040041001,0,0x1000000000000001001040041001,0x40041041041041040040001000040⟩,⟨2130467,0x3fffffe0000000000000000000000001ffffff,0x201440100a200805100402880201440100a200805100402880201440100a2008051,0x3feff5c0000000000000000000000001ff7fae,0x201440100a20080510040288020147feff5c00805100402880201440100a3ff7fae,0x201440100a2008051004028802014400000000805100402880201440100a2000000,0x40000000040000000040041001040,0,0x40000000040000000040041001040,0x1041041001041041001000040001⟩,⟨8892449028,0x1ffffff00000000000000000000000000000007fffffc000000000000,0x108800884400442200221100110880088440044220022110011088008844004422002,0x1bddffd00000000000000000000000000000006f77ff4000000000000,0x1088008844005bddffd21100110880088440044220022110016f77ff4844004422002,0x108800884400400000021100110880088440044220022110010000000844004422002,0x1001001040041001001000040,0,0x1001001040041001001000040,0x41040040040001000040040041001⟩,⟨4988076032,0x3fffffe000000ffffffffffffc0000000000000000000000000000000000000,0xa100005080002840001420000a100005080002840001420000a10000508000284000,0x3af7ffe000000ebdffff5efffc0000000000000000000000000000000000000,0xa10003af7ffe284000ebdffff5efffc5080002840001420000a10000508000284000,0xa1000000000028400000000000000005080002840001420000a10000508000284000,0x41000041000000000000000,0,0x41000041000000000000000,0x41041000041000041041041041041⟩,⟨50333778,0xffffff80000000000000000000000000000003fffffe000000,0x8042404021202010901008480804240402120201090100848080424040212020109,0xfeff7b00000000000000000000000000000003fbfdec000000,0x80424040212020109feff7b00804240402120201090100848080427fbfdec020109,0x8042404021202010900000000804240402120201090100848080424000000020109,0x40041041001000000000000001,0,0x40041041001000000000000001,0x41001000000040041041041041040⟩,⟨14876928,0x7fffffc0000000000000000007fffffc000000000000,0x63000031800018c0000c6000063000031800018c0000c6000063000031800018c00,0x7f9cffc0000000000000000007f9cffc000000000000,0x63000031800018c0000c6007f9cffc031800018c0000c6007f9cffc031800018c00,0x63000031800018c0000c6000000000031800018c0000c6000000000031800018c00,0x1041000040041000000000040,0,0x1041000040041000000000040,0x41040000041001000041041041001⟩,⟨2417262600,0x1ffffff0000000000003fffffe0000000000000000000000000000000,0x41401020a008105004082802041401020a008105004082802041401020a008105004,0x1efaffb0000000000003df5ff60000000000000000000000000000000,0x41401020a009efaffb0828020414013df5ff6105004082802041401020a008105004,0x41401020a0080000000828020414010000000105004082802041401020a008105004,0x40000000041040000041041000040,0,0x40000000041040000041041000040,0x1041041000001041000000041001⟩,⟨1208508448,0x7fffffc0000000000000000000000000000001ffffff0000000000000000000000000,0x20884010442008221004110802088401044200822100411080208840104420082210,0x7df77bc0000000000000000000000000000001f7ddef0000000000000000000000000,0x7df77bc1044200822100411080208840104421f7ddef0411080208840104420082210,0x10442008221004110802088401044200000000411080208840104420082210,0x1000000000001041041000041001,0,0x1000000000001041041000041001,0x40041041041040000000041000040⟩,⟨603984005,0x3fffffe0000000000000000000000000000000ffffff8000000000001ffffff,0x10008808004404002202001101000880800440400220200110100088080044040022,0x3f7ffba0000000000000000000000000000000fdffee8000000000001fbffdd,0x10008bf7ffba0400220200110100088080044040022fdffee8100088080045fbffdd,0x10008800000004002202001101000880800440400220000000100088080044000000,1090785280,0,1090785280,0x41041041041041041041000000041⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma dn:c5 229 511 [7,56,73,146] 7:=c8 hV
-lemma dp:c5 103 511 [7,56,73,146] 5:=c8 hV
+lemma gd:c5 1900073281 b6 [37648203840,349200,2130467,8892449028,4988076032,50333778,14876928,2417262600,1208508448,603984005] 12:=seededMinor (Gm 275 0x7a47a37a27a17a079c79b79a79879679579479379279178e78c78b78a78878678578478378276476376276176075c75b75a75875675575475375275174e74c74b74a74874674574474374272472372272172071c71b71a71871671571471371271170e70c70b70a70870670570470370262462362262162061c61b61a61861661561461361261160e60c60b60a6086066056046036025a45a35a25a15a059c59b59a59859659559459359259158e58c58b58a5885865855845835823e43e33e23e13e03dc3db3da3d83d63d53d43d33d23d13ce3cc3cb3ca3c83c63c53c43c33c23a43a33a23a13a039c39b39a39839639539439339239138e38c38b38a38838638538438338232432332232132031c31b31a31831631531431331231130e30c30b30a30830630530430330222422322222122021c21b21a21821621521421321221120e20c20b20a2082062052042032021a41a31a21a11a019c19b19a19819619519419319219118e18c18b18a18818618518418318202402302202102001c01b01a01801601501401301201100e00c00b00a008006005004003002) [(30885839757,7),(57663323344,7),(66904525128,7),(30399302410,7),(57072118864,7),(65696049472,7),(56470145731,7),(30664629652,7),(58603899595,7),(22029835931,7),(26049091469,7),(52680490739,7),(22160701089,7),(30749062532,7),(54828267177,7),(26039088813,7),(42632271475,10),(13832673061,10),(3086125519,10),(1875605972,10)] unitsgd 0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x8a28a2965965965965965965965965 (J (F 0x20860cf1ce2052443c350b5415895cd70774a80c848890 fy) (J (F 0x1061821cd2882ce2852cf2c760a6816cb74978380c8908c4 fy) (J (F 0xcf1891822cd44a5075865ce6056417037cb8088448908cc fA) (J (F 0x4b0cd20624c24f3c950154a5825ce603647705804848890 fA) (J (F 0x10a18628c28e28d38940b4475835cf6026c17858048908c8 fA) (J (F 0x1822ce2cf4414cb5855cd60664a6c778380884c8908c4 fA) (J (F 0x904a1861cd04c04e44754b5835cf6026857418048908c8 fO) (J (F 0x8a1071ce2882cf3064055815cd60364b74280484c890 fO) (J (F 0x20cf1891ce2442cd3c350760568a7467cb8088908cc fA) (J (F 0x450cc0471c424d28f2433c948b50a60674280e890 fO) (J (F 0x50810ce1cd20324828c2493c640b48a5475cf702844890 fA) (J (F 0x904b10714a1031cd14c04814f0456817828908c4 fA) (J (F 0x314b1c424f14d14134c2494055475865c86ca74280e890 fO) (J (F 0x8a1ce2843021cf1c34014cb5855cd6c774680884c890 fA) (J (F 0x20cf1411ce24428830628d2453c348768a7897cb8908cc fA) (J (F 0x608a0cd0071ce08828428208f3c54814cb70984c890 fA) (J (F 0xb04110814919425104731338d3c638550c61268f6c374e7847ca8108c2 gc) (J (F 0x1308f14521424729130b0863cd3c13c93ca5035485926cc70474e810842 gc) (J (F 0x120410c21861d020d2d11d40c550f5485935c760b64968c70474e7ca gc) (J (F 0x8c10818d11020608709234239440108938a58b5d16136456836cf74e784 gc) g6))))))))))))))))))))
+private def unitsge:List H:=[planeWire 7 63 37449,planeWire 56 448 224694,planeWire 73 3591 74898,planeWire 146 28672 187245]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma dq:c5 14493 hW [15,240,3840,4369,8738,hX] 10:=a7 (ds:=[(48048,8),(h3,8),(57582,7),(iq,7),(56589,6)]) ir 545392672 613300386 (J (F iV dn) (J (F ip dn) (J (F jb av) (J (F iB av) (J (F iD dp) g6)))))
-lemma dr:I 31632654365 3039 10:=F 0x30530c21041551961d721925b29c2dd31f3613a23e310714520b24930f34d dq
-lemma ds:O b6 (N 3039) 14 (N 3039):=N1 dr
-lemma dt:I 855846963 3055 9:=F 0x304104d0ce1041421911d221925a29d2de14714820b24924c bi
-lemma du:O b6 (N 3055) 14 (N 3055):=N1 dt
-lemma dv:I 13578291 3063 9:=F 0x304104d0ce1041421911d22132542972d814714820b24924c bi
-lemma dw:O b6 (N 3063) 14 (N 3063):=N1 dv
-lemma dx:I 7190235 3067 10:=F 0x20910c310415318a1c91d418b18c19630e3973cf1101c5 aJ
-lemma dy:O b6 (N 3067) 14 (N 3067):=N1 dx
+lemma ge:c5 485 511 [7,56,73,146] 4:=bareMinor (Gm 64 0x2052042021c51c41c2185184182145144142085084082005004002) unitsge 262143
+private def unitsgf:List H:=[planeWire 15 16383 0x183060c1060c183,planeWire 240 268419072 0x60c18306183060c,planeWire 3840 16911433728 0x3870e1c38e1c3870,planeWire 4369 2181845467136 0x891224492244891,planeWire 8738 0xfe000000007f 0x1224489124891224,planeWire 17476 0x7f000000000000 0x254a952a4952a54a]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma dz:c5 13468 hW [15,240,3840,4369,8738,hX] 10:=a7 (ds:=[(61152,8),(h2,8),(56797,9)]) hZ ij 137378 (J (F iU am) (J (F 0x404508d00604118e1c32101c7 dn) (J (F js aG) g6)))
-lemma dA:I 7190235 3069 10:=F 0x50470910c60080d304d00f21424e2902d604924b01708c0c1043 dz
-lemma dO:O b6 (N 3069) 14 (N 3069):=N1 dA
-lemma d0:I 13578291 3070 9:=F 0xa04b08d0ce10c1491911d21530140571180860c70c80c5082003004 b4
-lemma d1:O b6 (N 3070) 14 (N 3070):=N1 d0
-lemma d2:I 15711995 3071 11:=F 0x304105614218d1cb21724e1cf1922501d825341419124818618918a dk
-lemma d3:O b6 (N 3071) 14 (N 3071):=N1 d2
-lemma ea:I 13962052429 3551 9:=F 0x60530820ca1150161851df2010c92a12e20870cb bi
-lemma eb:O b6 (N 3551) 14 (N 3551):=N1 ea
-lemma ec:I 520095711 3567 10:=F 0x80470890ca1061190430020040052812da31b35c39d28d28e28f aC
-lemma ed:O b6 (N 3567) 14 (N 3567):=N1 ec
-lemma ee:I 12323823 3575 10:=F 0x80470860ca1130890430020c52942c43153563982cd28c34f aC
-lemma ef:O b6 (N 3575) 14 (N 3575):=N1 ee
-lemma eg:I 195567 3579 10:=F 0x80470890ca1100430020040052922c134c38e aC
-lemma eh:O b6 (N 3579) 14 (N 3579):=N1 eg
+lemma gf:c5 63642 gA [15,240,3840,4369,8738,gB] 7:=bareMinor (Gm 64 0x3cb3ca3c93c73c63c33c138b38a38938738638338134b34a34934734634334130b30a3093073063033012cb2ca2c92c72c62c11cb1ca1c91c71c61c31c110b10a1091071061031010cb0ca0c90c70c60c30c104b04a049047046043041) unitsgf 0x3fffffffffffffff
+private def unitsgg:List H:=[⟨31,511,0xc118e3020e183c7,56,0xc118e3020e18238,0xc118e3020e18200,16781312,0,16781312,4467839991873⟩,⟨992,2096640,0x30e23041c30e0c18,1176064,0x30e23041c311f218,0x30e23041c3000018,262208,0,262208,4467856510977⟩,⟨31744,68717379584,0x30c418e1c107020,8118075392,0x30c4181e3f07020,0x30c418000107020,1,0,1,4467856773184⟩,⟨33825,2130838552576,0x422825041220441,1787222294528,0x42283a05ec20441,0x422820040020441,4398046511104,0,4398046511104,69810262081⟩,⟨67650,0x7e0000007e00,0x801048224409282,0x7a0000006c00,0x8017a822440ec82,0x801008224408082,68736520192,0,68736520192,4399120252993⟩,⟨135300,0xf80000000003f,0x1144500488042028,0xb800000000017,0x114bd00488042017,0x1140500488042000,1090781249,0,1090781249,4466765991936⟩,⟨270600,0x3f0000000000000,0x2298292912994914,99079191802150912,0x2168292912994914,0x2008292912994914,4161,0,4161,4467856769024⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ei:c5 267 511 [7,56,73,146] 7:=c8 hV
-lemma ej:c5 285 511 [7,56,73,146] 6:=c8 hV
+lemma gg:c5 1033812 gz [31,992,31744,33825,67650,gE,gF] 9:=seededMinor (Gm 64 0x4c94c84c24c148e48d48948848648444e44d44644244140d4094084044024013ce3cc3c63c43c138e38d38c38938838638228e28d28c28928628428228124e24924824624424218e18d18c18918618210410210108d089088084082081) [(623219,5),(642067,5),(710304,5),(844825,5),(845600,5),(913275,8),(980925,8),(1014750,8)] unitsgg 0x3fffffffffffffff 0x861864924924 (J (F 0x50440060021812433c84074c9 ge) (J (F 0x40450462812c23833c74084c9 ge) (J (F 0x1441c52462813023833c74484c9 ge) (J (F 0x40050062813423833c74884c9 ge) (J (F 0x1442052462813423833c74884c9 ge) (J (F 0x904a0cb10c1411821431841851863473883cd40e48f4d0 gf) (J (F 0x820c31041491ca14b1cc1453063473883cd44e48f4d0 gf) (J (F 0x410820c31041851c62072482c930a34b38c40d44e48f4d0 gf) g6))))))))
+private def unitsgh:List H:=[planeWire 15 2097151 270549121,planeWire 240 266338304 3787687694,planeWire 273 34091303039 541098242,planeWire 546 266354560 4328785936,planeWire 1092 2080768 9739768356]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ek:c5 33657 hW [15,240,3840,4369,8738,hX] 10:=a7 (ds:=[(61152,8),(56784,8),(h2,7),(h3,7)]) ir ia 9320610 (J (F iU ei) (J (F iJ ei) (J (F io ej) (J (F ip ej) g6))))
-lemma el:I iW 3581 10:=F 0x530890cd1551841d608c25028809719935b39c25d14a28e086183 ek
-lemma em:O b6 (N 3581) 14 (N 3581):=N1 el
-lemma en:I 195567 3582 10:=F 0xc04e08d0cf11014b1821c4203245152207 a0
-lemma eo:O b6 (N 3582) 14 (N 3582):=N1 en
-lemma ep:c5 86 511 [7,56,73,146,292] 6:=c8 hV
+lemma gh:c5 295 4095 [15,240,273,546,1092] 6:=bareMinor (Gm 64 0x20c20b20a20820720520414c14b14a14814714514408c08b08a08808708508404c04b04a04804704504400c00b00a008007005004) unitsgh 34359738367
+private def unitsgi:List H:=[⟨15,1048575,0xc0300c0300c03,1045500,0xc0300c03ff3fc,0xc0300c0300000,0,0,0,65⟩,⟨240,0xfffff00000,0x300c0300c0300c,0xfcff300000,0x300cfcff30300c,0x300c000000300c,0,0,0,65⟩,⟨3840,0xfffff0000000000,0xc0300c0300c030,0xf3fcf0000000000,0xf3fcf0c0300c030,51589988400,0,0,0,65⟩,⟨4369,0x3ff003ff003ff,72128031568756800,0x3bf003bf003bf,73112095414092735,72057662757470208,0,0,0,65⟩,⟨8738,0xffc000000000000,0x214852148521485,0xde8000000000000,0xde8852148521485,0x852148521485,64,0,64,1⟩,⟨17476,0xffc0000000,0x449124491244912,804232626176,0x44912bb51244912,0x449120011244912,1,0,1,64⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma eq:c5 844 4095 [15,240,273,546,1092,2184] 7:=c8 h0
+lemma gi:c5 857 gA [15,240,3840,4369,8738,gB] 8:=seededMinor (Gm 64 0x25024f24e24d24c24b24824624324221020f20e20d20c20b20820620320219018f18e18d18c18b18818618318211010f10e10d10c10b1081061031020d00cf0ce0cd0cc0cb0c80c60c30c201000f00e00d00c00b008006003002) [(48059,7),(56797,7)] unitsgi 0xfffffffffffffff 2145 (J (F 0x450c90431471cb0c22462ca3043483cc gh) (J (F g0 gh) g6))
+private def unitsgj:List H:=[⟨15,262143,0x603030180c0603,260604,0x603030180ff9fc,0x603030180c0000,0,0,0,1⟩,⟨240,0xffffffc0000,0x80404020100804,0xfbfdfec0000,0x804fbfdfec0804,0x80400000000804,0,0,0,1⟩,⟨3840,0x3ffff00000000000,0x3018080c0603018,0x3cfe700000000000,0x3cfe7080c0603018,552983343128,0,0,0,1⟩,⟨4369,8989607202652671,0x402010100804020,8426657240842719,0x41df101077c41df,0x400010100004000,0,0,0,1⟩,⟨8738,0x3fe0000ff8000000,0x824121209048241,0x37c0000df0000000,0x37c4121df1048241,0x4121001048241,1,0,1,0⟩,⟨17476,0xff000000000,0x1148a4a45229148a,0xb5000000000,0x1148ab545229148a,0x1148a0045229148a,0,0,0,1⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma er:c5 13517 hW [15,240,3840,4369,8738,hX,hY] 10:=a7 (ds:=[(ik,7),(h2,7),(61152,7),(il,7),(56784,7),(iq,7),(iz,8)]) ir 2233928386592 2374639696099 (J (F jf cz) (J (F io cz) (J (F iU ep) (J (F iX cz) (J (F iJ ep) (J (F iB ep) (J (F iA eq) g6)))))))
-lemma es:I 32220120990 3583 10:=F 0x1404c08409010815519610a20210e2862173201213a20a300b00318f207309101 er
-lemma et:O b6 (N 3583) 14 (N 3583):=N1 es
-lemma eu:I jg 3807 9:=F 0x201f0840811031611861e22082452872e328c bi
-lemma ev:O b6 (N 3807) 14 (N 3807):=N1 eu
-lemma ew:I 7635468743 3823 10:=F 0x604108b0d31140551891c418e25909a2db31f1a03a11c710210c08508f308303 a0
-lemma ex:O b6 (N 3823) 14 (N 3823):=N1 ew
-lemma ey:I iP 3831 9:=F 0x304104404d10e14218f1d22132542952d814714820b24924c bi
-lemma ez:O b6 (N 3831) 14 (N 3831):=N1 ey
-lemma e0:I jh 3835 10:=F 0x604108b0d31140551891c418e25f0a02e130a1851c71c21cc308 a0
-lemma e1:O b6 (N 3835) 14 (N 3835):=N1 e0
-lemma e2:I jh 3837 10:=F 0x200708c0d31141550051ca20f1df2a00a130434930130630b1c3308 a0
-lemma e3:O b6 (N 3837) 14 (N 3837):=N1 e2
-lemma e4:I iP 3838 9:=F 0xa04b08c0cd10e14918f1d21530140550980c61071080c2003 b4
-lemma fa:O b6 (N 3838) 14 (N 3838):=N1 e4
-lemma fb:I 12516335 3839 11:=F 0x304104505514218d1cb20f24e1d619225021425341819124820620a dk
-lemma fc:O b6 (N 3839) 14 (N 3839):=N1 fb
-lemma fd:I 33806090271 3935 10:=F 0x904a0860c71080990da11b01c05d29f2e03213623a308408508108228e2cf30b30c aC
-lemma fe:O b6 (N 3935) 14 (N 3935):=N1 fd
+lemma gj:c5 889 gA [15,240,3840,4369,8738,gB] 8:=seededMinor (Gm 64 0x25024f24e24d24c24b24824324221020f20e20d20c20b20820320219018f18e18d18b18818318215014f14e14d14c14b14814314211010f10e10d10c10b1081031020d00cf0ce0cd0cc0cb0c80c30c201000f00e00d00c00b008003002) [(56797,7)] unitsgj 0x3fffffffffffffff 33 (J (F g0 gh) g6)
+private def unitsgk:List H:=[planeWire 7 1023 33825,planeWire 56 1047552 67650,planeWire 73 31744 169125,planeWire 146 31 338250]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ff:c5 2348 4095 [15,240,273,546,1092] 7:=c8 h0
-lemma fg:c5 326 511 [7,56,73,146] 5:=c8 hV
-lemma fh:c5 340 511 [7,56,73,146] 5:=c8 hV
-lemma fi:c5 266 511 [7,56,73,146] 5:=c8 ix
+lemma gk:c5 46 511 [7,56,73,146] 5:=bareMinor (Gm 64 0x1491481471451410c90c80c70c50c1089088087085081049048047045041) unitsgk 1048575
+private def unitsgl:List H:=[⟨15,2097151,0x81040810204081,2080638,0x810408103fbf7e,0x81040810200000,4096,0,4096,65⟩,⟨240,4398044413952,72620613251924226,4328783872000,72624872775254274,72620543991382274,64,0,64,4097⟩,⟨3840,0x3ffffc0000000000,0x204082040810204,0x3dfbf40000000000,0x3dfbf42040810204,138521149956,1,0,1,4160⟩,⟨4369,0xfc000fe00000,0x489144891224489,0xe8000ec00000,0x489e8489ec24489,0x489004890024489,4096,0,4096,65⟩,⟨8738,0x7f00000000007f,0x912209122448912,0x6d00000000006d,0x96d20912244896d,0x900209122448900,64,0,64,4097⟩,⟨17476,34091319168,0x1224492244891224,24427638144,0x12244925b4892da4,0x1224492004890024,1,0,1,4160⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fj:c5 563568 hV [31,992,h1,ib,ic,id,ie] 11:=a7 (ds:=[(879424,8),(744128,8),(820025,7),(623219,7),(710325,8),(688821,6),(709653,6),(947072,6)]) iY iy 0x9659639248e3 (J (F jt ei) (J (F 0xa04c08d0cf1111521841c52140060410821831c7 ei) (J (F ju b3) (J (F 0x4408a0501071421d1214088143 b3) (J (F 0x4d0850cf0891431901c715224b2422d42460ca1c4 ff) (J (F 0x4a0840901071421121c5214148 fg) (J (F 0x4b0820cd10314f1901d2214104 fh) (J (F 0xa04d08e0cf1121531941c12021c32041c52061c7208 fi) g6))))))))
-lemma fk:I 520222687 3951 11:=F 0x704a0890c810611900c0cf08e04d01a0853c340145b49c4dd3d13d4453 fj
-lemma fl:O b6 (N 3951) 14 (N 3951):=N1 fk
-lemma fm:I 647651366 3959 9:=F 0xe04b0cf1121471541d521825a05b2de0090c114c1c4 b4
-lemma fn:O b6 (N 3959) 14 (N 3959):=N1 fm
-lemma fo:I 647651366 3963 9:=F 0xe04b0870cf1121431541d521825a05b2de00c0c8104149141046 b4
-lemma fp:O b6 (N 3963) 14 (N 3963):=N1 fo
-lemma fq:I 195567 3965 10:=F 0x604a0890c71100080cb00f08e04c0d204d041085044082 aC
-lemma fr:O b6 (N 3965) 14 (N 3965):=N1 fq
-lemma fs:I 195567 3966 10:=F 0xb04f08d0ce11014c1861ca2080120810c5043 a0
-lemma ft:O b6 (N 3966) 14 (N 3966):=N1 fs
+lemma gl:c5 3038 gA [15,240,3840,4369,8738,gB] 8:=seededMinor (Gm 64 0x2d02cf2ce2cd2cb2c62c125024f24e24d24b24624121020f20e20d20b2011d01cf1ce1cd1cb1c61c119018f18e18d18b18618111010f10e10d10b1061010d00cf0ce0cd0cb0c60c109008f08e08d08b08608105004f04e04d04b046041) [(45243,6),(56589,6),(61152,6)] unitsgl 0x3fffffffffffffff 141474 (J (F gX gk) (J (F gI gk) (J (F gM gk) g6)))
+private def unitsgm:List H:=[planeWire 7 255 69905,planeWire 56 65280 139810,planeWire 73 3840 349525,planeWire 146 15 699050]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fu:c5 1946 4095 [15,240,3840,273,546,1092] 8:=c8 h0
+lemma gm:c5 302 511 [7,56,73,146] 5:=bareMinor (Gm 64 0x2082072052011481471451410c80c70c50c1088087085081048047045041) unitsgm 1048575
+private def unitsgn:List H:=[⟨15,262143,0x6030180c040603,260604,0x6030180c07f9fc,0x6030180c040000,1,0,1,4160⟩,⟨240,34359476224,0x180c0603018180c,33552596992,0x180c067cfe4180c,0x180c0600000180c,64,0,64,4097⟩,⟨3840,9007164895002624,0x6030180c0606030,8161090697428992,0x61cfe78c0606030,0x6000000c0606030,4096,0,4096,65⟩,⟨4369,0xff800000000,0x8a4522914888a45,0xdd000000000,0x8a45dd114888a45,0x8a4500114888a45,4096,0,4096,65⟩,⟨8738,66846720,0x1249249249252492,47710208,0x124924924ad92492,0x1249249248012492,64,0,64,4097⟩,⟨17476,511,0x25128944a2525128,215,0x25128944a25250d7,0x25128944a2525000,1,0,1,4160⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fv:c5 13398 hW [15,240,3840,4369,8738,hX,hY] 9:=a7 (ds:=[(it,9),(iz,8),(65295,8)]) hZ ij 137312 (J (F iZ fu) (J (F iA c2) (J (F 0x210d14e18f1d02062452872c8 c2) g6)))
+lemma gn:c5 35244 gA [15,240,3840,4369,8738,gB] 8:=seededMinor (Gm 64 0x3cf3ce3cd3cb3ca3c73c53c23c12cf2ce2cd2cb2ca2c72c52c22c120f20e20d20b20a2072052022011cf1ce1cd1cb1ca1c71c51c21c114f14e14d14b14a1471451420cf0ce0cd0cb0ca0c70c50c20c108f08e08d08b08a087085082081) [(48048,6),(56589,6),(57582,6)] unitsgn 0x3fffffffffffffff 141474 (J (F 0x1011421c32042452c63073483c9 gm) (J (F gI gm) (J (F 0x410820c31441851c63473883c9 gm) g6)))
+private def unitsgo:List H:=[⟨15,1023,3325135971,924,3325136796,3325135872,0,0,0,1⟩,⟨240,1047552,13300543884,642048,13300780428,13300138380,1,0,1,0⟩,⟨273,32537600,1108378657,31488000,1138817057,1107329057,1,0,1,0⟩,⟨546,1040187392,6650271942,838860800,7287806150,6448945350,0,0,0,1⟩,⟨1092,31,26601087768,7,26601087751,26601087744,0,0,0,1⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fw:c5 13404 hW [15,240,3840,4369,8738,hX,hY] 9:=a7 (ds:=[(ig,7),(ik,7),(iq,7),(56589,7)]) hZ ia 9054370 (J (F ih cz) (J (F ja cz) (J (F iB ep) (J (F iD ep) g6))))
+lemma go:c5 2972 4095 [15,240,273,546,1092] 7:=seededMinor (Gm 64 0x2cb2c72c62c22c124b24724624224120b2072062022011cb1c71c61c21c110b1071061021010cb0c70c60c20c108b087086082081) [(3598,5)] unitsgo 34359738367 34 (J (F 0x410820c32442852c6 b2) g6)
+private def unitsgp:List H:=[planeWire 15 2047 0x700e01c03807,planeWire 240 8589932544 422418724208664,planeWire 3840 0x7ffffe00000000 0x600c018030060,planeWire 4369 0xffe003ff800 0x8110220440881,planeWire 8738 0x7ff00000000000 4681807526646026,planeWire 17476 8585740288 9645227536097828]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fx:c5 13676 hW [15,240,3840,4369,8738,hX,hY] 9:=a7 (ds:=[(it,9),(h4,7)]) ir 2080 2208 (J (F 0x304700b0cd1011450491ce2462cf fu) (J (F ii ep) g6))
+lemma gp:c5 856 gA [15,240,3840,4369,8738,gB] 8:=bareMinor (Gm 64 0x25024f24e24d24c24b24824624324224121020f20e20d20c20b20820620320220119018f18e18d18c18b18818618318218111010f10e10d10c10b1081061031021010d00cf0ce0cd0cc0cb0c80c60c30c20c1) unitsgp 0x7fffffffffffff
+private def unitsgq:List H:=[planeWire 15 16383 811647363,planeWire 240 2080768 7575375388,planeWire 273 266338431 1082196484,planeWire 546 34091302912 2434942089,planeWire 1092 2097024 8657571872]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fy:c5 48724 hV [31,992,h1,iu,ib,ic,id,ie] 11:=a7 (ds:=[(24311,9),(iH,10),(iC,10),(iI,10),(iv,10),(845600,7),(29596,7),(27482,7),(844825,7),(754423,8)]) jc jv 0x8e4924921861862 (J (F 0x30410cd1041471451c620f2482c9 fu) (J (F jd fv) (J (F je fw) (J (F 0x20060910ca10e1851d30cd2832c70d42cb3c42c8 fw) (J (F 0x450890d104d1421861ca0921ce2832c72cb1d43c43c8 fx) (J (F jq ep) (J (F jw cz) (J (F 0xa08c0c50c814e1810cf204 cz) (J (F 0x4b08e10714f1101d3214085148 ep) (J (F 0xd01041451861c72112482922d4249 cF) g6))))))))))
-lemma fz:I 922975735 3967 11:=F 0xb04f08e0d910c14d1901d421325a01111214108504419b14221d1de189 fy
-lemma fA:O b6 (N 3967) 14 (N 3967):=N1 fz
+lemma gq:c5 837 4095 [15,240,273,546,1092] 7:=bareMinor (Gm 64 0x24c24b24824624524424220c20b20820620520420218c18b18818618518418208c08b08808608508408200c00b008006005004002) unitsgq 34359738367
+private def unitsgr:List H:=[planeWire 15 4095 3272356035,planeWire 240 16773120 13089424140,planeWire 273 1057222656 1090785345,planeWire 546 67645734975 4363141380,planeWire 1092 16519104 17452565520]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fO:c5 5771 hW [15,240,3840,4369,8738,hX] 10:=a7 (ds:=[(56784,8),(48048,8),(61166,8)]) hZ ij 141474 (J (F iJ am) (J (F iV am) (J (F iO aH) g6)))
-lemma f0:I 16110120975 3999 10:=F 0xd0490810c50d31541951d605f2602a12e208f34b3c70ce14a3c21c61cc fO
-lemma f4:O b6 (N 3999) 14 (N 3999):=N1 f0
-lemma ga:I 7635468743 4015 10:=F 0xb0410860d311409518c1c22072591da21b31f3603a10cd10310824f20a0ce aC
-lemma gb:O b6 (N 4015) 14 (N 4015):=N1 ga
-lemma gc:c5 68 511 [7,56,73,146] 5:=c8 16383
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gd:c5 4748 hW [15,240,3840,4369,8738,hX] 10:=a7 (ds:=[(48048,8),(h3,8),(h4,7),(56784,6)]) 0x7fffffffffffff ia 9582754 (J (F iV am) (J (F ip am) (J (F ii av) (J (F iJ gc) g6))))
-lemma ge:I 903306560 4023 10:=F 0x110520930d511715818d1d920525b2812c918e19d3863de28228a0900c82c438c287283 gd
-lemma gf:O b6 (N 4023) 14 (N 4023):=N1 ge
-lemma gg:I jh 4027 10:=F 0xb0410860d311409518c1c220725f1e022130f34530a0cd3433480ce aC
-lemma gh:O b6 (N 4027) 14 (N 4027):=N1 gg
-lemma gi:I jg 4029 9:=F 0x405f08210316118c1e220a1a3108 bi
-lemma gj:O b6 (N 4029) 14 (N 4029):=N1 gi
-lemma gk:I jg 4030 9:=F 0xc05f0890cb10a1611841e2081103182123188145 b4
-lemma gl:O b6 (N 4030) 14 (N 4030):=N1 gk
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gm:c5 856 4095 [15,240,3840,273,546,1092] 8:=c8 h0
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gn:c5 300 4095 [15,240,273,546,1092,2184] 6:=c8 ji
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma go:c5 4682 hW [15,240,3840,4369,8738,hX,hY] 9:=a7 (ds:=[(h3,7),(ig,6),(ik,6),(h4,6),(61695,7)]) 0x7fffffffffffff 545392672 579746018 (J (F ip ep) (J (F ih da) (J (F 0x430cd1041851ce20f1c9 da) (J (F ii da) (J (F 0x4314720d24e28f2d024b gn) g6)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gp:c5 292 4095 [15,240,273,546,1092,2184] 6:=c8 134217727
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gq:c5 4686 hW [15,240,3840,4369,8738,hX,hY] 9:=a7 (ds:=[(it,9),(h4,7),(h3,7),(iz,7)]) jx ia 9054368 (J (F iZ gm) (J (F ii ep) (J (F ip ep) (J (F iA gp) g6))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gr:c5 4718 hW [15,240,3840,4369,8738,hX,hY] 9:=a7 (ds:=[(ig,7),(h2,7),(h4,7),(il,7)]) hZ ia 9054370 (J (F ih ep) (J (F io ep) (J (F ii ep) (J (F iX ep) g6))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gs:c5 103792 hV [31,992,h1,iu,ib,ic,id,ie] 11:=a7 (ds:=[(24311,9),(777239,9),(iH,10),(iC,10),(iI,10),(820025,7),(iK,7),(26425,7)]) iY iy 0x9249218618a2 (J (F 0x430cd1041451c620f2482892cb gm) (J (F jy gm) (J (F jd go) (J (F je gq) (J (F 0x450910c904d1421861d30ca0ce2842c819428c390383387 gr) (J (F ju ep) (J (F jz ep) (J (F jk ep) g6))))))))
-lemma gt:I 937393600 4031 11:=F 0x150570980d911a15b1851c120425d2822c330f34b30e3de40c44d48a4c61c9447408414450413 gs
-lemma gu:O b6 (N 4031) 14 (N 4031):=N1 gt
-lemma gv:I 32723558400 4063 10:=F 0x110540950d611715a19b1dc21d2602a12e232334b3893ca00c0430410c21041471451c63883cf34d3ce er
-lemma gw:O b6 (N 4063) 14 (N 4063):=N1 gv
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gx:c5 13453 hW [15,240,3840,4369,8738,hX,hY] 9:=a7 (ds:=[(61166,9),(h2,7),(il,7),(56784,6)]) hZ ia 9316512 (J (F iO gm) (J (F io cz) (J (F iX cz) (J (F iJ da) g6))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gy:c5 103992 hV [31,992,h1,iu,ib,ic,id,ie] 11:=a7 (ds:=[(777239,9),(iv,10),(iK,7),(709653,7),(22197,7),(623219,7),(743446,6),(744128,6),(29596,6),(852826,6)]) iY jv 0x965965924924862 (J (F jy gm) (J (F 0x200608a0d110e1851c91d208d2832c72d43c43c83cc gx) (J (F jz ep) (J (F 0x4b08408d10714f1101d2214085148 ep) (J (F jm cz) (J (F 0x200508a0d0008141184151214087 cz) (J (F 0xc04108408d10714f1111d2214085148 da) (J (F 0xa04c08d0cf1111521811c4214085 da) (J (F jw db) (J (F jr db) g6))))))))))
-lemma gz:I 25082033623 4079 11:=F 0xb0410900d910611a18d1c321225b0482dd18e18439305f4094203a14e318f2542ca04c402191 gy
-lemma gA:O b6 (N 4079) 14 (N 4079):=N1 gz
-lemma gB:I 49404373934 4087 11:=F 0x150470820cc1161510981c91c424e2a01d33212463813cb2624501e44ca385094448303 dk
-lemma gC:O b6 (N 4087) 14 (N 4087):=N1 gB
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gD:c5 362 4095 [15,240,273,546,1092,2184] 8:=a7 (ds:=[(1911,7),(3003,7),(3549,6)]) h0 ij 141409 (J (F 0x404508600a0410821831cb207208 ep) (J (F i0 ep) (J (F i5 da) g6)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gE:c5 75416 hV [31,992,h1,ib,ic,id,ie,iL] 11:=a7 (ds:=[(912411,9),(984030,9),(iv,10),(507375,10),(878618,7),(371723,7),(852826,7),(721622,7),(iK,6),(879424,6),(642656,6),(473536,6)]) 0x7ffffffffffffffffffffff 0x820820820820820820 0x9659659249248618a2 (J (F jA gD) (J (F 0x110411021521851c72082462932d424b24c gD) (J (F 0xb04908c0d110a1431811c40521021453083543863cf go) (J (F 0xc04908b0ca1111481851470460d208430334239334d34f go) (J (F 0xc04108e0c210314f1911d3214 ep) (J (F 0x604408b04504c00e1901d12130411891c7 ep) (J (F 0xa0410910c31021531841d4206 ep) (J (F 0xa0440860510921811c32141821c9 ep) (J (F 0x208b0cc10314f1901d1214188 da) (J (F jt da) (J (F 0xa04b08c0cf1101421811d1214183145184186188 da) (J (F 0xc04d08e0d11121531811c32021842061c51c9 da) g6))))))))))))
-lemma gF:I 65514495808 4091 11:=F 0x150560970d811f16118b1e220f24e18d19026321419341218622400a0490880c71010c5084 gE
-lemma gG:O b6 (N 4091) 14 (N 4091):=N1 gF
-lemma gH:I iW 4093 10:=F 0x5308408210315518d1d621024e28f2d719925b29c21d1482c72c924c28a er
-lemma gI:O b6 (N 4093) 14 (N 4093):=N1 gH
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gJ:c5 1946 4095 [15,240,273,546,1092,2184] 8:=a7 (ds:=[(3549,7),(3822,7),(3003,6)]) h0 ij 141409 (J (F 0x404b08500608108c1821c3207208 cz) (J (F iT cz) (J (F i0 df) g6)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gL:c5 1810 4095 [15,240,273,546,1092,2184] 6:=c8 h0
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gM:c5 15000 im [31,992,1057,2114,4228,8456,16912] 9:=a7 (ds:=[(31710,9),(24311,8),(28539,8),(15855,7)]) iM ia 9050208 (J (F 0xd0430410c210414e1c520624828f2cb249 gJ) (J (F 0x80460850cd08704408220f24328c28a289 c2) (J (F 0x408e10314818618f20524728c28a c2) (J (F 0x404304110d14814520624e28c gL) g6))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gN:c5 2476 4095 [15,240,3840,273,546,1092] 7:=c8 b6
-lemma gO:c5 458 511 [7,56,73,146,292] 5:=c8 hV
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gP:c5 28972 hW [15,240,3840,4369,8738,hX,hY] 9:=a7 (ds:=[(48059,8),(it,8),(ik,6),(h4,6),(57582,6),(ig,6),(il,6),(iq,6)]) hZ iy 0x8e38e38e3861 (J (F jl cF) (J (F iZ gN) (J (F 0x30410cd1061041851ce20f1891c7 gO) (J (F 0x200d0810c314f1841c6210188 dc) (J (F jb c0) (J (F ih gO) (J (F 0x430ca10b14d18e1cf204206207 gO) (J (F 0xa0810c310b14c18e1cf2100c5188 dc) g6))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gQ:c5 462488 hV [31,992,h1,ib,ic,id,ie,iL] 11:=a7 (ds:=[(984030,9),(1016831,10),(iC,10),(iI,10),(iv,10),(507375,10),(912411,8),(777952,8),(743446,6),(709653,6),(946204,6)]) jc 0x20820820820820820 0x259658e3861861862 (J (F 0x110430410c21041521c52062482932d424b gJ) (J (F 0x2902d1312353394 gM) (J (F 0x30520c21041471531c52062482d430934a38c3cf34d dj) (J (F 0x80460910c50c704c0ca0130cb31434138338e38d di) (J (F 0xc04a0890d110b14818618509204704400230135438330e38d di) (J (F 0x80470850c60910cc04b00900a01204404330134239334f gP) (J (F jA de) (J (F 0xd04f0900d11121431811c22142442872c52862492ca de) (J (F 0xc0410820cd10314f1911d2214104 db) (J (F 0x200b0810cd10314f1901d2214188 da) (J (F 0xd04e0820c110314f1921d32140c5188 dc) g6)))))))))))
-lemma gR:I 12516335 4094 11:=F 0x110540920d011515318c1cf20d24b25618e2021851c30c10d81c414720a148206 gQ
-lemma gS:O b6 (N 4094) 14 (N 4094):=N1 gR
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gT:c5 858 4095 [15,240,3840,273,546,1092,2184] 7:=c8 b6
-lemma gU:c5 94 511 [7,56,448,73,146,292] 5:=c8 hV
-lemma gX:c5 238 511 [7,56,448,73,146,292] 5:=c8 ix
-lemma gY:c5 85 511 [7,56,448,73,146,292] 5:=c8 hV
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma gZ:c5 5805 hW [15,240,3840,iw,4369,8738,hX,hY] 9:=a7 (ds:=[(48059,8),(it,8),(3003,6),(3822,6),(ik,6),(48048,6),(il,6)]) ir 2233928386592 2443359172705 (J (F 0x200608d0ca10118e1c91c30c72902cb1c4 gT) (J (F jp gT) (J (F 0x304104a0c210610418c1c51c7 gU) (J (F iT gX) (J (F jf gY) (J (F 0xa04c08d0ce1021411901c3208147109 gY) (J (F 0x404608500a08b04d18e1cf201203202207 gU) g6)))))))
-lemma g0:I 10385895 4095 9:=F 0xd211314418d1ce20f2542952d01851c62072d8 gZ
-lemma ha:I 16110060495 4095 9:=F 0x805008408c11315418600e20229509631f0203a122218d28108928f283 gZ
-lemma hb:I 58888249398 4095 9:=F 0x110810d210314419a1db21d25e2a02e13233463853e438734838a34934b38c38d gZ
-lemma hc:I 855850227 4095 9:=F 0x910d210314418d1ce21925a28f2d01851c629d2de gZ
-lemma hd:I 48318569325 4095 9:=F 0x405200211f1411881a12072462a22c531036430e24d20b20a gZ
-lemma he:I 31625054045 4095 9:=F 0x405900210115b18819c2072462852dd31f3613a23e329024f20e2cd20b gZ
-lemma hf:I 13581555 4095 9:=F 0x910d210314418d1ce21325428f2d01851c62972d8 gZ
-lemma hg:I 49404370990 4095 9:=F 0x120470cf11414b0551d62182601612e23243460c23ce00a10811020c00520d gZ
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hh:c5 5822 hW [15,240,3840,iw,4369,8738,hX,hY] 8:=a7 (ds:=[(56797,8),(ik,6),(h3,6)]) hZ ij 141472 (J (F js gT) (J (F jf gU) (J (F jB gY) g6)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hi:c5 4702 hW [15,240,3840,iw,4369,8738,hX,hY] 8:=a7 (ds:=[(it,8),(3003,6),(h3,6),(h4,6)]) hZ ia 9054368 (J (F iZ gT) (J (F 0x208a0c314418c1c6208207 gY) (J (F jB gY) (J (F ii gU) g6))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hj:c5 318236 hV [31,992,h1,iu,ib,ic,id,ie,iL] 10:=a7 (ds:=[(980896,8),(913248,8),(912411,8),(506895,8),(iC,9),(507375,9),(iK,6),(947072,6),(688821,6),(879424,6),(236551,6),(439309,6),(473102,6),(878618,6),(710304,6),(14798,6),(642656,6)]) jC jD 0x249249249249249248618a28a2 (J (F 0xd04e08f0d011214b1931cc1431d4004041142147108145 gT) (J (F 0xe04f0900d111314b18c1d4143184147148 gT) (J (F 0xb04c08e0c910a14f1901d10d3114003044142145 gT) (J (F 0xb04c08a0c910d14e1901d10d2093003044102141106 gT) (J (F 0xe05208a0c61020d01931cc20808428f21430b007303109005 hh) (J (F 0xb04f0870c311114c0d020425200914d14534105334a14e hi) (J (F 0x804908b0cc10714f1100110540820c3141 gY) (J (F 0xa04d08e0cf1121531941c62040050430412021c7 gU) (J (F 0x200a0d01011481921491541070c50c6 gY) (J (F 0xa04c08e0cf1111531861d4204005043041202 gU) (J (F 0x80490870cb10c14d0900110520c2103141 gY) (J (F 0x604b08408508d00e1901d2213049087008 gU) (J (F 0xc04608508d04e1911d2213003002189 gU) (J (F 0xc04608e04f1911d32140031891c7 gU) (J (F 0xa04b08d0cf1101481921491540070c10c6 gY) (J (F 0xc04608508d04e189003002 gU) (J (F 0xa04b08c0cf1101481891511940070c1 gY) g6)))))))))))))))))
-lemma hk:I 392000983 4095 10:=F 0x1304e0890d51041571901cb0862591c12da31104c38739b30245d1d41cf10a085092 hj
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hl:c5 859 4095 [15,240,3840,273,546,1092,2184] 6:=c8 h0
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hm:c5 893 4095 [15,240,3840,273,546,1092,2184] 6:=c8 ji
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hn:c5 22364 im [31,992,h1,1057,2114,4228,8456,16912] 8:=a7 (ds:=[(15855,8),(24311,7),(28539,7),(30653,7)]) 0x3fffffffffffff ia 8788064 (J (F jE gT) (J (F 0xc04b08a0cd10914810f085044003 hl) (J (F 0xb04c08e0ca1091431841cf102181108 hl) (J (F 0x804d0870c60cc08e00b20a00400f043 hm) g6))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ho:c5 310 4095 [15,240,3840,273,546,1092,2184] 6:=c8 h0
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hp:c5 4974 hW [15,240,3840,iw,4369,8738,hX,hY] 8:=a7 (ds:=[(ig,6),(3549,6),(h2,6),(h4,6),(il,6),(h3,6),(4095,7),(iz,7)]) ir iy 0x8618a28a28a2 (J (F ih gU) (J (F 0x200b0810c310814c109 gY) (J (F 0x208d0c310814714e1091100c5144 gY) (J (F 0x200d0810c310814f1091100c5144 gY) (J (F iX gU) (J (F ip gU) (J (F jF hl) (J (F iA ho) g6))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hq:c5 4972 hW [15,240,3840,iw,4369,8738,hX,hY] 8:=a7 (ds:=[(4095,8)]) hZ 32 32 (J (F jF gT) g6)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hr:c5 87900 hV [31,992,h1,iu,ib,ic,id,ie,iL] 10:=a7 (ds:=[(15855,8),(im,9),(iH,9),(iv,9),(507375,9),(459214,6),(11627,6),(721622,6),(473102,6),(iK,6),(878618,6),(372064,6),(473536,6),(642656,6),(744128,6),(7399,6),(13741,6)]) jC jD 0x24924924924924924921861862 (J (F jE gT) (J (F 0 hn) (J (F 0x110411021521851c72082462932c930b34c38a3d434d350 hh) (J (F 0x80450870d104604c08900b09200404130335438238d hp) (J (F 0x80450870c60510cc08900b08a09200430334239334d34f hq) (J (F 0x110410c21121531841c6205 gU) (J (F 0x804908b0c710c1420c300e1410c50c6 gY) (J (F 0xa0410d11021521841c62141c9 gU) (J (F 0xc0810c310d14e1911d22130c8107149 gY) (J (F 0x904808b0cc10714f1100510140c21411060c5 gY) (J (F 0xc08e0c310114f1911d32141080c9147145 gY) (J (F 0xb04c08e0d01111421811d3203185144206208 gY) (J (F 0xc04d08e0d11121531811c22031841c5206 gY) (J (F 0xa04b08c0cf1101841d12140050430411821891c7 gU) (J (F 0xa04c08d0cf1111521841c62140050411821c9 gU) (J (F 0x90480870cb10c08504400d043 gY) (J (F 0x604b08508d00918e007043 gU) g6)))))))))))))))))
-lemma hs:I 32723558430 4095 10:=F 0x1504e0890d31041561971da09b25c29d2e032104b3864014621234cf40a1851cd088412043047 hr
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ht:c5 300 4095 [15,240,3840,273,546,1092,2184] 5:=c8 ji
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hu:c5 4700 hW [15,240,3840,iw,4369,8738,hX,hY] 8:=a7 (ds:=[(3822,6),(1911,6),(h4,6),(ig,6),(56797,7),(48059,6)]) jx iE 37069924514 (J (F 0xa0810c310b14814914c0c5 gY) (J (F 0x90480870ca10314210114b1060c5 gY) (J (F ii gU) (J (F ih gY) (J (F jG ho) (J (F 0x4508d0c904314714e1cb0c22461d02ca2c8 ht) g6))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hv:c5 174744 hV [31,992,h1,iu,ib,ic,id,ie,iL] 10:=a7 (ds:=[(31710,8),(951229,8),(iH,9),(iv,9),(iI,9),(iC,9),(946204,6),(744128,6),(236768,6),(473102,6),(371723,6),(439712,6),(918428,6),(820025,6),(23254,6)]) iY 0x20820820820820820820820 0x249249249249248618618a2 (J (F 0xd04b08c0c910a14e1831c41c110210f145 gT) (J (F 0x305010214b1921c91cc1531d4107148 gT) (J (F 0x110480850c70860920cc04904b0533013433823d431034d hq) (J (F 0x1004e08f0d110d14818621224528c28a054089004002 hu) (J (F 0x60480910c700e0d005320f24d2822c42540032012ca20c hu) (J (F 0xc05208b0c910a1481931470c50c609001430f34d084043041 hq) (J (F 0xd04e0820c110314f1921d32140c8107149 gY) (J (F 0xa04c08d0cf1111521821c12141c31851c41c6188 gY) (J (F 0xb04c08d0d0111149188152006045084 gY) (J (F 0xc0490880c710d14e0d10920530031021410c60c5 gY) (J (F 0x804908b0c710c14e0d00110530821031410c5 gY) (J (F 0xb04d08e0d01121491931c7148006044085043041 gY) (J (F 0xa0520810c31021531941c42061c51c7 gU) (J (F 0x200a0900c31011481931541070c50c6 gY) (J (F 0xa0480890cc10714d10210310f0c5 gY) g6)))))))))))))))
-lemma hw:I 32715696030 4095 10:=F 0x1a04f08a0d415b19c1cb2060901c12dd32034c0470910824614a20e31ce0931c4448092 hv
-lemma hx:I 50478382016 4095 10:=F 0x150560980df1201611901d32142522a22d130b18d2e424c1c12041c50432061c91ca188 hv
-lemma hy:I 452986587 4095 7:=F 0xa04b0990cc10915a1821c311c00418119d1c61c7108 gT
-lemma hz:I 31146116928 4095 7:=F 0x130550960d711f1611841e22012422832e320824528624c28928a gT
-lemma hA:I 119275975 4095 7:=F 0x200608a0d311401518420c09929a21b181189287 gT
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hB:c5 4732 hW [15,240,3840,iw,4369,8738,hX,hY] 8:=a7 (ds:=[(3003,6),(3822,6),(h2,6),(h4,6),(61166,7),(56797,7)]) hZ iE 35996182690 (J (F 0x604408a04504318c1c21c7 gY) (J (F iT gU) (J (F 0x404608d00504318e1c22101c71c9 gY) (J (F ii gU) (J (F iO ho) (J (F jG ho) g6))))))
-lemma hC:I 65431388220 4095 8:=F 0x110520870c809b0dc21d25e2a12e232336438b3cc00904a08f0d000d04e hB
-lemma hD:I 783813550 4095 8:=F 0x140410c21151441961c91cb1d831a35b39c3de14514734f hu
-lemma hE:I iW 4095 8:=F 0xa0530860ce1020951891d618500d2812d72990db39c3dd18b0871cf2c30c80d0 hp
-set_option maxHeartbeats 0 in
-abbrev hG:=[(10385895,10),(16110060495,10),(58888249398,10),(855850227,10),(48318569325,10),(31625054045,10),(13581555,10),(49404370990,10),(392000983,11),(32723558430,11),(32715696030,11),(50478382016,11),(452986587,8),(31146116928,8),(119275975,8),(65431388220,9),(783813550,9),(iW,9)]
-def hH:List H:=[⟨63,0x3fffffffffffffff00000000000000000003fffff,0x4003000c0010006000c000800c001000800c00000000000000001000008000200040400318c3,0x3fffffffffffffff00000000000000000003ce73c,0x4003000c0010006000c000800c001000800ffffffffffffffff01000008000200040403ce73c,0x4003000c0010006000c000800c001000800c0000000000000000100000800020004040000000,jI,0,jI,0x41041001001041041041041041⟩,⟨4032,0xffffffc0000000000000000000000000000003fffc00000,0x7801c007000e00380070007007000e000000000380038003800f0002041020840208783c42100,0xffffffc000000000000000000000000000000387c000000,0x7801c007000e00380070007007000effffffc00380038003800f000204102084020b87c042100,0x7801c007000e00380070007007000e000000000380038003800f0002041020840208000042100,jJ,0,jJ,0x41001041041001001041040041⟩,⟨258048,0x7ffffff0000000000000000000000000000000001fffc000000000,0x3800e003800f001c003800780000000007007003c001c001c00700204080041003cf0804004204,0x7ffffff0000000000000000000000000000000001c30c000000000,0x3800e003800f001c003800787ffffff007007003c001c001c0070020408004101c30c804004204,0x3800e003800f001c003800780000000007007003c001c001c00700204080041000000804004204,jK,0,jK,0x40000041041041001041001⟩,⟨16515072,0xfffffffffff8000000000000000000000000000000000007fffe0000000000000,0xc007001c0070000000000000018007001801800c000e000e00180040000038e384001008080008,0xfffffffffff800000000000000000000000000000000000471c60000000000000,0xc007001c00700fffffffffff818007001801800c000e000e001800400000471c64001008080008,0xc007001c0070000000000000018007001801800c000e000e001800400000000004001008080008,jL,0,jL,0x41001040040041041000000041⟩,⟨1056964608,0xfffffff00000000000000000000000000000000000000000001fff800000000000000000,0x700380000000001e001c007800e007800e00e007000f0007000e000808f1e010008002010100410,0xfffffff000000000000000000000000000000000000000000010e1800000000000000000,0x7003800fffffff1e001c007800e007800e00e007000f0007000e0008090e1810008002010100410,0x700380000000001e001c007800e007800e00e007000f0007000e000808000010008002010100410,jM,0,jM,0x41041001001041000040041000⟩,⟨67645734912,0x7ffffff00000000000000000000000000000000000000000000000fffe000000000000000000000,0xe003800e001e0038007003800f007003800700078007000f0f1020400410100020208020,0x7ffffff000000000000000000000000000000000000000000000000f0e000000000000000000000,0x7ffffffe003800e001e0038007003800f0070038007000780070000f0f020400410100020208020,0xe003800e001e0038007003800f0070038007000780070000001020400410100020208020,jN,0,jN,0x40040041040040041001040⟩,⟨1090785345,0x7ffc000000000007fff000000000000000003fc0003f,0x148092024809102240248088812808901290000944112409240000101010208208041003c00003c,0x7ffc000000000007fff0000000000000000003c00003,0x148092024809102240248088812808901297ffc944112409247fff1010102082080410003c00003,0x1480920248091022402480888128089012900009441124092400001010102082080410000000000,jO,0,jO,0x40001041040001001041040041⟩,⟨2181570690,0x3fff00000003fff8003fff0000000000000000000000000003f8007e01fc000000000,0xc0054014000400a401400020140002009005000a00090009001202002180046010c080410841,0x3fff00000003fff8003fff0000000000000000000000000001e0003800f0000000000,0xc0054017fff400a4017fffa017fff2009005000a00090009001202001e0003800f0080410841,0xc0054014000400a401400020140002009005000a000900090012020000000000000080410841,jP,0,jP,0x1001001041041041000041041⟩,⟨4363141380,0x3fff00000000001fffc0000000000000000000000007fff800000fe00001f8000000000007c0,0x211000001200220490000011104201020420210209020900000212000e204011800820100800700,0x3fff00000000001fffc0000000000000000000000007fff800000f000000e0000000000000c0,0x2113fff01200220491fffc1110420102042021020902097fff821200f020400e0008201008000c0,0x2110000012002204900000111042010204202102090209000002120000204000000820100800000,jQ,0,jQ,0x41041040041041040041001041⟩,⟨8726282760,0x7ffc0000000000000000000000000000fff8000000000000000000ff00000000000003fc0000000,0x12420a0824109040908220890822100004a84900450024804a00f00408104101043840021082,0x7ffc0000000000000000000000000000fff8000000000000000000f000000000000000780000000,0x7ffd2420a08241090409082208908221fff84a84900450024804a0f000408104101040780021082,0x12420a0824109040908220890822100004a84900450024804a00000408104101040000021082,jR,0,jR,0x41040041041040040041000040⟩,⟨17452565520,0xfffc000fffe0000000000000000000000007fff800000000001fc07e000000000000f800,0x2200880001084000082210424041004404204202200002011204440410c046000208020100e000,0xfffc000fffe0000000000000000000000007fff800000000000f00380000000000001800,0x220088fffd084fffe8221042404100440420420227fffa01120444040f00380002080201001800,0x220088000108400008221042404100440420420220000201120444040000000002080201000000,jS,0,jS,0x40040041001041001040041000⟩,⟨iE,0x7ffc0000000003fff800000000000000000000001fe000003f0000,0x484241090424089021104240400024488904900000488244824908808081020821c2004023c0000,0x7ffc0000000003fff8000000000000000000000003c00000030000,0x48424109042408902110424047ffe4488904903fffc882448249088080810208203c00402030000,0x4842410904240890211042404000244889049000004882448249088080810208200000402000000,jT,0,jT,0x1040000040000041001041001⟩]
-set_option maxHeartbeats 0 in
-lemma hI:hH=i4 b6 e9 hG (N 4095):=by decide +kernel
-abbrev hJ:=Ar b6 e9 55526677898 jH 0x820820820820820820820820820
-abbrev hK:=k8 jH 0x820820820820820820820820820 0x9659669a68e38e3924924924924 14 (N 4095) b6 hH
-abbrev hL:=hK.flatMap (fun s=>r7 b6 jH 0x820820820820820820820820820 13 (true,s))
-abbrev hM:=Al b6 e9 55526677898 jH 0x820820820820820820820820820 13
-set_option maxHeartbeats 0 in
-def rssProofhN:PLift ((hL.take 6).all (hM)=true):=⟨by decide +kernel⟩
-lemma hN:(hL.take 6).all (hM)=true:=rssProofhN.down
-set_option maxHeartbeats 0 in
-def rssProofhO:PLift (((hL.drop 6).take 2).all (hM)=true):=⟨by decide +kernel⟩
-lemma hO:((hL.drop 6).take 2).all (hM)=true:=rssProofhO.down
-set_option maxHeartbeats 0 in
-def rssProofhP:PLift (((hL.drop 8).take 4).all (hM)=true):=⟨by decide +kernel⟩
-lemma hP:((hL.drop 8).take 4).all (hM)=true:=rssProofhP.down
-set_option maxHeartbeats 0 in
-def rssProofhQ:PLift (((hL.drop 12).take 2).all (hM)=true):=⟨by decide +kernel⟩
-lemma hQ:((hL.drop 12).take 2).all (hM)=true:=rssProofhQ.down
-set_option maxHeartbeats 0 in
-def rssProofhR:PLift (((hL.drop 14).take 7).all (hM)=true):=⟨by decide +kernel⟩
-lemma hR:((hL.drop 14).take 7).all (hM)=true:=rssProofhR.down
-set_option maxHeartbeats 0 in
-def rssProofhS:PLift ((hL.drop 21).all (hM)=true):=⟨by decide +kernel⟩
-lemma hS:(hL.drop 21).all (hM)=true:=rssProofhS.down
-lemma hT:hL.all (hM)=true:=Ej hN (v4 hO (v4 hP (v4 hQ (v4 hR hS))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hU:hK.all (hJ 14)=true:=Y7 b6 e9 55526677898 jH 0x820820820820820820820820820 11 hK (by decide +kernel) hT
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma hF:O b6 (N 4095) 14 (N 4095):=On hI (show p8 b6 e9 55526677898 jH 0x820820820820820820820820820 0x9659669a68e38e3924924924924 14 hG=true from by decide +kernel) (B (a:=4095) g0 (B ha (B hb (B hc (B hd (B he (B hf (B hg (B hk (B hs (B hw (B hx (B hy (B hz (B hA (B hC (B hD (B hE V)))))))))))))))))) hU
+lemma gr:c5 854 4095 [15,240,273,546,1092] 7:=bareMinor (Gm 64 0x24c24b24824624424120c20b20820620420118c18b18818618418110c10b10810610410108c08b08808608408104c04b048046044041) unitsgr 68719476735
+private def unitsgs:List H:=[planeWire 15 4095 3272356035,planeWire 240 16773120 13089424140,planeWire 273 1056964608 5453926725,planeWire 546 258048 19634136210,planeWire 1092 63 43631413800]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma gs:c5 2476 4095 [15,240,273,546,1092] 7:=bareMinor (Gm 64 0x2cb2ca2c72c52c22c120b20a2072052022011cb1ca1c71c51c21c114b14a1471451421410cb0ca0c70c50c20c108b08a087085082081) unitsgs 68719476735
+private def unitsgt:List H:=[planeWire 7 1023 33825,planeWire 56 31744 202950,planeWire 73 1015808 101475,planeWire 146 31 405900]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma gt:c5 102 511 [7,56,73,146] 6:=bareMinor (Gm 64 0x189188185184181149148145144141089088085084081049048045044041) unitsgt 1048575
+private def unitsgu:List H:=[planeWire 7 255 69905,planeWire 56 3840 419430,planeWire 73 61440 209715,planeWire 146 3855 559240]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma gu:c5 342 511 [7,56,73,146] 6:=bareMinor (Gm 64 0x208206204201188186184181108106104101088086084081048046044041) unitsgu 1048575
+private def unitsgv:List H:=[planeWire 7 1023 33825,planeWire 56 31744 202950,planeWire 73 31775 270600,planeWire 146 992 608850]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma gv:c5 267 511 [7,56,73,146] 6:=bareMinor (Gm 64 0x2082072062052030c80c70c60c50c3048047046045043008007006005003) unitsgv 1048575
+private def unitsgw:List H:=[planeWire 7 255 69905,planeWire 56 3840 419430,planeWire 73 61455 139810,planeWire 146 983040 349525]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma gw:c5 229 511 [7,56,73,146] 6:=bareMinor (Gm 64 0x1c91c51c41c2189185184182149145144142089085084082009005004002) unitsgw 1048575
+abbrev gy:W Nat:=[137438953535,274877910976,549756071936,1099528142848,2200080220160,4465692246016,8797183807553,17594367615106,35188735230212,70377470460424,0x800410410410,281509881841696]
+inductive CoverRoute where
+ | leaf (i : Nat)
+ | fork (k : Nat) (left right : CoverRoute)
+def cubeOk (L : W Ge) : CoverRoute → Nat → Nat → Bool
+ | .leaf i,m,v =>
+   let b := L.getD i (0,0,0)
+   decide (i < L.length) && (m &&& b.1 == b.1) && (v &&& b.1 == b.2.1)
+ | .fork k l r,m,v =>
+   cubeOk L l (m ||| 2^k) v && cubeOk L r (m ||| 2^k) (v ||| 2^k)
+theorem cubeBit (y k : Nat) : y &&& 2^k = if y.testBit k then 2^k else 0 := by
+ apply Nat.eq_of_testBit_eq
+ intro j
+ by_cases hj : k=j
+ · subst j; cases h : y.testBit k <;> simp [Nat.testBit_and,h]
+ · have hz : (2^k).testBit j=false := Nat.testBit_two_pow_of_ne hj
+   rw [Nat.testBit_and,hz]
+   cases y.testBit k <;> simp [hz]
+theorem cubeSound (L : W Ge) (c : CoverRoute) (m v : Nat) (ok : cubeOk L c m v=true) :
+    ∀ y : Nat, y &&& m=v → L.any (fun b=>y &&& b.1 == b.2.1)=true := by
+ induction c generalizing m v with
+ | leaf i =>
+   simp only [cubeOk,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at ok
+   intro y hy
+   have hm : L.getD i (0,0,0) ∈ L := by
+     rw [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem ok.1.1]
+     exact List.getElem_mem _
+   refine List.any_eq_true.mpr ⟨_,hm,beq_iff_eq.mpr ?_⟩
+   calc y &&& (L.getD i (0,0,0)).1 = (y &&& m) &&& (L.getD i (0,0,0)).1 := by rw [Nat.and_assoc,ok.1.2]
+        _ = _ := by rw [hy,ok.2]
+ | fork k l r il ir =>
+   rw [cubeOk,Bool.and_eq_true] at ok
+   intro y hy
+   cases h : y.testBit k with
+   | false => apply il _ _ ok.1 y; simp [Nat.and_or_distrib_left,hy,cubeBit,h]
+   | true => apply ir _ _ ok.2 y; simp [Nat.and_or_distrib_left,hy,cubeBit,h]
+theorem cubeBase (j : Nat) : C8 j &&& b6 = e9 := by
+ change (e9+2^36*j) &&& (2^36-1)=e9
+ rw [Nat.and_two_pow_sub_one_eq_mod,Nat.add_mul_mod_self_left]
+ exact Nat.mod_eq_of_lt (by decide)
+theorem cubeQc {d K : Nat} {U' : W Nat} {L : W Ge} (c : CoverRoute)
+  (atoms : L.all (eL d K U')=true) (cover : cubeOk L c b6 e9=true) : Qc d K U' L=true := by
+ unfold Qc
+ rw [Bool.and_eq_true]
+ exact ⟨atoms,List.all_eq_true.mpr (fun j _=>cubeSound L c _ _ cover _ (cubeBase j))⟩
+def route4095t0:CoverRoute:=.fork 41 (.leaf 8) (.leaf 108)
+def route4095t1:CoverRoute:=.fork 43 (.leaf 0) route4095t0
+def route4095t2:CoverRoute:=.fork 38 route4095t1 (.leaf 26)
+def route4095t3:CoverRoute:=.fork 46 route4095t2 (.leaf 25)
+def route4095t4:CoverRoute:=.fork 41 (.leaf 7) (.leaf 109)
+def route4095t5:CoverRoute:=.fork 43 route4095t4 (.leaf 35)
+def route4095t6:CoverRoute:=.fork 46 route4095t5 (.leaf 25)
+def route4095t7:CoverRoute:=.fork 38 route4095t6 (.leaf 94)
+def route4095t8:CoverRoute:=.fork 48 route4095t3 route4095t7
+def route4095t9:CoverRoute:=.fork 48 (.leaf 39) (.leaf 109)
+def route4095t10:CoverRoute:=.fork 41 (.leaf 11) route4095t9
+def route4095t11:CoverRoute:=.fork 39 route4095t8 route4095t10
+def route4095t12:CoverRoute:=.fork 44 route4095t11 (.leaf 12)
+def route4095t13:CoverRoute:=.fork 38 (.leaf 108) (.leaf 26)
+def route4095t14:CoverRoute:=.fork 41 (.leaf 8) route4095t13
+def route4095t15:CoverRoute:=.fork 46 route4095t14 (.leaf 25)
+def route4095t16:CoverRoute:=.fork 38 (.leaf 86) (.leaf 110)
+def route4095t17:CoverRoute:=.fork 44 route4095t15 route4095t16
+def route4095t18:CoverRoute:=.fork 43 (.leaf 10) route4095t17
+def route4095t19:CoverRoute:=.fork 39 route4095t18 (.leaf 29)
+def route4095t20:CoverRoute:=.fork 48 route4095t19 (.leaf 107)
+def route4095t21:CoverRoute:=.fork 42 route4095t12 route4095t20
+def route4095t22:CoverRoute:=.fork 43 (.leaf 0) (.leaf 36)
+def route4095t23:CoverRoute:=.fork 38 route4095t22 (.leaf 26)
+def route4095t24:CoverRoute:=.fork 46 route4095t23 (.leaf 25)
+def route4095t25:CoverRoute:=.fork 48 route4095t24 (.leaf 40)
+def route4095t26:CoverRoute:=.fork 38 (.leaf 36) (.leaf 72)
+def route4095t27:CoverRoute:=.fork 43 (.leaf 87) route4095t26
+def route4095t28:CoverRoute:=.fork 46 route4095t27 (.leaf 102)
+def route4095t29:CoverRoute:=.fork 39 route4095t25 route4095t28
+def route4095t30:CoverRoute:=.fork 44 route4095t29 (.leaf 33)
+def route4095t31:CoverRoute:=.fork 48 (.leaf 83) (.leaf 107)
+def route4095t32:CoverRoute:=.fork 42 route4095t30 route4095t31
+def route4095t33:CoverRoute:=.fork 47 route4095t21 route4095t32
+def route4095t34:CoverRoute:=.fork 41 (.leaf 84) (.leaf 108)
+def route4095t35:CoverRoute:=.fork 47 route4095t34 (.leaf 36)
+def route4095t36:CoverRoute:=.fork 38 route4095t35 (.leaf 38)
+def route4095t37:CoverRoute:=.fork 43 (.leaf 9) route4095t36
+def route4095t38:CoverRoute:=.fork 44 (.leaf 26) (.leaf 110)
+def route4095t39:CoverRoute:=.fork 39 route4095t38 (.leaf 39)
+def route4095t40:CoverRoute:=.fork 38 (.leaf 108) route4095t39
+def route4095t41:CoverRoute:=.fork 41 (.leaf 84) route4095t40
+def route4095t42:CoverRoute:=.fork 43 (.leaf 31) route4095t41
+def route4095t43:CoverRoute:=.fork 47 route4095t42 (.leaf 83)
+def route4095t44:CoverRoute:=.fork 48 route4095t43 (.leaf 66)
+def route4095t45:CoverRoute:=.fork 42 route4095t37 route4095t44
+def route4095t46:CoverRoute:=.fork 46 route4095t45 (.leaf 103)
+def route4095t47:CoverRoute:=.fork 40 route4095t33 route4095t46
+def route4095t48:CoverRoute:=.fork 47 (.leaf 29) (.leaf 61)
+def route4095t49:CoverRoute:=.fork 39 (.leaf 34) route4095t48
+def route4095t50:CoverRoute:=.fork 48 route4095t49 (.leaf 107)
+def route4095t51:CoverRoute:=.fork 42 (.leaf 5) route4095t50
+def route4095t52:CoverRoute:=.fork 47 (.leaf 14) (.leaf 61)
+def route4095t53:CoverRoute:=.fork 39 (.leaf 34) route4095t52
+def route4095t54:CoverRoute:=.fork 48 route4095t53 (.leaf 66)
+def route4095t55:CoverRoute:=.fork 42 route4095t35 route4095t54
+def route4095t56:CoverRoute:=.fork 43 (.leaf 37) route4095t55
+def route4095t57:CoverRoute:=.fork 42 (.leaf 38) route4095t54
+def route4095t58:CoverRoute:=.fork 38 route4095t56 route4095t57
+def route4095t59:CoverRoute:=.fork 40 route4095t51 route4095t58
+def route4095t60:CoverRoute:=.fork 40 (.leaf 81) (.leaf 77)
+def route4095t61:CoverRoute:=.fork 39 route4095t60 (.leaf 59)
+def route4095t62:CoverRoute:=.fork 46 route4095t59 route4095t61
+def route4095t63:CoverRoute:=.fork 43 (.leaf 92) (.leaf 86)
+def route4095t64:CoverRoute:=.fork 38 route4095t63 (.leaf 75)
+def route4095t65:CoverRoute:=.fork 42 (.leaf 93) route4095t64
+def route4095t66:CoverRoute:=.fork 44 route4095t62 route4095t65
+def route4095t67:CoverRoute:=.fork 37 route4095t47 route4095t66
+def route4095t68:CoverRoute:=.fork 38 (.leaf 6) (.leaf 65)
+def route4095t69:CoverRoute:=.fork 38 (.leaf 7) (.leaf 94)
+def route4095t70:CoverRoute:=.fork 48 route4095t68 route4095t69
+def route4095t71:CoverRoute:=.fork 43 route4095t70 (.leaf 84)
+def route4095t72:CoverRoute:=.fork 43 (.leaf 37) (.leaf 84)
+def route4095t73:CoverRoute:=.fork 38 route4095t72 (.leaf 30)
+def route4095t74:CoverRoute:=.fork 46 route4095t73 (.leaf 77)
+def route4095t75:CoverRoute:=.fork 37 route4095t71 route4095t74
+def route4095t76:CoverRoute:=.fork 40 (.leaf 13) route4095t75
+def route4095t77:CoverRoute:=.fork 47 route4095t76 (.leaf 32)
+def route4095t78:CoverRoute:=.fork 43 (.leaf 6) (.leaf 108)
+def route4095t79:CoverRoute:=.fork 38 route4095t78 (.leaf 65)
+def route4095t80:CoverRoute:=.fork 37 route4095t79 (.leaf 34)
+def route4095t81:CoverRoute:=.fork 40 (.leaf 109) (.leaf 66)
+def route4095t82:CoverRoute:=.fork 48 route4095t80 route4095t81
+def route4095t83:CoverRoute:=.fork 42 (.leaf 80) route4095t82
+def route4095t84:CoverRoute:=.fork 40 (.leaf 68) (.leaf 77)
+def route4095t85:CoverRoute:=.fork 46 route4095t83 route4095t84
+def route4095t86:CoverRoute:=.fork 41 route4095t77 route4095t85
+def route4095t87:CoverRoute:=.fork 42 (.leaf 80) (.leaf 66)
+def route4095t88:CoverRoute:=.fork 48 (.leaf 14) route4095t87
+def route4095t89:CoverRoute:=.fork 41 (.leaf 88) route4095t88
+def route4095t90:CoverRoute:=.fork 46 route4095t89 (.leaf 59)
+def route4095t91:CoverRoute:=.fork 40 (.leaf 106) route4095t90
+def route4095t92:CoverRoute:=.fork 37 (.leaf 60) route4095t91
+def route4095t93:CoverRoute:=.fork 42 (.leaf 80) (.leaf 61)
+def route4095t94:CoverRoute:=.fork 42 (.leaf 15) (.leaf 83)
+def route4095t95:CoverRoute:=.fork 43 (.leaf 87) route4095t94
+def route4095t96:CoverRoute:=.fork 38 route4095t95 (.leaf 65)
+def route4095t97:CoverRoute:=.fork 40 (.leaf 68) (.leaf 76)
+def route4095t98:CoverRoute:=.fork 48 route4095t96 route4095t97
+def route4095t99:CoverRoute:=.fork 37 route4095t98 (.leaf 59)
+def route4095t100:CoverRoute:=.fork 46 route4095t93 route4095t99
+def route4095t101:CoverRoute:=.fork 41 (.leaf 88) route4095t100
+def route4095t102:CoverRoute:=.fork 47 route4095t92 route4095t101
+def route4095t103:CoverRoute:=.fork 39 route4095t86 route4095t102
+def route4095t104:CoverRoute:=.fork 47 (.leaf 60) (.leaf 87)
+def route4095t105:CoverRoute:=.fork 39 (.leaf 6) route4095t104
+def route4095t106:CoverRoute:=.fork 48 route4095t105 (.leaf 28)
+def route4095t107:CoverRoute:=.fork 37 route4095t106 (.leaf 92)
+def route4095t108:CoverRoute:=.fork 40 (.leaf 27) (.leaf 84)
+def route4095t109:CoverRoute:=.fork 47 route4095t108 (.leaf 36)
+def route4095t110:CoverRoute:=.fork 41 route4095t109 (.leaf 80)
+def route4095t111:CoverRoute:=.fork 37 (.leaf 15) (.leaf 64)
+def route4095t112:CoverRoute:=.fork 46 route4095t110 route4095t111
+def route4095t113:CoverRoute:=.fork 42 route4095t112 (.leaf 86)
+def route4095t114:CoverRoute:=.fork 43 route4095t107 route4095t113
+def route4095t115:CoverRoute:=.fork 39 (.leaf 74) (.leaf 61)
+def route4095t116:CoverRoute:=.fork 43 (.leaf 70) route4095t115
+def route4095t117:CoverRoute:=.fork 47 (.leaf 94) route4095t116
+def route4095t118:CoverRoute:=.fork 42 (.leaf 80) route4095t117
+def route4095t119:CoverRoute:=.fork 46 route4095t118 route4095t97
+def route4095t120:CoverRoute:=.fork 41 (.leaf 99) route4095t119
+def route4095t121:CoverRoute:=.fork 48 (.leaf 65) route4095t120
+def route4095t122:CoverRoute:=.fork 37 route4095t121 (.leaf 113)
+def route4095t123:CoverRoute:=.fork 38 route4095t114 route4095t122
+def route4095t124:CoverRoute:=.fork 44 route4095t103 route4095t123
+def route4095t125:CoverRoute:=.fork 45 route4095t67 route4095t124
+def route4095t126:CoverRoute:=.fork 48 (.leaf 112) (.leaf 73)
+def route4095t127:CoverRoute:=.fork 43 route4095t126 (.leaf 71)
+def route4095t128:CoverRoute:=.fork 37 route4095t127 (.leaf 78)
+def route4095t129:CoverRoute:=.fork 39 (.leaf 85) (.leaf 63)
+def route4095t130:CoverRoute:=.fork 47 route4095t128 route4095t129
+def route4095t131:CoverRoute:=.fork 44 route4095t130 (.leaf 96)
+def route4095t132:CoverRoute:=.fork 40 route4095t131 (.leaf 105)
+def route4095t133:CoverRoute:=.fork 45 route4095t132 (.leaf 111)
+def route4095t134:CoverRoute:=.fork 37 (.leaf 71) (.leaf 78)
+def route4095t135:CoverRoute:=.fork 47 route4095t134 (.leaf 85)
+def route4095t136:CoverRoute:=.fork 40 route4095t135 (.leaf 82)
+def route4095t137:CoverRoute:=.fork 48 route4095t136 (.leaf 98)
+def route4095t138:CoverRoute:=.fork 44 route4095t137 (.leaf 41)
+def route4095t139:CoverRoute:=.fork 39 route4095t138 (.leaf 90)
+def route4095t140:CoverRoute:=.fork 43 (.leaf 104) route4095t139
+def route4095t141:CoverRoute:=.fork 42 route4095t133 route4095t140
+def route4095t142:CoverRoute:=.fork 44 (.leaf 85) (.leaf 96)
+def route4095t143:CoverRoute:=.fork 39 route4095t142 (.leaf 50)
+def route4095t144:CoverRoute:=.fork 47 (.leaf 71) route4095t143
+def route4095t145:CoverRoute:=.fork 39 (.leaf 52) (.leaf 50)
+def route4095t146:CoverRoute:=.fork 47 (.leaf 62) route4095t145
+def route4095t147:CoverRoute:=.fork 48 (.leaf 112) route4095t146
+def route4095t148:CoverRoute:=.fork 40 route4095t144 route4095t147
+def route4095t149:CoverRoute:=.fork 41 route4095t148 (.leaf 97)
+def route4095t150:CoverRoute:=.fork 44 (.leaf 85) (.leaf 18)
+def route4095t151:CoverRoute:=.fork 47 (.leaf 71) route4095t150
+def route4095t152:CoverRoute:=.fork 44 (.leaf 82) (.leaf 18)
+def route4095t153:CoverRoute:=.fork 48 route4095t152 (.leaf 52)
+def route4095t154:CoverRoute:=.fork 40 route4095t151 route4095t153
+def route4095t155:CoverRoute:=.fork 39 route4095t154 (.leaf 47)
+def route4095t156:CoverRoute:=.fork 45 route4095t149 route4095t155
+def route4095t157:CoverRoute:=.fork 40 (.leaf 85) (.leaf 82)
+def route4095t158:CoverRoute:=.fork 48 route4095t157 (.leaf 98)
+def route4095t159:CoverRoute:=.fork 47 (.leaf 95) route4095t158
+def route4095t160:CoverRoute:=.fork 44 route4095t159 (.leaf 41)
+def route4095t161:CoverRoute:=.fork 45 (.leaf 63) (.leaf 45)
+def route4095t162:CoverRoute:=.fork 40 route4095t161 (.leaf 4)
+def route4095t163:CoverRoute:=.fork 48 (.leaf 22) route4095t162
+def route4095t164:CoverRoute:=.fork 47 (.leaf 95) route4095t163
+def route4095t165:CoverRoute:=.fork 39 route4095t160 route4095t164
+def route4095t166:CoverRoute:=.fork 42 route4095t156 route4095t165
+def route4095t167:CoverRoute:=.fork 43 (.leaf 69) route4095t166
+def route4095t168:CoverRoute:=.fork 39 (.leaf 85) route4095t161
+def route4095t169:CoverRoute:=.fork 47 (.leaf 78) route4095t168
+def route4095t170:CoverRoute:=.fork 42 (.leaf 52) (.leaf 98)
+def route4095t171:CoverRoute:=.fork 48 (.leaf 54) route4095t170
+def route4095t172:CoverRoute:=.fork 41 (.leaf 50) (.leaf 97)
+def route4095t173:CoverRoute:=.fork 45 route4095t172 (.leaf 47)
+def route4095t174:CoverRoute:=.fork 48 (.leaf 54) route4095t173
+def route4095t175:CoverRoute:=.fork 47 (.leaf 42) route4095t174
+def route4095t176:CoverRoute:=.fork 47 (.leaf 42) (.leaf 4)
+def route4095t177:CoverRoute:=.fork 48 (.leaf 22) route4095t176
+def route4095t178:CoverRoute:=.fork 42 route4095t175 route4095t177
+def route4095t179:CoverRoute:=.fork 43 (.leaf 100) route4095t178
+def route4095t180:CoverRoute:=.fork 39 route4095t171 route4095t179
+def route4095t181:CoverRoute:=.fork 40 route4095t169 route4095t180
+def route4095t182:CoverRoute:=.fork 47 (.leaf 62) (.leaf 50)
+def route4095t183:CoverRoute:=.fork 41 route4095t182 (.leaf 97)
+def route4095t184:CoverRoute:=.fork 45 route4095t183 (.leaf 47)
+def route4095t185:CoverRoute:=.fork 39 (.leaf 52) route4095t184
+def route4095t186:CoverRoute:=.fork 48 (.leaf 54) route4095t185
+def route4095t187:CoverRoute:=.fork 43 (.leaf 91) route4095t186
+def route4095t188:CoverRoute:=.fork 40 (.leaf 51) route4095t187
+def route4095t189:CoverRoute:=.fork 47 (.leaf 20) route4095t162
+def route4095t190:CoverRoute:=.fork 48 (.leaf 22) route4095t189
+def route4095t191:CoverRoute:=.fork 39 (.leaf 41) route4095t190
+def route4095t192:CoverRoute:=.fork 43 (.leaf 91) route4095t191
+def route4095t193:CoverRoute:=.fork 42 route4095t188 route4095t192
+def route4095t194:CoverRoute:=.fork 44 route4095t181 route4095t193
+def route4095t195:CoverRoute:=.fork 37 route4095t167 route4095t194
+def route4095t196:CoverRoute:=.fork 46 route4095t141 route4095t195
+def route4095t197:CoverRoute:=.fork 43 (.leaf 67) (.leaf 71)
+def route4095t198:CoverRoute:=.fork 37 route4095t197 (.leaf 78)
+def route4095t199:CoverRoute:=.fork 47 route4095t198 (.leaf 85)
+def route4095t200:CoverRoute:=.fork 40 route4095t199 (.leaf 82)
+def route4095t201:CoverRoute:=.fork 44 route4095t200 (.leaf 79)
+def route4095t202:CoverRoute:=.fork 43 (.leaf 55) (.leaf 71)
+def route4095t203:CoverRoute:=.fork 37 route4095t202 (.leaf 78)
+def route4095t204:CoverRoute:=.fork 47 route4095t203 (.leaf 85)
+def route4095t205:CoverRoute:=.fork 37 (.leaf 71) (.leaf 51)
+def route4095t206:CoverRoute:=.fork 47 route4095t205 (.leaf 43)
+def route4095t207:CoverRoute:=.fork 43 (.leaf 55) route4095t206
+def route4095t208:CoverRoute:=.fork 45 (.leaf 96) (.leaf 23)
+def route4095t209:CoverRoute:=.fork 41 route4095t207 route4095t208
+def route4095t210:CoverRoute:=.fork 44 route4095t204 route4095t209
+def route4095t211:CoverRoute:=.fork 40 route4095t210 (.leaf 52)
+def route4095t212:CoverRoute:=.fork 46 (.leaf 101) route4095t211
+def route4095t213:CoverRoute:=.fork 46 (.leaf 44) (.leaf 20)
+def route4095t214:CoverRoute:=.fork 37 (.leaf 95) route4095t213
+def route4095t215:CoverRoute:=.fork 47 route4095t214 (.leaf 43)
+def route4095t216:CoverRoute:=.fork 45 (.leaf 24) (.leaf 3)
+def route4095t217:CoverRoute:=.fork 41 route4095t215 route4095t216
+def route4095t218:CoverRoute:=.fork 43 (.leaf 55) route4095t217
+def route4095t219:CoverRoute:=.fork 44 (.leaf 98) route4095t218
+def route4095t220:CoverRoute:=.fork 42 route4095t212 route4095t219
+def route4095t221:CoverRoute:=.fork 48 route4095t201 route4095t220
+def route4095t222:CoverRoute:=.fork 37 (.leaf 67) (.leaf 16)
+def route4095t223:CoverRoute:=.fork 47 route4095t222 (.leaf 46)
+def route4095t224:CoverRoute:=.fork 48 route4095t223 (.leaf 101)
+def route4095t225:CoverRoute:=.fork 42 route4095t224 (.leaf 17)
+def route4095t226:CoverRoute:=.fork 45 route4095t225 (.leaf 48)
+def route4095t227:CoverRoute:=.fork 41 (.leaf 56) (.leaf 24)
+def route4095t228:CoverRoute:=.fork 42 (.leaf 101) route4095t227
+def route4095t229:CoverRoute:=.fork 48 (.leaf 46) route4095t228
+def route4095t230:CoverRoute:=.fork 47 (.leaf 67) route4095t229
+def route4095t231:CoverRoute:=.fork 45 route4095t230 (.leaf 53)
+def route4095t232:CoverRoute:=.fork 47 (.leaf 44) (.leaf 46)
+def route4095t233:CoverRoute:=.fork 48 route4095t232 (.leaf 101)
+def route4095t234:CoverRoute:=.fork 42 route4095t233 (.leaf 49)
+def route4095t235:CoverRoute:=.fork 37 route4095t231 route4095t234
+def route4095t236:CoverRoute:=.fork 44 route4095t226 route4095t235
+def route4095t237:CoverRoute:=.fork 44 (.leaf 16) (.leaf 44)
+def route4095t238:CoverRoute:=.fork 37 (.leaf 71) route4095t237
+def route4095t239:CoverRoute:=.fork 47 route4095t238 (.leaf 63)
+def route4095t240:CoverRoute:=.fork 40 route4095t239 (.leaf 105)
+def route4095t241:CoverRoute:=.fork 47 (.leaf 16) (.leaf 19)
+def route4095t242:CoverRoute:=.fork 48 (.leaf 57) (.leaf 101)
+def route4095t243:CoverRoute:=.fork 41 route4095t242 (.leaf 89)
+def route4095t244:CoverRoute:=.fork 44 route4095t241 route4095t243
+def route4095t245:CoverRoute:=.fork 37 (.leaf 53) route4095t244
+def route4095t246:CoverRoute:=.fork 45 route4095t240 route4095t245
+def route4095t247:CoverRoute:=.fork 37 (.leaf 95) (.leaf 16)
+def route4095t248:CoverRoute:=.fork 47 route4095t247 (.leaf 19)
+def route4095t249:CoverRoute:=.fork 44 route4095t248 (.leaf 21)
+def route4095t250:CoverRoute:=.fork 42 route4095t246 route4095t249
+def route4095t251:CoverRoute:=.fork 43 route4095t236 route4095t250
+def route4095t252:CoverRoute:=.fork 45 (.leaf 97) (.leaf 1)
+def route4095t253:CoverRoute:=.fork 48 (.leaf 58) route4095t252
+def route4095t254:CoverRoute:=.fork 41 (.leaf 62) route4095t253
+def route4095t255:CoverRoute:=.fork 40 (.leaf 71) route4095t254
+def route4095t256:CoverRoute:=.fork 42 route4095t255 (.leaf 95)
+def route4095t257:CoverRoute:=.fork 43 (.leaf 67) route4095t256
+def route4095t258:CoverRoute:=.fork 43 (.leaf 56) (.leaf 62)
+def route4095t259:CoverRoute:=.fork 40 (.leaf 51) route4095t258
+def route4095t260:CoverRoute:=.fork 48 (.leaf 58) (.leaf 1)
+def route4095t261:CoverRoute:=.fork 40 (.leaf 23) route4095t260
+def route4095t262:CoverRoute:=.fork 45 (.leaf 97) route4095t261
+def route4095t263:CoverRoute:=.fork 41 route4095t259 route4095t262
+def route4095t264:CoverRoute:=.fork 42 route4095t263 (.leaf 20)
+def route4095t265:CoverRoute:=.fork 44 (.leaf 42) route4095t264
+def route4095t266:CoverRoute:=.fork 37 route4095t257 route4095t265
+def route4095t267:CoverRoute:=.fork 48 (.leaf 46) route4095t227
+def route4095t268:CoverRoute:=.fork 44 (.leaf 17) route4095t267
+def route4095t269:CoverRoute:=.fork 42 route4095t172 route4095t268
+def route4095t270:CoverRoute:=.fork 40 (.leaf 23) (.leaf 1)
+def route4095t271:CoverRoute:=.fork 48 (.leaf 46) route4095t270
+def route4095t272:CoverRoute:=.fork 41 (.leaf 56) route4095t271
+def route4095t273:CoverRoute:=.fork 44 (.leaf 48) route4095t272
+def route4095t274:CoverRoute:=.fork 45 route4095t269 route4095t273
+def route4095t275:CoverRoute:=.fork 41 (.leaf 50) route4095t262
+def route4095t276:CoverRoute:=.fork 40 (.leaf 63) (.leaf 4)
+def route4095t277:CoverRoute:=.fork 45 route4095t276 (.leaf 2)
+def route4095t278:CoverRoute:=.fork 44 (.leaf 19) route4095t277
+def route4095t279:CoverRoute:=.fork 48 (.leaf 22) route4095t278
+def route4095t280:CoverRoute:=.fork 42 route4095t275 route4095t279
+def route4095t281:CoverRoute:=.fork 43 route4095t274 route4095t280
+def route4095t282:CoverRoute:=.fork 47 route4095t266 route4095t281
+def route4095t283:CoverRoute:=.fork 46 route4095t251 route4095t282
+def route4095t284:CoverRoute:=.fork 39 route4095t221 route4095t283
+def route4095t285:CoverRoute:=.fork 38 route4095t196 route4095t284
+def route4095t286:CoverRoute:=.fork 36 route4095t125 route4095t285
+def route4095List:W Ge:=[(419995200715759,12886614629,12),(391220730972928,391219982238208,9),(0xbcd5c00175c0,0xbcd100002040,9),(350030825261504,349992623538240,9),(507554554155008,507501929955328,9),(0x75338038000e,150325428228,8),(326486234126693,35184372220005,8),(433689439767665,281475245146225,8),(433964317872177,8796361588785,8),(0x6d334034000d,1112397578245,8),(0xad3540540015,4402346721301,8),(0xb39016596000,550063579136,8),(0xb53580580016,17596486778900,8),(0xb39016596000,35184679854080,8),(441660090294322,1786711253040,8),(0x6c734000034d,0x680300000245,8),(0xd0f00001a69a,0xf000002210,8),(66871567086016,5295694684224,8),(0x70f00000e38e,0x701000002204,8),(0x98d0000134c0,0x88d000002040,7),(0xd4368000001a,92573725098000,7),(0x5c92c000b000,31413390811136,7),(365700359294976,84189949067264,7),(0x63500c300300,0x625000100200,7),(340958763810816,305737280520192,7),(0x71b00038e00e,70368745758724,8),(335282327153062,274878046244,8),(0xab1015540000,43980738789376,7),(308344292116707,299067162755169,7),(0xa59500514000,4952102535168,7),(0x927012000492,412618850320,7),(0x8d3440440011,5497562333201,7),(0xb29016016000,0xa00012002000,7),(0xb43580000016,0x900100000014,7),(304257630871586,4535485603872,7),(365425481222720,290279659668032,7),(0xcc5640000640,0x880200000240,7),(80745387524681,1236950581825,7),(0x655300300300,1387275485696,7),(425168208068656,2749047636016,7),(441522651340800,422212469923840,7),(31682900013248,30855045062720,7),(0xd0b00001a01a,71124658429968,7),(425305647025152,422556331016192,7),(0xd0700000069a,18073222382096,7),(0x61d00030c300,0x609000100200,7),(431901911489600,0x80d000020040,7),(49277233549632,44603235369024,7),(62466004382144,36077725294656,7),(0x5c32c000000b,22204980920321,7),(0xc69618018000,0xc09210000000,7),(93675386830858,88175679111168,7),(358002714640384,353020542058496,7),(0x60700000030c,35527969473028,6),(352324757228072,70574902608416,6),(291164423067712,281818574225472,6),(28930950037696,17935816982592,6),(301472914866210,17798378029088,6),(356903192526848,70995809533952,6),(88716844507146,71055938953216,6),(0xa0b000014014,35734127902740,6),(0xc49600018000,0x848200000000,6),(0x8b1011440000,9964596756480,6),(0xa19000514000,0x809000500000,6),(92575872581642,88106959110144,6),(317140385138980,35459249995812,6),(357452958662656,286981124784128,6),(0x887000000451,343597383761,6),(0x63100c300000,0x620000100000,6),(79645873537609,70437463654977,6),(31133144187072,22265110462528,6),(0x893000440011,8864816693265,6),(0x90d000012480,0x80c000002000,6),(290752106072161,281543696187489,6),(293089122062336,292470093119488,6),(53257594470790,18004502904836,6),(353149401432104,352943232516128,6),(89678919802880,71468256337920,6),(0x913000480012,206163148816,6),(299960516094080,17935783567360,6),(gU,37396280246272,6),(0x61300030000c,70506184179716,6),(300785158725632,1168231768064,6),(426868209614896,0x840000000030,6),(0x8b1011440000,9895877279744,6),(0x919000492000,0x801000482000,6),(31133144187072,30786325577792,6),(0x88b000011011,0x808000000011,6),(55594157367296,35734161465344,6),(gU,37464999723008,6),(80058190434880,9414568313408,6),(26869315403971,17798344474689,6),(26869315403971,17729624997953,6),(57387205525510,17733919965188,6),(422693501406256,281749854617648,6),(0x8c3440000011,0xc1000000011,6),(58349279772672,17665202061312,6),(gU,72649371811840,6),(304120191918080,285941742837760,6),(55319279436160,53051469594624,6),(80607948571200,71536975282752,6),(356628314458624,281827164029440,6),(0x64930000c000,70931384893440,6),(0x61300030000c,71468256854020,6),(83916144771648,4475355923008,6),(0x651300300000,1181117054976,6),(0xa19000514000,35734133145600,6),(322264290557952,285877319237632,6),(81707608834624,0xa0000000240,6),(302434996453376,283674034044928,6),(299960516094080,17867064090624,6),(0x645300000300,35265976467968,6),(321302208446500,73014444068,6),(53257594470790,53188874993668,6)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem route4095OK:cubeOk route4095List route4095t286 b6 e9=true:=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem route4095Fit:route4095List.all (eL 13 14 gy)=true:=by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma gx:O b6 (N 4095) 14 (N 4095):=x6 4095 13 14 gy (fun w:Nat=>if w=63 then 137438953535 else if w=4032 then 274877910976 else if w=258048 then 549756071936 else if w=16515072 then 1099528142848 else if w=1056964608 then 2200080220160 else if w=67645734912 then 4465692246016 else if w=1090785345 then 8797183807553 else if w=2181570690 then 17594367615106 else if w=4363141380 then 35188735230212 else if w=8726282760 then 70377470460424 else if w=17452565520 then 140754940920848 else if w=34905131040 then 281509881841696 else w) (v7 (L:=route4095List) (cubeQc route4095t286 route4095Fit route4095OK) (J (F 0x1905509e0dc1571e021b25f2d231a35d3833d42c94824815465d62451d380d84f8d19239619a49e2a0aa8baccb04b48b8ec18 gd) (J (F 0x2022473813c644b5035485cd6846c974e9149919d0a12a53b45b8ac0f gg) (J (F 0x1831c220128430834738640978d7cc80b88e9149859caa8fad2b11b50bd3 gg) (J (F 0x1831c22012c460864768674978d7cc80b8ce914985a4aa8fad2b11b50c13 gg) (J (F 0x3043c14024434895465875c878e84b88c8cd9149c5a0aa8fad3b90bd1c12 gg) (J (F 0x430410c24c75055467cb80984a910944a08a8cb0fb4db8e gi) (J (F 0x50811491432cb30638244a91094d98f9ceac8b44c0c gi) (J (F 0x50091412c360670a74291094d98fa4eac8bccc04 gi) (J (F 0x14930240644a60370774b91094d9cea4fac4bc8c0c gi) (J (F 0x70850c648350154278b80984a910948a04a8cacfb4db8e gi) (J (F 0x708508648b50958a783801882910948a0ca84acfb4dbce gj) (J (F 0x3413834024c550758664968b70a9109c4a08a4cb0db4fbce gj) (J (F 0x8610a4c15055897c380788b91094ea0da8fb04b48bcc gj) (J (F 0x34738340b4c550158964668270a9109cfa0da4eb08b44bcc gj) (J (F 0x411021433454064474c958a5cb9109449c8a0cb0dbcec0f gl) (J (F 0x30070cb00220678180584991094f98ea8dac4b48b8c gl) (J (F 0x410c21031c52462873493ca40b9109449889ccb0db8ebcf gn) (J (F 0x1831c220130734638578b7ca8099109849c8a8cacfb0eb4d gn) (J (F 0x860ca1c12050c93433873cb91094e98d9cfb04b48b8c gn) (J (F 0x1851c728630134340290c9889c4ac9b0bbca go) (J (F 0xc11037c684588790c944a88b0ab89bcb go) (J (F 0x3063453c77827c184390c9c8a84acab09b8b go) (J (F 0x3023c14437868458c790c9c4a88acab89c0b go) (J (F 0x2012455035476826c690c989a0ba4ab44b88 go) (J (F 0x6456877467c18038c290ca48a84b09b4bc0a go) (J (F 0x4608a0c234738b3c34c550954191094e9cfa0db08b4cb84 gp) (J (F 0x460870451c22032c134a38b4499109489849ccb0eb4fc0d gp) (J (F 0x48250158360668570790ca04a48acab49bcb gq) (J (F 0x31411c62c590c944988acbb0ac09 gq) (J (F 0x38240650358780188590c9caa0ba89b44bc8 gq) (J (F 0x450411c628264770390c94998aa4bb08bc4 gq) (J (F 0x710348558178688290c94ba09a8aac8bc4 gq) (J (F 0x34738640564368270190c9c8a44b0bb4abc9 gq) (J (F 0x1017c680788590c944a88b0ab4bbc9 gq) (J (F 0x451413474437c68c290c9499cba8ab08c04 gq) (J (F 0x1812432c27858478c690c984a88ac9b8bc0a gq) (J (F 0x18124328278584788690c984a88ac9b8bbca gq) (J (F 0xc518324748254690c94998ba0aac4b88 gq) (J (F 0x20124550254680384790c989a0aa8bb44b88 gr) (J (F 0x10314740144570274690c94b9c9a4abc4c08 gr) (J (F 0x3434014424c75855c690c9c4a08b0bbc9c0a gr) (J (F 0x1831c73023467817c590c98b9caa89ac4b08 gs) (J (F 0xc11033463c540790c9449c8b0ab89bcb gs) (J (F 0x2812c540244670374790c9899caa4bbc4c08 gs) (J (F 0x410c21031c524628790c944988b09b8abcb gs) (J (F 0x2022463813c550354790c98a9c9a0bb44b88 gs) (J (F 0x1832812c230740544690c9849c8acbbc9c0a gs) (J (F 0x18320730138578280690c98b9c9a8aac4b48 gs) (J (F 0x1831c220130734638590c9849c8acbb0ab49 gs) (J (F 0x30410c27877c584690c944a88acbb09b8a gs) (J (F 0x3c14056c270684388790c9c9a4aa8bb84bc8 gs) (J (F 0x410c54c35477c284690c949a0ba8ab04b88 gs) (J (F 0x3c24465415c58438c790c9caa09a8bb84c08 gs) (J (F 0x84085201242909946983b47b88 a2) (J (F 0xc11422442c5909943986b87c08 a2) (J (F 0x1822c13054449099839c6ac8c07 a2) (J (F 0x1821c1605644909983a46ac8b07 a2) (J (F 0x41142644745909943a46b07c08 a2) (J (F 0x3c14428448c59099c3a86b87c08 a2) (J (F 0x453423c19099469c3b08b87 gt) (J (F 0x823814049099489c7b43bc6 fa) (J (F 0x3c54048428819099c6a83b88bc7 gt) (J (F ha gu) (J (F 0x3844015055829099c7a08b46bc3 gu) (J (F 0x440417c5842909947a88b06b83 gt) (J (F 0x821452012c4909948987b43c06 fa) (J (F 0x5455c48428c1909a06a83b88c07 gt) (J (F 0x4181282909946983ac7bc8 b3) (J (F 0x5025456816c4909a08a47b43b86 gt) (J (F 0x50c2184241909948987ac6b83 b3) (J (F 0x1821c17857c4909983a86ac8b07 gt) (J (F 0x104482585909947a08ac3bc6 b3) (J (F 0x1c52843424019099869c3b08bc7 gt) (J (F 0x41411852c2909947988ac6c03 b3) (J (F 0x3054426047419099c8a47ac6c03 gt) (J (F 0x410821c4205909943986b07b48 gt) (J (F 0xc51425445c1909948a07b86c03 gt) (J (F 0x3453c44c25419099c6a03b08b87 fa) (J (F 0x1014c5584909943a06b08bc7 b3) (J (F hb gu) (J (F hc fa) (J (F 0x820c1505544909943a06b48b87 fa) (J (F 0x3444454c15c29099c6a03b07c08 b3) (J (F 0x1021458818c4909948a87bc3c06 fa) (J (F ha fa) (J (F 0x3454024c45819099c8a07b06bc3 b3) (J (F 0x1821c57817c4909988a87ac3b06 gt) (J (F 0x50023044019099489c7ac6bc3 fa) (J (F 0x3423816456849099c3a46b08b47 fa) (J (F hc gu) (J (F 0x1822453013c49099889c7ac3b86 gu) (J (F hd gu) (J (F hd fa) (J (F 0x410827c4805909943a86b07b48 fa) (J (F 0x1422842c1909948987bc6c03 fa) (J (F 0x2781884909948a87ac3bc6 gu) (J (F 0x4c15047c2805909a07a88b03b46 b3) (J (F 0x6846c1805842909a47a88b46b83 gu) (J (F 0x3454427c48c19099c8a87b06c03 gu) (J (F 0x1c1204642685909987a48b03b46 gt) (J (F 0x185242484541909988a07ac6b83 gu) (J (F 0x2422c18458c4909983a86b88c07 gu) (J (F 0x3843c18058429099c7a88b46b83 fa) (J (F 0x85502541909946a03b48b87 fa) (J (F 0x185244782841909986a83ac8b87 b3) (J (F 0x501542804845909a03a86b47b88 b3) (J (F 0x3814045025859099c7a08b43bc6 fa) (J (F 0x5055c48028c1909a06a83b48c07 fa) (J (F 0x1822456016c4909988a47ac3b86 fa) (J (F 0x4c55c4642741909a06a43b08c07 fa) (J (F hb fa) (J (F 0x202245801844909988a87b43b86 b3) (J (F 0x811428048c5909943a86b47c08 gv) (J (F 0x811c5204909943986b08b47 gw) g6)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 abbrev fF:List ℕ:=[2015,2031,2039,2043,2045,2046,2047,3039,3055,3063,3067,3069,3070,3071,3551,3567,3575,3579,3581,3582,3583,3807,3823,3831,3835,3837,3838,3839,3935,3951,3959,3963,3965,3966,3967,3999,4015,4023,4027,4029,4030,4031,4063,4079,4087,4091,4093,4094,4095]
+private def rootFrame : List H := [planeWire 63 357991499 357990400,planeWire 4032 36243604 36241409,planeWire 258048 671092736 671088934,planeWire 16515072 8736 24,planeWire 1056964608 8405248 8389312,planeWire 67645734912 0 31744,planeWire 1090785345 36015326 3294,planeWire 2181570690 28672 72019968,planeWire 4363141380 1180193 142672417,planeWire 8726282760 524288 286523392,planeWire 17452565520 29360384 538968320,planeWire 34905131040 1006632960 33554432]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fJ:p8 b6 e9 55526677898 jH 0 0 14 []=true:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma dY:(k8 jH 0 0 14 [] b6 (i4 b6 e9 [] d5)).all (fun s=>fF.any (fun m=>s.ws.map H.tt==N m))=true:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma eE:Ac b6 14:=eB fJ Pa dY (J aE (J aL (J a2 (J b0 (J b2 (J cy (J dm (J ds (J du (J dw (J dy (J dO (J d1 (J d3 (J eb (J ed (J ef (J eh (J em (J eo (J et (J ev (J ex (J ez (J e1 (J e3 (J fa (J fc (J fe (J fl (J fn (J fp (J fr (J ft (J fA (J f4 (J gb (J gf (J gh (J gj (J gl (J gu (J gw (J gA (J gC (J gG (J gI (J gS (J hF g6)))))))))))))))))))))))))))))))))))))))))))))))))
-abbrev Ag:List (Nat×Nat):=[]
+lemma eE:Ac b6 14:=bareCover (d:=1073741823) (Gm 64 0x45114444f14218c10471b10218b0842480040821890026604e036019f01f51b71119901950f19301318d00d089) rootFrame fF (by decide +kernel) (by decide +kernel) (J aD (J aI (J aL (J bD (J b1 (J cz (J c2 (J db (J dd (J df (J dh (J dj (J dl (J dm (J dq (J dt (J dv (J dx (J dA (J d0 (J d1 (J ea (J ec (J ee (J eg (J ei (J ek (J el (J eo (J eq (J es (J eu (J ew (J ey (J ez (J e2 (J e4 (J fd (J ff (J fh (J fj (J fk (J fm (J fo (J fq (J fs (J fu (J fw (J gx g6)))))))))))))))))))))))))))))))))))))))))))))))))
 abbrev D6:Nat:=13192798837
 lemma Pg:D6≠0/\D6≠b6:=by decide +kernel
 lemma dD:u9 (Qi.map (fun p=>(D6:ℕ).testBit (6*p.1.val+p.2.val)))=D6:=by decide +kernel
-lemma eQ:j4 Ag b6=b6:=by decide +kernel
-lemma dW:j4 Ag D6=e9&&&b6:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma dV:(P8 b6).image (j4 Ag)=P8 b6:=by decide +kernel
 theorem refute_core (C:Circuit) (hF:∀ g ∈ C.gates,Gp g)
   (hN:PEqualNP.NotBracket.notCount C ≤ 1) (hs:C.size ≤ 14)
   (hrep:PEqualNP.Represents.Represents (fun (u:Fin 6) (v:Fin 6)=>(13192798837:ℕ).testBit (6*u.val+v.val)) C):False:=by
@@ -3165,9 +2728,7 @@ theorem refute_core (C:Circuit) (hF:∀ g ∈ C.gates,Gp g)
   congr 1;unfold A3;rw [List.map_map]
   apply List.map_congr_left;intro p _;exact hrep p.1 p.2
  have hb:=L9 (nu2:=1) (eT D6 C.gates hF Pg.1 Pg.2 12 A3 (P8 b6) Ql gW hinv C.output hfin) hs (by rw [aW];exact hN)
- have moved:=Oa Ag b6 D6 14 1 (P8 b6) hb
- rw [eQ,dW,dV] at moved
- exact eE moved
+ exact eE hb
 end CircP
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity in
 theorem iQ (C:Circuit) (hf:FanInTwo C)
